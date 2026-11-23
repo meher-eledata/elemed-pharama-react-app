@@ -187,7 +187,8 @@ export const ADMIN_REPORTS_CONSTANTS = {
         PRODUCT: { minWidth: '150px', share: '15%' },
         CODE_SHARE: '8%',
         BATCH_SHARE: '8%',
-        BATCH_MIN_WIDTH: '80px',
+        // Fits a typical batch number at the receive screen's 15-character limit.
+        BATCH_MIN_WIDTH: '15ch',
       },
     },
     // Body/footer side padding = the shared table header's (4px 12px), so text aligns.

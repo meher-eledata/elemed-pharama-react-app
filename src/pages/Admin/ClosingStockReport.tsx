@@ -425,8 +425,10 @@ const batchColumns = (totals: Totals): StockColumn<BatchRow>[] => [
     columnWidth: CS.TEXT_COLUMNS.batch.BATCH_SHARE,
     csvHeader: L.TABLE.BATCH,
     sortable: true,
+    // A batch number is one code: never break it at its hyphens. The minimum fits a typical
+    // 15-character number, so the width holds across pages; a wider one grows the column.
+    nowrap: true,
     render: (r) => (
-      // Typical batch numbers stay on one line even when the table scrolls (1280px).
       <Box sx={{ minWidth: CS.TEXT_COLUMNS.batch.BATCH_MIN_WIDTH }}>
         <TextOrDash value={r.batch_number} />
       </Box>
