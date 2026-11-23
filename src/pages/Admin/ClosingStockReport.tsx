@@ -266,8 +266,8 @@ const expiryCell = (r: BatchRow) => {
   // formatReportDate parses 'YYYY-MM-DD' as a LOCAL calendar date (no UTC day shift).
   const text = formatReportDate(r.expiry_date);
   if (!r.is_expired) return <CellText>{text}</CellText>;
-  // Chip under the date (not beside it) keeps the Expiry column narrow enough for all
-  // batch columns to fit at 1440px.
+  // Chip under the date (not beside it) keeps the Expiry column narrow: the 12 batch
+  // columns already scroll below a ~1708px viewport.
   return (
     <Hint tip={L.TOOLTIP.EXPIRED} stacked>
       <CellText color={C.COLORS.NEGATIVE}>{text}</CellText>
@@ -425,8 +425,10 @@ const batchColumns = (totals: Totals): StockColumn<BatchRow>[] => [
     columnWidth: CS.TEXT_COLUMNS.batch.BATCH_SHARE,
     csvHeader: L.TABLE.BATCH,
     sortable: true,
+    // A batch number is one code: never break it at its hyphens. The minimum fits a typical
+    // 15-character number, so the width holds across pages; a wider one grows the column.
+    nowrap: true,
     render: (r) => (
-      // Typical batch numbers stay on one line even when the table scrolls (1280px).
       <Box sx={{ minWidth: CS.TEXT_COLUMNS.batch.BATCH_MIN_WIDTH }}>
         <TextOrDash value={r.batch_number} />
       </Box>
@@ -948,7 +950,8 @@ const ClosingStockReport: React.FC = () => {
             sx={{
               position: 'relative',
               // Body/footer cells use the header's 12px side padding so header and body text
-              // line up, and so all ten batch columns fit at 1440px.
+              // line up, and to keep the 12 batch columns narrow (they scroll below a ~1708px
+              // viewport).
               '& .MuiTableBody-root .MuiTableCell-root, & .MuiTableFooter-root .MuiTableCell-root': {
                 px: CS.CELL_PX,
               },
