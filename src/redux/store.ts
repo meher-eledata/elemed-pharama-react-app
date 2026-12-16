@@ -1,7 +1,7 @@
 
 import { configureStore } from "@reduxjs/toolkit";
 import type { Middleware } from "@reduxjs/toolkit";
-import authReducer, { authApi, logout } from "./slices/authSlice";
+import authReducer, { authApi, logout, setCredentials } from "./slices/authSlice";
 import { inventoryApi } from "./slices/inventoryApi";
 import { dashboardApi } from "./slices/dashboardApi";
 import { receiveApi } from "./slices/receiveApi";
@@ -21,7 +21,7 @@ import { complianceApi } from "./slices/complianceApi";
 import cartReducer from "./slices/cartSlice";
 import orgReducer from "./slices/orgSlice";
 import { clearAllSalesStorage } from "../utils/cartStorage";
-import { IDLE_LAST_ACTIVITY_KEY } from "../config/constants/authFeatures";
+import { IDLE_LAST_ACTIVITY_KEY, IDLE_LOGOUT_ENABLED } from "../config/constants/authFeatures";
 
 // Every RTK Query api in the app — the single source of truth used for BOTH the
 // middleware chain and the logout cache purge below, so a future api added here
@@ -62,9 +62,13 @@ const resetApiStateOnLogout: Middleware = (storeApi) => (next) => (action) => {
   if (logout.match(action)) {
     allApis.forEach((api) => storeApi.dispatch(api.util.resetApiState()));
     clearAllSalesStorage();
-    // Idle-logout clock (src/hooks/useIdleLogout.ts): the next login starts fresh,
-    // and other open tabs see the key vanish and log out too.
+    // Idle-logout clock (src/hooks/useIdleLogout.ts): other open tabs see the key
+    // vanish and log out too.
     localStorage.removeItem(IDLE_LAST_ACTIVITY_KEY);
+  }
+  // A fresh login starts a fresh idle clock, whatever a closed tab left behind.
+  if (IDLE_LOGOUT_ENABLED && setCredentials.match(action)) {
+    localStorage.setItem(IDLE_LAST_ACTIVITY_KEY, String(Date.now()));
   }
   return result;
 };

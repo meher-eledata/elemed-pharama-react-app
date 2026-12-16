@@ -3,15 +3,7 @@ import { render, act, fireEvent } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { authSlice } from '../../redux/slices/authSlice';
-import { useIdleLogout } from '../useIdleLogout';
-
-let mockEnabled = true;
-jest.mock('../../config/constants/authFeatures', () => ({
-  ...jest.requireActual('../../config/constants/authFeatures'),
-  get IDLE_LOGOUT_ENABLED() {
-    return mockEnabled;
-  },
-}));
+import { useIdleLogout, useIdleLogoutTimer } from '../useIdleLogout';
 
 const mockLogoutRequest = jest.fn();
 jest.mock('../../redux/slices/activityApi', () => ({
@@ -22,24 +14,24 @@ const KEY = 'pharma_last_activity';
 const NOTICE = 'pharma_idle_logout';
 const MIN = 60_000;
 
-const Probe: React.FC = () => {
-  useIdleLogout();
+const Probe: React.FC<{ hook: () => void }> = ({ hook }) => {
+  hook();
   return null;
 };
 
-const renderHookWithStore = () => {
+const renderHookWithStore = (hook: () => void = useIdleLogoutTimer) => {
   const store = configureStore({
     reducer: { auth: authSlice.reducer },
     preloadedState: {
       auth: { token: 't0k', user: { id: 1, username: 'u', email: '', first_name: '', last_name: '' }, isAuthenticated: true },
     },
   });
-  render(
+  const view = render(
     <Provider store={store}>
-      <Probe />
+      <Probe hook={hook} />
     </Provider>
   );
-  return store;
+  return Object.assign(store, { unmount: view.unmount });
 };
 
 const advance = async (ms: number) => {
@@ -48,13 +40,12 @@ const advance = async (ms: number) => {
   });
 };
 
-describe('useIdleLogout', () => {
+describe('useIdleLogoutTimer', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     jest.setSystemTime(new Date('2026-12-16T09:00:00'));
     localStorage.clear();
     sessionStorage.clear();
-    mockEnabled = true;
     mockLogoutRequest.mockReset();
     mockLogoutRequest.mockReturnValue({ unwrap: () => Promise.resolve({ message: 'Logged out' }) });
   });
@@ -63,10 +54,10 @@ describe('useIdleLogout', () => {
     jest.useRealTimers();
   });
 
-  it('does nothing while IDLE_LOGOUT_ENABLED is false: no storage writes, no logout', async () => {
-    mockEnabled = false;
+  it('useIdleLogout is a literal no-op while IDLE_LOGOUT_ENABLED is false: no storage writes, no logout', async () => {
+    expect(useIdleLogout).not.toBe(useIdleLogoutTimer);
     const addListener = jest.spyOn(window, 'addEventListener');
-    const store = renderHookWithStore();
+    const store = renderHookWithStore(useIdleLogout);
 
     await advance(60 * MIN);
     expect(localStorage.getItem(KEY)).toBeNull();
@@ -79,11 +70,15 @@ describe('useIdleLogout', () => {
   it('logs out after 15 minutes of no use, calls POST /logout, and leaves the one-time notice flag', async () => {
     const store = renderHookWithStore();
     expect(localStorage.getItem(KEY)).toBe(String(Date.now()));
+    const setItem = jest.spyOn(Storage.prototype, 'setItem');
 
     await advance(14 * MIN);
     expect(store.getState().auth.isAuthenticated).toBe(true);
 
     await advance(1 * MIN);
+    // The leader marks the clock as expired so other tabs follow without their own request.
+    expect(setItem).toHaveBeenCalledWith(KEY, 'idle');
+    setItem.mockRestore();
     expect(mockLogoutRequest).toHaveBeenCalledTimes(1);
     expect(store.getState().auth.isAuthenticated).toBe(false);
     expect(sessionStorage.getItem(NOTICE)).toBe('1');
@@ -155,5 +150,55 @@ describe('useIdleLogout', () => {
       document.dispatchEvent(new Event('visibilitychange'));
     });
     expect(store.getState().auth.isAuthenticated).toBe(false);
+  });
+
+  it('follows another tab at once through the storage event (key removed): no notice, no server call', async () => {
+    const store = renderHookWithStore();
+    localStorage.removeItem(KEY);
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: KEY, newValue: null }));
+    });
+    expect(store.getState().auth.isAuthenticated).toBe(false);
+    expect(sessionStorage.getItem(NOTICE)).toBeNull();
+    expect(mockLogoutRequest).not.toHaveBeenCalled();
+  });
+
+  it('follows another tab that idled out (marker) with the notice but without a second POST /logout', async () => {
+    const store = renderHookWithStore();
+    localStorage.setItem(KEY, 'idle');
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: KEY, newValue: 'idle' }));
+    });
+    expect(store.getState().auth.isAuthenticated).toBe(false);
+    expect(sessionStorage.getItem(NOTICE)).toBe('1');
+    expect(mockLogoutRequest).not.toHaveBeenCalled();
+  });
+
+  it('ignores storage events for other keys', async () => {
+    const store = renderHookWithStore();
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: 'pharma_sales_cart', newValue: 'x' }));
+    });
+    expect(store.getState().auth.isAuthenticated).toBe(true);
+  });
+
+  it('removes every listener and the interval on unmount', async () => {
+    const removeWindow = jest.spyOn(window, 'removeEventListener');
+    const removeDocument = jest.spyOn(document, 'removeEventListener');
+    const store = renderHookWithStore();
+    store.unmount();
+
+    const removed = removeWindow.mock.calls.map(([type]) => type);
+    ['storage', 'mousedown', 'mousemove', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach((type) =>
+      expect(removed).toContain(type)
+    );
+    expect(removeDocument.mock.calls.map(([type]) => type)).toContain('visibilitychange');
+    removeWindow.mockRestore();
+    removeDocument.mockRestore();
+
+    expect(jest.getTimerCount()).toBe(0);
+    await advance(60 * MIN);
+    expect(store.getState().auth.isAuthenticated).toBe(true);
+    expect(mockLogoutRequest).not.toHaveBeenCalled();
   });
 });

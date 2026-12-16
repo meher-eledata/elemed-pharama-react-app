@@ -1,9 +1,21 @@
+import { createElement, type ReactNode } from 'react';
+import { Provider } from 'react-redux';
+import { act, renderHook } from '@testing-library/react';
 import { store, allApis } from '../store';
 import { logout, setCredentials } from '../slices/authSlice';
 import { setCartItems, saveFormData } from '../slices/cartSlice';
 import { orgApi } from '../slices/orgApi';
 import { salesApi } from '../slices/salesApi';
 import { notificationsApi } from '../slices/notificationsApi';
+
+// Flipped per test; read by the store middleware at dispatch time, not at import.
+let mockIdleOn = false;
+jest.mock('../../config/constants/authFeatures', () => ({
+  ...jest.requireActual('../../config/constants/authFeatures'),
+  get IDLE_LOGOUT_ENABLED() {
+    return mockIdleOn;
+  },
+}));
 
 // Regression test for the stale-cache-across-logout bug: RTK Query caches
 // (sales rows, notifications, /me org context, ...) survived logout, so a different
@@ -152,6 +164,48 @@ describe('store logout purge', () => {
     localStorage.setItem('pharma_last_activity', '1700000000000');
     store.dispatch(logout());
     expect(localStorage.getItem('pharma_last_activity')).toBeNull();
+  });
+
+  describe('idle clock on login', () => {
+    const login = () =>
+      store.dispatch(
+        setCredentials({
+          user: { id: 3, username: 'nurse', email: '', first_name: '', last_name: '' },
+          token: 'JWT',
+        }),
+      );
+
+    afterEach(() => {
+      mockIdleOn = false;
+      store.dispatch(logout());
+    });
+
+    it('a fresh login after a stale clock restarts it, so the idle timer does not log the user out', async () => {
+      jest.useFakeTimers();
+      mockIdleOn = true;
+      localStorage.setItem('pharma_last_activity', String(Date.now() - 60 * 60_000)); // left by a closed tab
+      login();
+      expect(localStorage.getItem('pharma_last_activity')).toBe(String(Date.now()));
+
+      // Required here, not imported: the hook module reads the flag at load, before mockIdleOn exists.
+      const { useIdleLogoutTimer } = jest.requireActual<typeof import('../../hooks/useIdleLogout')>(
+        '../../hooks/useIdleLogout',
+      );
+      const wrapper = ({ children }: { children: ReactNode }) => createElement(Provider, { store, children });
+      const { unmount } = renderHook(() => useIdleLogoutTimer(), { wrapper });
+      await act(async () => {
+        jest.advanceTimersByTime(14 * 60_000);
+      });
+      expect(store.getState().auth.isAuthenticated).toBe(true);
+      unmount();
+      jest.useRealTimers();
+    });
+
+    it('leaves the key alone on login while idle logout is off', () => {
+      localStorage.setItem('pharma_last_activity', '1700000000000');
+      login();
+      expect(localStorage.getItem('pharma_last_activity')).toBe('1700000000000');
+    });
   });
 
   it('does not purge caches on unrelated actions', () => {
