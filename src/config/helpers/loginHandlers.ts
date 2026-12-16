@@ -16,6 +16,18 @@ export const getLoginGreeting = (now: Date = new Date()): string => {
   return `${greeting} ${LOGIN_LABELS.GREETING_SUFFIX}`;
 };
 
+/**
+ * The one place a failed login becomes user-facing copy:
+ * 401 -> invalid credentials; 400 with a server `error` -> that message;
+ * anything else (5xx, network/FETCH_ERROR, no status) -> the generic default.
+ */
+export const getLoginErrorMessage = (error: unknown): string => {
+  const { status, data } = (error ?? {}) as { status?: unknown; data?: { error?: unknown } };
+  if (status === 401) return LOGIN_LABELS.ERROR_INVALID_CREDENTIALS;
+  if (status === 400 && typeof data?.error === "string" && data.error) return data.error;
+  return LOGIN_LABELS.ERROR_DEFAULT;
+};
+
 interface HandleLoginEffectParams {
   isSuccess: boolean;
   isError: boolean;
@@ -61,20 +73,7 @@ export const handleLoginEffect = ({
   }
 
   if (isError) {
-    let errorMessage = LOGIN_LABELS.ERROR_DEFAULT;
-
-    if (error && "status" in error) {
-      if (error.status === 401) {
-        errorMessage = LOGIN_LABELS.ERROR_INVALID_CREDENTIALS;
-      } else if (error.status === 400 && (error.data as any)?.error) {
-        errorMessage = (error.data as { error?: string }).error || LOGIN_LABELS.ERROR_DEFAULT;
-      }
-      // Any other status keeps ERROR_DEFAULT (no raw status codes shown to users).
-    } else if (error && "message" in error) {
-      errorMessage = (error as { message: string }).message;
-    }
-
-    setSnackbarMessage(errorMessage);
+    setSnackbarMessage(getLoginErrorMessage(error));
     setSnackbarSeverity("error");
     setSnackbarOpen(true);
   }

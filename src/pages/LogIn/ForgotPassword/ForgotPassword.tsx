@@ -4,6 +4,7 @@ import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { FORGOT_PASSWORD_LABELS } from '../../../config/label/forgotPassword.labels';
 import { usePasswordRecoveryMutation } from '../../../redux/slices/authSlice';
 import AuthHeading from '../AuthHeading';
+import { brandSpacing } from '../../../theme/brandTokens';
 
 const ForgotPassword: React.FC = () => {
   const navigate = useNavigate();
@@ -63,7 +64,7 @@ const ForgotPassword: React.FC = () => {
         component="form"
         noValidate
         onSubmit={handleSubmit}
-        sx={{ mt: '28px', display: 'flex', flexDirection: 'column', gap: '16px' }}
+        sx={{ mt: brandSpacing.space6, display: 'flex', flexDirection: 'column', gap: brandSpacing.space4 }}
       >
         <div>
           <FormLabel htmlFor="forgot-username">{FORGOT_PASSWORD_LABELS.USERNAME_LABEL}</FormLabel>
@@ -92,13 +93,13 @@ const ForgotPassword: React.FC = () => {
           size="large"
           fullWidth
           disabled={isLoading}
-          sx={{ mt: '8px' }}
+          sx={{ mt: brandSpacing.space2 }}
         >
           {isLoading ? FORGOT_PASSWORD_LABELS.LOADING_MESSAGE : FORGOT_PASSWORD_LABELS.BUTTON_TEXT}
         </Button>
       </Box>
 
-      <Link component={RouterLink} to="/" sx={{ display: 'inline-block', mt: '14px' }}>
+      <Link component={RouterLink} to="/" sx={{ display: 'inline-block', mt: brandSpacing.space3 }}>
         {FORGOT_PASSWORD_LABELS.BACK_TO_LOGIN}
       </Link>
 

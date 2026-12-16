@@ -11,8 +11,8 @@ import {
   Snackbar,
 } from "@mui/material";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
-import Visibility from "@mui/icons-material/Visibility";
-import VisibilityOff from "@mui/icons-material/VisibilityOff";
+import Visibility from "@mui/icons-material/VisibilityOutlined";
+import VisibilityOff from "@mui/icons-material/VisibilityOffOutlined";
 import { useLoginMutation, setCredentials } from "../../../redux/slices/authSlice";
 import { useDispatch } from "react-redux";
 
@@ -20,6 +20,7 @@ import { LOGIN_LABELS } from "../../../config/label/loginLabels";
 import { LOGIN_CONSTANTS } from "../../../config/constants/loginConstants";
 import { getLoginGreeting, handleLoginEffect } from "../../../config/helpers/loginHandlers";
 import AuthHeading from "../AuthHeading";
+import { brandSpacing } from "../../../theme/brandTokens";
 
 const LoginForm: React.FC = () => {
   const navigate = useNavigate();
@@ -85,14 +86,9 @@ const LoginForm: React.FC = () => {
       } else {
         navigate("/dashboard");
       }
-    } catch (err) {
-      const errMsg =
-        (err as any)?.data?.error ||
-        (err as any)?.data?.message ||
-        LOGIN_LABELS.ERROR_INVALID_CREDENTIALS;
-      setSnackbarMessage(errMsg);
-      setSnackbarSeverity("error");
-      setSnackbarOpen(true);
+    } catch {
+      // The failure message is owned by handleLoginEffect (via the mutation's
+      // error state), so it is set in exactly one place.
     }
   };
 
@@ -104,7 +100,7 @@ const LoginForm: React.FC = () => {
         component="form"
         noValidate
         onSubmit={handleSignIn}
-        sx={{ mt: "28px", display: "flex", flexDirection: "column", gap: "16px" }}
+        sx={{ mt: brandSpacing.space6, display: "flex", flexDirection: "column", gap: brandSpacing.space4 }}
       >
         <div>
           <FormLabel htmlFor="login-username">{LOGIN_LABELS.USERNAME_LABEL}</FormLabel>
@@ -155,7 +151,7 @@ const LoginForm: React.FC = () => {
           size="large"
           fullWidth
           disabled={isLoading}
-          sx={{ mt: "8px" }}
+          sx={{ mt: brandSpacing.space2 }}
         >
           {isLoading
             ? LOGIN_LABELS.LOGIN_BUTTON_LOADING
@@ -163,7 +159,7 @@ const LoginForm: React.FC = () => {
         </Button>
       </Box>
 
-      <Link component={RouterLink} to="/forgot-password" sx={{ display: "inline-block", mt: "14px" }}>
+      <Link component={RouterLink} to="/forgot-password" sx={{ display: "inline-block", mt: brandSpacing.space3 }}>
         {LOGIN_LABELS.FORGOT_PASSWORD}
       </Link>
 

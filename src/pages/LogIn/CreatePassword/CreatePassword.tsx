@@ -12,12 +12,13 @@ import {
   Alert,
   Snackbar,
 } from '@mui/material';
-import Visibility from '@mui/icons-material/Visibility';
-import VisibilityOff from '@mui/icons-material/VisibilityOff';
+import Visibility from '@mui/icons-material/VisibilityOutlined';
+import VisibilityOff from '@mui/icons-material/VisibilityOffOutlined';
 import { CREATE_PASSWORD_LABELS } from "../../../config/label/createPassword.labels";
 import { CREATE_PASSWORD_CONSTANTS } from '../../../config/constants/createPassword.constants';
 import { useResetPasswordMutation, useCreatePasswordMutation } from '../../../redux/slices/authSlice';
 import AuthHeading from '../AuthHeading';
+import { brandSpacing } from '../../../theme/brandTokens';
 
 const CreatePassword: React.FC = () => {
   const navigate = useNavigate();
@@ -194,7 +195,15 @@ const CreatePassword: React.FC = () => {
     <>
       <AuthHeading title={title} lead={description} />
 
-      <Box sx={{ mt: '28px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <Box
+        component="form"
+        noValidate
+        onSubmit={(e: React.FormEvent<HTMLFormElement>) => {
+          e.preventDefault();
+          handleConfirmPasswordClick();
+        }}
+        sx={{ mt: brandSpacing.space6, display: 'flex', flexDirection: 'column', gap: brandSpacing.space4 }}
+      >
         <div>
           <FormLabel htmlFor="new-password">{CREATE_PASSWORD_LABELS.NEW_PASSWORD_LABEL}</FormLabel>
           <TextField
@@ -266,7 +275,7 @@ const CreatePassword: React.FC = () => {
           variant="contained"
           size="large"
           fullWidth
-          onClick={handleConfirmPasswordClick}
+          type="submit"
           disabled={
             isLoading ||
             !newPassword ||
@@ -274,7 +283,7 @@ const CreatePassword: React.FC = () => {
             newPassword !== confirmPassword ||
             !token
           }
-          sx={{ mt: '8px' }}
+          sx={{ mt: brandSpacing.space2 }}
         >
           {isLoading
             ? CREATE_PASSWORD_LABELS.LOADING_TEXT
@@ -284,7 +293,7 @@ const CreatePassword: React.FC = () => {
         </Button>
       </Box>
 
-      <Link component={RouterLink} to="/" sx={{ display: 'inline-block', mt: '14px' }}>
+      <Link component={RouterLink} to="/" sx={{ display: 'inline-block', mt: brandSpacing.space3 }}>
         {CREATE_PASSWORD_LABELS.BACK_TO_LOGIN}
       </Link>
 

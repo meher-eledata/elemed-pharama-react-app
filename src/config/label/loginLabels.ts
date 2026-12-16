@@ -7,7 +7,7 @@ export const LOGIN_LABELS = {
   USERNAME_LABEL: "Username",
   USERNAME_PLACEHOLDER: "Enter your username",
   PASSWORD_LABEL: "Password",
-  PASSWORD_PLACEHOLDER: "••••••••",
+  PASSWORD_PLACEHOLDER: "Enter your password",
   SHOW_PASSWORD: "Show password",
   HIDE_PASSWORD: "Hide password",
   USERNAME_REQUIRED: "Enter your username.",

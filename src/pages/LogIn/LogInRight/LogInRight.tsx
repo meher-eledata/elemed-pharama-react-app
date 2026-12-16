@@ -1,24 +1,26 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
-import { brandColors } from '../../../theme/brandTokens';
+import { brandColors, brandSpacing } from '../../../theme/brandTokens';
 import { LOGIN_LABELS } from '../../../config/label/loginLabels';
 
 interface LoginRightProps {
   className?: string;
 }
 
-// Decorative arcs (brand mockup art). The viewBox is shifted 30 units left and
-// cropped to 480 tall, and anchored top-left (xMinYMin slice), so the lower
-// swoop always runs off the panel edge and never under the bottom-left tagline.
-// Measured in Chrome on every auth route at 900-1920px: >= 36px clear.
+// Decorative arcs (brand mockup art) drawn at a FIXED size (1.3x, the scale at
+// the full 1040px card) and pinned top-left, so they look identical on every
+// auth route and in every form state; narrower panels just crop the right edge.
+// The viewBox starts at x=-30 so the first arc enters from off-panel, and is
+// 780px tall so the lower swoop runs off the bottom of any card. Measured in
+// Chrome on every auth route at 900-1920px: the tagline stays clear.
 const LoginArt: React.FC = () => (
   <Box
     component="svg"
-    viewBox="-30 0 400 480"
-    preserveAspectRatio="xMinYMin slice"
+    viewBox="-30 0 400 600"
+    preserveAspectRatio="xMinYMin meet"
     aria-hidden="true"
     focusable="false"
-    sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+    sx={{ position: 'absolute', top: 0, left: 0, width: 520, height: 780 }}
   >
     <path
       d="M-30 150 C 130 120, 290 200, 320 360 S 270 600, 170 610"
@@ -47,8 +49,7 @@ const LoginRight: React.FC<LoginRightProps> = ({ className }) => (
       display: { xs: 'none', md: 'flex' },
       position: 'relative',
       alignItems: 'flex-end',
-      minHeight: 560,
-      p: '40px',
+      p: brandSpacing.space8,
       bgcolor: brandColors.iris50,
       overflow: 'hidden',
     }}
@@ -61,7 +62,7 @@ const LoginRight: React.FC<LoginRightProps> = ({ className }) => (
       >
         {LOGIN_LABELS.ART_TAGLINE}
       </Typography>
-      <Typography variant="body2" sx={{ mt: '10px', color: 'text.secondary' }}>
+      <Typography variant="body2" sx={{ mt: brandSpacing.space2, color: 'text.secondary' }}>
         {LOGIN_LABELS.ART_SUBLINE}
       </Typography>
     </Box>

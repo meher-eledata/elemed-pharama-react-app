@@ -23,8 +23,7 @@ describe('LogInRight (art panel)', () => {
 
     const svg = container.querySelector('svg');
     expect(svg).toHaveAttribute('aria-hidden', 'true');
-    expect(svg).toHaveAttribute('viewBox', '-30 0 400 480');
-    expect(svg).toHaveAttribute('preserveAspectRatio', 'xMinYMin slice');
+    expect(svg).toHaveAttribute('viewBox', '-30 0 400 600');
     expect(svg?.querySelectorAll('path')).toHaveLength(2);
   });
 

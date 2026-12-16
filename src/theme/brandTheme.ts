@@ -1,5 +1,9 @@
 import { alpha, createTheme } from '@mui/material/styles';
-import { brandColors as c, brandFontFamily, brandRadius, brandShadow, brandType } from './brandTokens';
+import { brandColors as c, brandFontFamily, brandRadius, brandShadow, brandSpacing, brandType } from './brandTokens';
+
+// Keyboard focus for buttons/links/icon buttons: a 2px iris-700 outline (7.6:1),
+// not the iris-200 glow, which is too faint (~1.5:1) to rely on alone.
+const focusOutline = { outline: `2px solid ${c.iris700}`, outlineOffset: '2px', boxShadow: 'none' };
 
 // Elemed brand theme. Applied ONLY to the auth routes (nested ThemeProvider in
 // AuthLayout); the rest of the app still uses components/Theme/Theme.tsx.
@@ -34,7 +38,7 @@ const brandTheme = createTheme({
           textTransform: 'none',
           fontWeight: 600,
           boxShadow: 'none',
-          '&.Mui-focusVisible': { boxShadow: brandShadow.focus },
+          '&.Mui-focusVisible': focusOutline,
         },
         containedPrimary: {
           backgroundColor: c.iris300,
@@ -56,6 +60,7 @@ const brandTheme = createTheme({
           '&.Mui-focused': { boxShadow: brandShadow.focus },
           '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: c.iris700, borderWidth: 1 },
           '&.Mui-error .MuiOutlinedInput-notchedOutline': { borderColor: c.danger700 },
+          '&.Mui-error.Mui-focused': { boxShadow: `0 0 0 3px ${alpha(c.danger700, 0.18)}` },
         },
         input: {
           height: '23px',
@@ -81,7 +86,7 @@ const brandTheme = createTheme({
           ...brandType.label,
           display: 'block',
           color: c.slate,
-          marginBottom: '6px',
+          marginBottom: brandSpacing.space2,
         },
       },
     },
@@ -100,7 +105,8 @@ const brandTheme = createTheme({
       styleOverrides: {
         root: {
           color: c.slate,
-          '&.Mui-focusVisible': { boxShadow: brandShadow.focus },
+          '&:hover, &.Mui-focusVisible': { color: c.ink },
+          '&.Mui-focusVisible': focusOutline,
         },
       },
     },
@@ -112,7 +118,7 @@ const brandTheme = createTheme({
           fontWeight: 500,
           color: c.iris700,
           borderRadius: brandRadius.sm / 2,
-          '&:focus-visible': { outline: 'none', boxShadow: brandShadow.focus },
+          '&:focus-visible, &.Mui-focusVisible': focusOutline,
         },
       },
     },

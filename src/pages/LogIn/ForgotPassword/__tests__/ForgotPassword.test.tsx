@@ -78,14 +78,14 @@ describe('ForgotPassword', () => {
 
       expect(screen.getByRole('heading', { level: 1, name: 'Reset your password' })).toBeInTheDocument();
       expect(screen.getByText(/we'll email you a link/i)).toBeInTheDocument();
-      expect(screen.getByPlaceholderText('Enter your username')).toBeInTheDocument();
+      expect(screen.getByLabelText('Username')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /send reset link/i })).toBeInTheDocument();
     });
 
     it('renders username field with correct label', () => {
       renderWithProviders(<ForgotPassword />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
+      const usernameField = screen.getByLabelText('Username');
       expect(usernameField).toBeInTheDocument();
       expect(usernameField).toHaveAttribute('type', 'text');
     });
@@ -101,7 +101,7 @@ describe('ForgotPassword', () => {
     it('updates username field when user types', () => {
       renderWithProviders(<ForgotPassword />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
+      const usernameField = screen.getByLabelText('Username');
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
 
       expect(usernameField).toHaveValue('testuser');
@@ -110,7 +110,7 @@ describe('ForgotPassword', () => {
     it('validates username on blur', async () => {
       renderWithProviders(<ForgotPassword />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
+      const usernameField = screen.getByLabelText('Username');
       
       fireEvent.focus(usernameField);
       fireEvent.blur(usernameField);
@@ -124,7 +124,7 @@ describe('ForgotPassword', () => {
     it('validates username length on blur', async () => {
       renderWithProviders(<ForgotPassword />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
+      const usernameField = screen.getByLabelText('Username');
       
       fireEvent.change(usernameField, { target: { value: 'ab' } });
       fireEvent.blur(usernameField);
@@ -138,7 +138,7 @@ describe('ForgotPassword', () => {
     it('clears error when valid username is entered after error', async () => {
       renderWithProviders(<ForgotPassword />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
+      const usernameField = screen.getByLabelText('Username');
       
       // Trigger error
       fireEvent.blur(usernameField);
@@ -172,7 +172,7 @@ describe('ForgotPassword', () => {
     it('shows error when username is too short on submit', async () => {
       renderWithProviders(<ForgotPassword />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
+      const usernameField = screen.getByLabelText('Username');
       fireEvent.change(usernameField, { target: { value: 'ab' } });
 
       const submitButton = screen.getByRole('button', { name: /send reset link/i });
@@ -196,9 +196,11 @@ describe('ForgotPassword', () => {
     });
 
     it('trims whitespace from username before validation', async () => {
+      const mockUnwrap = jest.fn().mockResolvedValue({ message: 'ok' });
+      mockPasswordRecovery.mockReturnValue({ unwrap: mockUnwrap });
       renderWithProviders(<ForgotPassword />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
+      const usernameField = screen.getByLabelText('Username');
       fireEvent.change(usernameField, { target: { value: '  testuser  ' } });
 
       const submitButton = screen.getByRole('button', { name: /send reset link/i });
@@ -209,6 +211,8 @@ describe('ForgotPassword', () => {
           username: 'testuser',
         });
       });
+      await waitFor(() => expect(mockUnwrap).toHaveBeenCalled());
+      expect(screen.queryByRole('alert')).not.toHaveTextContent(/couldn't/i);
     });
   });
 
@@ -223,7 +227,7 @@ describe('ForgotPassword', () => {
 
       renderWithProviders(<ForgotPassword />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
+      const usernameField = screen.getByLabelText('Username');
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
 
       const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
@@ -265,7 +269,7 @@ describe('ForgotPassword', () => {
 
       renderWithProviders(<ForgotPassword />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
+      const usernameField = screen.getByLabelText('Username');
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
 
       const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
@@ -288,7 +292,7 @@ describe('ForgotPassword', () => {
 
       renderWithProviders(<ForgotPassword />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
+      const usernameField = screen.getByLabelText('Username');
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
 
       const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
@@ -316,7 +320,7 @@ describe('ForgotPassword', () => {
 
       renderWithProviders(<ForgotPassword />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
+      const usernameField = screen.getByLabelText('Username');
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
 
       const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
@@ -337,7 +341,7 @@ describe('ForgotPassword', () => {
 
       renderWithProviders(<ForgotPassword />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
+      const usernameField = screen.getByLabelText('Username');
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
 
       const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
@@ -348,6 +352,24 @@ describe('ForgotPassword', () => {
       await waitFor(() => {
         expect(screen.getByText(/we couldn't send the reset link\. please try again/i)).toBeInTheDocument();
       }, { timeout: 3000 });
+    });
+  });
+
+  describe('Unavailable endpoint', () => {
+    it('explains that reset is unavailable when the endpoint returns 404', async () => {
+      mockPasswordRecovery.mockReturnValue({
+        unwrap: jest.fn().mockRejectedValue({ status: 404, data: { message: 'Not Found' } }),
+      });
+
+      renderWithProviders(<ForgotPassword />);
+      fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'testuser' } });
+      fireEvent.click(screen.getByRole('button', { name: /send reset link/i }));
+
+      await waitFor(() => {
+        expect(screen.getByRole('alert')).toHaveTextContent(
+          "Password reset isn't available right now. Please try again later or ask your admin for help."
+        );
+      });
     });
   });
 
@@ -362,7 +384,7 @@ describe('ForgotPassword', () => {
 
       renderWithProviders(<ForgotPassword />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
+      const usernameField = screen.getByLabelText('Username');
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
 
       const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
@@ -392,7 +414,7 @@ describe('ForgotPassword', () => {
 
       renderWithProviders(<ForgotPassword />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
+      const usernameField = screen.getByLabelText('Username');
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
 
       const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
@@ -430,7 +452,7 @@ describe('ForgotPassword', () => {
     it('has accessible form fields', () => {
       renderWithProviders(<ForgotPassword />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
+      const usernameField = screen.getByLabelText('Username');
       expect(usernameField).toBeInTheDocument();
     });
   });

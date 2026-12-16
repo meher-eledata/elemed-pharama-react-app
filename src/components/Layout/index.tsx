@@ -10,8 +10,12 @@ import { ThemeProvider } from '@mui/material/styles';
 import { Outlet } from 'react-router-dom';
 import LoginRight from '../../pages/LogIn/LogInRight/LogInRight';
 import brandTheme from '../../theme/brandTheme';
-import { brandFontFamily, brandRadius, brandShadow } from '../../theme/brandTokens';
+import { brandFontFamily, brandRadius, brandShadow, brandSpacing } from '../../theme/brandTokens';
 import wordmark from '../../assets/brand/elemed-wordmark-ink.svg';
+
+// One card height on md+ for every auth route and state, so the layout and the
+// art panel stay put; it only grows if a form genuinely needs more room.
+const AUTH_CARD_MIN_HEIGHT = 680;
 
 // Brand theme is scoped to the auth routes only; the app shell keeps the root theme.
 export const AuthLayout: React.FC = () => (
@@ -22,7 +26,7 @@ export const AuthLayout: React.FC = () => (
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        p: { xs: 0, md: 3 },
+        p: { xs: 0, md: brandSpacing.space6 },
         bgcolor: 'background.default',
         color: 'text.primary',
         fontFamily: brandFontFamily,
@@ -32,7 +36,7 @@ export const AuthLayout: React.FC = () => (
         sx={{
           width: '100%',
           maxWidth: { md: 1040 },
-          minHeight: { xs: '100vh', md: 'auto' },
+          minHeight: { xs: '100vh', md: AUTH_CARD_MIN_HEIGHT },
           display: 'grid',
           gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
           bgcolor: 'background.paper',
@@ -41,7 +45,15 @@ export const AuthLayout: React.FC = () => (
           overflow: 'hidden',
         }}
       >
-        <Box component="main" sx={{ p: 'clamp(28px, 5vw, 56px)' }}>
+        <Box
+          component="main"
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: { md: 'center' },
+            p: 'clamp(28px, 5vw, 56px)',
+          }}
+        >
           <Box sx={{ width: '100%', maxWidth: 440, mx: 'auto' }}>
             <Box
               component="img"

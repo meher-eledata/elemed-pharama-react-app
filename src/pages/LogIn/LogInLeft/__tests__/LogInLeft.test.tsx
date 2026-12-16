@@ -104,39 +104,19 @@ describe('LogInLeft (LoginForm)', () => {
 
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Let's get your clinic ready\./);
       expect(screen.getByText('Your patients, pharmacy and billing, all in one calm place.')).toBeInTheDocument();
-      expect(screen.getByPlaceholderText('Enter your username')).toBeInTheDocument();
-      expect(screen.getByPlaceholderText('••••••••')).toBeInTheDocument();
+      expect(screen.getByLabelText('Username')).toBeInTheDocument();
+      expect(screen.getByLabelText('Password')).toBeInTheDocument();
       expect(screen.getByText("Forgot password? We'll help you reset it.")).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /^log in$/i })).toBeInTheDocument();
     });
 
-    it('renders username field with correct label', () => {
+    it('labels both fields and uses verb placeholders', () => {
       renderWithProviders(<LogInLeft />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
-      expect(usernameField).toBeInTheDocument();
-      expect(usernameField).toHaveAttribute('type', 'text');
-    });
-
-    it('renders password field with correct type', () => {
-      renderWithProviders(<LogInLeft />);
-
-      const passwordField = screen.getByPlaceholderText('••••••••');
-      expect(passwordField).toBeInTheDocument();
-      expect(passwordField).toHaveAttribute('type', 'password');
-    });
-
-    it('renders password visibility toggle button', () => {
-      renderWithProviders(<LogInLeft />);
-
-      // Material-UI visibility toggle button contains an SVG icon
-      const toggleButtons = screen.getAllByRole('button');
-      const passwordToggle = toggleButtons.find(btn => 
-        btn.querySelector('svg[data-testid="VisibilityOffIcon"]') || 
-        btn.querySelector('svg[data-testid="VisibilityIcon"]')
-      );
-      expect(passwordToggle).toBeDefined();
-      expect(passwordToggle).toBeInTheDocument();
+      expect(screen.getByLabelText('Username')).toHaveAttribute('placeholder', 'Enter your username');
+      expect(screen.getByLabelText('Username')).toHaveAttribute('type', 'text');
+      expect(screen.getByLabelText('Password')).toHaveAttribute('placeholder', 'Enter your password');
+      expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password');
     });
   });
 
@@ -144,7 +124,7 @@ describe('LogInLeft (LoginForm)', () => {
     it('updates username field when user types', () => {
       renderWithProviders(<LogInLeft />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
+      const usernameField = screen.getByLabelText('Username');
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
 
       expect(usernameField).toHaveValue('testuser');
@@ -153,34 +133,24 @@ describe('LogInLeft (LoginForm)', () => {
     it('updates password field when user types', () => {
       renderWithProviders(<LogInLeft />);
 
-      const passwordField = screen.getByPlaceholderText('••••••••');
+      const passwordField = screen.getByLabelText('Password');
       fireEvent.change(passwordField, { target: { value: 'testpass123' } });
 
       expect(passwordField).toHaveValue('testpass123');
     });
 
-    it('toggles password visibility when eye icon is clicked', () => {
+    it('toggles password visibility with a labelled button', () => {
       renderWithProviders(<LogInLeft />);
 
-      const passwordField = screen.getByPlaceholderText('••••••••');
-      const toggleButtons = screen.getAllByRole('button');
-      const passwordToggle = toggleButtons.find(btn => 
-        btn.querySelector('svg[data-testid="VisibilityOffIcon"]') || 
-        btn.querySelector('svg[data-testid="VisibilityIcon"]')
-      );
-
-      // Initially password should be hidden
+      const passwordField = screen.getByLabelText('Password');
       expect(passwordField).toHaveAttribute('type', 'password');
 
-      // Click to show password
-      if (passwordToggle) {
-        fireEvent.click(passwordToggle);
-        expect(passwordField).toHaveAttribute('type', 'text');
+      fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+      expect(passwordField).toHaveAttribute('type', 'text');
 
-        // Click to hide password again
-        fireEvent.click(passwordToggle);
-        expect(passwordField).toHaveAttribute('type', 'password');
-      }
+      fireEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+      expect(passwordField).toHaveAttribute('type', 'password');
+      expect(screen.getByRole('button', { name: 'Show password' })).toBeInTheDocument();
     });
   });
 
@@ -200,7 +170,7 @@ describe('LogInLeft (LoginForm)', () => {
     it('shows error when password is empty on submit', async () => {
       renderWithProviders(<LogInLeft />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
+      const usernameField = screen.getByLabelText('Username');
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
 
       const submitButton = screen.getByRole('button', { name: /^log in$/i });
@@ -228,8 +198,8 @@ describe('LogInLeft (LoginForm)', () => {
     it('trims whitespace from username and password before validation', async () => {
       renderWithProviders(<LogInLeft />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
-      const passwordField = screen.getByPlaceholderText('••••••••');
+      const usernameField = screen.getByLabelText('Username');
+      const passwordField = screen.getByLabelText('Password');
 
       fireEvent.change(usernameField, { target: { value: '  testuser  ' } });
       fireEvent.change(passwordField, { target: { value: '  testpass  ' } });
@@ -258,8 +228,8 @@ describe('LogInLeft (LoginForm)', () => {
 
       renderWithProviders(<LogInLeft />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
-      const passwordField = screen.getByPlaceholderText('••••••••');
+      const usernameField = screen.getByLabelText('Username');
+      const passwordField = screen.getByLabelText('Password');
 
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
       fireEvent.change(passwordField, { target: { value: 'testpass' } });
@@ -305,8 +275,8 @@ describe('LogInLeft (LoginForm)', () => {
 
       renderWithProviders(<LogInLeft />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
-      const passwordField = screen.getByPlaceholderText('••••••••');
+      const usernameField = screen.getByLabelText('Username');
+      const passwordField = screen.getByLabelText('Password');
 
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
       fireEvent.change(passwordField, { target: { value: 'testpass' } });
@@ -393,30 +363,40 @@ describe('LogInLeft (LoginForm)', () => {
       });
     });
 
-    it('handles login failure in catch block', async () => {
-      const mockUnwrap = jest.fn().mockRejectedValue({
-        data: { error: 'Login failed' },
-      });
+    it('does not set its own message when the request promise rejects', async () => {
+      // The rejected unwrap() is swallowed; the message comes only from the
+      // mutation error state (handleLoginEffect), so nothing races it.
       mockLogin.mockReturnValue({
-        unwrap: mockUnwrap,
+        unwrap: jest.fn().mockRejectedValue({ status: 'FETCH_ERROR', error: 'TypeError: Failed to fetch' }),
       });
 
       renderWithProviders(<LogInLeft />);
 
-      const usernameField = screen.getByPlaceholderText('Enter your username');
-      const passwordField = screen.getByPlaceholderText('••••••••');
+      fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'testuser' } });
+      fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'testpass' } });
+      fireEvent.click(screen.getByRole('button', { name: /^log in$/i }));
 
-      fireEvent.change(usernameField, { target: { value: 'testuser' } });
-      fireEvent.change(passwordField, { target: { value: 'testpass' } });
+      await waitFor(() => expect(mockLogin).toHaveBeenCalled());
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
 
-      const form = screen.getByRole('button', { name: /^log in$/i }).closest('form');
-      if (form) {
-        fireEvent.submit(form);
-      }
+    it.each([
+      ['401 with a server body', { status: 401, data: { error: 'Invalid credentials' } },
+        "That username and password don't match. Please check and try again."],
+      ['400 with a server error', { status: 400, data: { error: 'Username is required' } }, 'Username is required'],
+      ['500', { status: 500, data: null }, "We couldn't log you in. Please try again."],
+      ['network failure', { status: 'FETCH_ERROR', error: 'TypeError: Failed to fetch' },
+        "We couldn't log you in. Please try again."],
+    ])('shows exactly one message for %s', async (_name, error, expected) => {
+      mockLoginState.isError = true;
+      mockLoginState.error = error;
+
+      renderWithProviders(<LogInLeft />);
 
       await waitFor(() => {
-        expect(screen.getByText('Login failed')).toBeInTheDocument();
-      }, { timeout: 3000 });
+        expect(screen.getByRole('alert')).toHaveTextContent(expected);
+      });
+      expect(screen.getAllByRole('alert')).toHaveLength(1);
     });
   });
 
@@ -437,16 +417,11 @@ describe('LogInLeft (LoginForm)', () => {
       expect(form).toBeInTheDocument();
     });
 
-    it('has accessible password toggle button', () => {
+    it('associates each label with its field', () => {
       renderWithProviders(<LogInLeft />);
 
-      const toggleButtons = screen.getAllByRole('button');
-      const passwordToggle = toggleButtons.find(btn => 
-        btn.querySelector('svg[data-testid="VisibilityOffIcon"]') || 
-        btn.querySelector('svg[data-testid="VisibilityIcon"]')
-      );
-      expect(passwordToggle).toBeDefined();
-      expect(passwordToggle).toBeInTheDocument();
+      expect(screen.getByLabelText('Username').tagName).toBe('INPUT');
+      expect(screen.getByLabelText('Password').tagName).toBe('INPUT');
     });
   });
 
@@ -487,24 +462,6 @@ describe('LogInLeft (LoginForm)', () => {
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
         "Good evening. Let's get your clinic ready."
       );
-    });
-  });
-
-  describe('Invalid credentials fallback', () => {
-    it('shows the friendly fallback when the server sends no message', async () => {
-      mockLogin.mockReturnValue({ unwrap: jest.fn().mockRejectedValue({ status: 401 }) });
-
-      renderWithProviders(<LogInLeft />);
-
-      fireEvent.change(screen.getByPlaceholderText('Enter your username'), { target: { value: 'testuser' } });
-      fireEvent.change(screen.getByPlaceholderText('••••••••'), { target: { value: 'wrong' } });
-      fireEvent.click(screen.getByRole('button', { name: /^log in$/i }));
-
-      await waitFor(() => {
-        expect(
-          screen.getByText("That username and password don't match. Please check and try again.")
-        ).toBeInTheDocument();
-      });
     });
   });
 });

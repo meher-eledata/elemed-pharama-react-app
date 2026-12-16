@@ -1,4 +1,4 @@
-import { handleLoginEffect } from '../loginHandlers';
+import { getLoginErrorMessage, handleLoginEffect } from '../loginHandlers';
 import { setCredentials } from '../../../redux/slices/authSlice';
 import { LOGIN_LABELS } from '../../label/loginLabels';
 
@@ -216,7 +216,7 @@ describe('loginHandlers', () => {
       expect(mockSetSnackbarSeverity).toHaveBeenCalledWith('error');
     });
 
-    it('handles generic HTTP error with status code', () => {
+    it('shows the default message (not a raw status code) for other HTTP statuses', () => {
       const mockError = {
         status: 500,
         data: null,
@@ -239,7 +239,7 @@ describe('loginHandlers', () => {
       expect(mockSetSnackbarOpen).toHaveBeenCalledWith(true);
     });
 
-    it('handles error with message property', () => {
+    it('shows the default message for an error with only a message (no status)', () => {
       const mockError = {
         message: 'Network error occurred',
       };
@@ -256,7 +256,7 @@ describe('loginHandlers', () => {
         setSnackbarOpen: mockSetSnackbarOpen,
       });
 
-      expect(mockSetSnackbarMessage).toHaveBeenCalledWith('Network error occurred');
+      expect(mockSetSnackbarMessage).toHaveBeenCalledWith(LOGIN_LABELS.ERROR_DEFAULT);
       expect(mockSetSnackbarSeverity).toHaveBeenCalledWith('error');
     });
 
@@ -362,5 +362,26 @@ describe('loginHandlers', () => {
       expect(mockSetSnackbarMessage).toHaveBeenCalledWith(LOGIN_LABELS.SUCCESS_MESSAGE);
     });
   });
-});
 
+  describe('getLoginErrorMessage - precedence', () => {
+    it.each([
+      ['401 with a server error body', { status: 401, data: { error: 'Invalid credentials' } }, 'invalid'],
+      ['401 without a body', { status: 401 }, 'invalid'],
+      ['400 with a server error', { status: 400, data: { error: 'Username is required' } }, 'Username is required'],
+      ['400 without a server error', { status: 400, data: {} }, 'default'],
+      ['500', { status: 500, data: null }, 'default'],
+      ['503 with a message body', { status: 503, data: { message: 'Service unavailable' } }, 'default'],
+      ['network failure (FETCH_ERROR)', { status: 'FETCH_ERROR', error: 'TypeError: Failed to fetch' }, 'default'],
+      ['serialized error without status', { message: 'boom' }, 'default'],
+      ['undefined', undefined, 'default'],
+    ])('%s', (_name, error, expected) => {
+      const want =
+        expected === 'invalid'
+          ? LOGIN_LABELS.ERROR_INVALID_CREDENTIALS
+          : expected === 'default'
+            ? LOGIN_LABELS.ERROR_DEFAULT
+            : expected;
+      expect(getLoginErrorMessage(error)).toBe(want);
+    });
+  });
+});
