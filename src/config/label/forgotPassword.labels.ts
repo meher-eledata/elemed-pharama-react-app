@@ -7,9 +7,8 @@ export const FORGOT_PASSWORD_LABELS = {
   REQUIRED_ERROR: 'Enter your user ID.',
   BUTTON_TEXT: 'Send reset link',
   LOADING_MESSAGE: 'Sending link…',
-  HELP: 'No access to your email? Ask your clinic admin to reset your password from Staff and access.',
-  HELP_PREVIEW:
-    'No access to your mobile or email? Ask your clinic admin to reset your password from Staff and access.',
+  HELP: 'No access to your email? Ask your clinic admin for help.',
+  HELP_PREVIEW: 'No access to your mobile or email? Ask your clinic admin for help.',
   ERROR_USER_NOT_FOUND: 'We couldn’t find that user ID. Please check it and try again.',
   ERROR_UNAVAILABLE: 'Password reset isn’t available right now. Please try again later or ask your admin for help.',
   ERROR_MESSAGE: 'We couldn’t send the reset link. Please try again.',

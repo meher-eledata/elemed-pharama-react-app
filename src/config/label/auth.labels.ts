@@ -4,9 +4,11 @@ import { IDLE_LOGOUT_MINUTES } from '../constants/authFeatures';
 export const AUTH_LABELS = {
   SHOW_PASSWORD: 'Show',
   HIDE_PASSWORD: 'Hide',
+  SHOW_PASSWORD_ARIA: 'Show password',
+  HIDE_PASSWORD_ARIA: 'Hide password',
   WORDMARK_ALT: 'elemed',
   TAGLINE: 'One system for your whole clinic.',
-  FOOTER_PRIVACY: 'Your data is private and encrypted.',
+  FOOTER_PRIVACY: 'Your data is private to your clinic.',
   FOOTER_IDLE: `On a shared computer we log you out after ${IDLE_LOGOUT_MINUTES} minutes of no use.`,
   ART_TITLE_LINE_1: 'Less running the clinic.',
   ART_TITLE_LINE_2: 'More time for care.',

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, ButtonBase } from '@mui/material';
-import { brandColors } from '../../../theme/brandTokens';
+import { brandColors, brandShadow } from '../../../theme/brandTokens';
 import { focusOutline } from '../../../theme/brandTheme';
 
 interface SegmentedControlProps<T extends string> {
@@ -41,7 +41,7 @@ const SegmentedControl = <T extends string>({ label, value, options, onChange }:
             font: 'inherit',
             fontSize: '16px',
             fontWeight: selected ? 600 : 500,
-            boxShadow: selected ? '0 1px 3px rgba(30,27,46,.12)' : 'none',
+            boxShadow: selected ? brandShadow.segment : 'none',
             '&.Mui-focusVisible': focusOutline,
           }}
         >

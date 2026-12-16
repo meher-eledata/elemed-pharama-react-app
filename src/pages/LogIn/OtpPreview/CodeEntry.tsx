@@ -33,7 +33,7 @@ const CodeEntry: React.FC<CodeEntryProps> = ({ target, verifyLabel, changeLabel,
     <>
       <AuthMessage tone="info">{OTP_LABELS.PREVIEW_CODES}</AuthMessage>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
-        <AuthHeading title={OTP_LABELS.CODE_TITLE} lead={OTP_LABELS.codeFor(target)} />
+        <AuthHeading title={OTP_LABELS.CODE_TITLE} lead={OTP_LABELS.codeFor(target)} focus />
         <OtpInput
           value={code}
           onChange={(v) => {

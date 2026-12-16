@@ -48,7 +48,7 @@ describe('ResetPassword (C3 -> C4)', () => {
     const save = screen.getByRole('button', { name: 'Save password' });
     expect(save).toBeDisabled();
     expect(screen.getByRole('list', { name: 'Password rules' }).querySelectorAll('li')).toHaveLength(4);
-    expect(rule('At least 8 letters or numbers')).toHaveTextContent('Not yet');
+    expect(rule('At least 8 characters')).toHaveTextContent('Not yet');
 
     type('clinic', '');
     expect(rule('At least 1 letter')).toHaveTextContent('Done');
@@ -73,7 +73,7 @@ describe('ResetPassword (C3 -> C4)', () => {
     type('Clinic2026', 'Clinic2026');
     fireEvent.click(screen.getByRole('button', { name: 'Save password' }));
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Password changed' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Password changed' })).toHaveFocus();
     expect(mockReset).toHaveBeenCalledWith({ token: 'abc', password: 'Clinic2026' });
     expect(screen.getByText('Log in with your new password.')).toBeInTheDocument();
     expect(screen.queryByText(/other computers/)).not.toBeInTheDocument();

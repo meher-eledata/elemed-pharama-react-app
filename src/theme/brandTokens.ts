@@ -22,6 +22,10 @@ export const brandColors = {
   warning50: '#FBF1E2',
   danger700: '#B33A32',
   danger50: '#FCEBEA',
+  // From the login-workflow handoff (not in the brand kit json): banner tagline
+  // ink and the grey of a link that is waiting on a timer.
+  bannerInk: '#2E2A4F',
+  waiting: '#8A879A',
 } as const;
 
 export const brandFontFamily = '"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -59,4 +63,6 @@ export const brandRadius = {
 export const brandShadow = {
   card: '0 1px 2px rgba(30,27,46,0.06), 0 12px 32px rgba(30,27,46,0.06)',
   focus: `0 0 0 3px ${brandColors.iris200}`,
+  // Selected segment of a segmented control (login-workflow handoff).
+  segment: '0 1px 3px rgba(30,27,46,.12)',
 } as const;

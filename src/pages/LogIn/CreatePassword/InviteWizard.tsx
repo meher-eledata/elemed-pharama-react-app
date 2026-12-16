@@ -35,6 +35,8 @@ const InviteWizard: React.FC = () => {
   const [confirm, setConfirm] = useState('');
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState('');
+  // True once D5 is shown again from D6's "Change number", so focus goes to its heading.
+  const [returned, setReturned] = useState(false);
   const [createPassword, { isLoading }] = useCreatePasswordMutation();
 
   const next = () => setStep(steps[steps.indexOf(step) + 1]);
@@ -79,7 +81,7 @@ const InviteWizard: React.FC = () => {
 
       {step === 'welcome' && (
         <Box sx={column('20px')}>
-          <AuthHeading title={L.WELCOME_TITLE} lead={L.WELCOME_LEAD} />
+          <AuthHeading title={L.WELCOME_TITLE} lead={L.WELCOME_LEAD} focus={returned} />
           <Button variant="contained" fullWidth onClick={next}>
             {steps.includes('verify') ? L.VERIFY_MOBILE : L.CONTINUE}
           </Button>
@@ -91,7 +93,10 @@ const InviteWizard: React.FC = () => {
           target={OTP_LABELS.YOUR_MOBILE}
           verifyLabel={OTP_LABELS.VERIFY_CONTINUE}
           changeLabel={OTP_LABELS.CHANGE_NUMBER}
-          onChangeTarget={() => setStep('welcome')}
+          onChangeTarget={() => {
+            setStep('welcome');
+            setReturned(true);
+          }}
           onVerified={next}
         />
       )}
@@ -106,7 +111,7 @@ const InviteWizard: React.FC = () => {
           }}
           sx={column('18px')}
         >
-          <AuthHeading title={L.CREATE_TITLE} lead={L.CREATE_LEAD} />
+          <AuthHeading title={L.CREATE_TITLE} lead={L.CREATE_LEAD} focus />
           <NewPasswordFields password={password} confirm={confirm} onPassword={setPassword} onConfirm={setConfirm} />
           <Button type="submit" variant="contained" fullWidth disabled={!isPasswordValid(password) || confirm !== password}>
             {L.CONTINUE}
@@ -116,7 +121,7 @@ const InviteWizard: React.FC = () => {
 
       {step === 'pledge' && (
         <Box sx={column('20px')}>
-          <AuthHeading title={L.PLEDGE_TITLE} lead={L.PLEDGE_LEAD} />
+          <AuthHeading title={L.PLEDGE_TITLE} lead={L.PLEDGE_LEAD} focus />
           <Box
             component="ul"
             sx={{

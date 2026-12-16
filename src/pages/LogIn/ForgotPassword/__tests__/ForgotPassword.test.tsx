@@ -49,7 +49,7 @@ describe('ForgotPassword (C1 / C2-E)', () => {
     expect(screen.getByText('No problem. We’ll send a link to reset it.')).toBeInTheDocument();
     expect(screen.getByLabelText('User ID')).toHaveAttribute('autocomplete', 'username');
     expect(
-      screen.getByText('No access to your email? Ask your clinic admin to reset your password from Staff and access.')
+      screen.getByText('No access to your email? Ask your clinic admin for help.')
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to log in' })).toHaveAttribute('href', '/');
   });
@@ -72,7 +72,7 @@ describe('ForgotPassword (C1 / C2-E)', () => {
     renderPage();
     send('  lakshmi.p  ');
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Check your email' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Check your email' })).toHaveFocus();
     expect(mockRecovery).toHaveBeenCalledWith({ username: 'lakshmi.p' });
     expect(screen.getByText('We sent a reset link to the email on your account. It works only once.')).toBeInTheDocument();
     expect(screen.queryByText(/minutes/)).not.toBeInTheDocument();
@@ -121,13 +121,16 @@ describe('ForgotPassword (C1 / C2-E)', () => {
       fireEvent.change(screen.getByLabelText('Mobile number'), { target: { value: '98480 21045' } });
       fireEvent.click(screen.getByRole('button', { name: 'Send reset link' }));
 
-      expect(screen.getByRole('heading', { level: 1, name: 'Check your phone' })).toBeInTheDocument();
-      expect(screen.getByText('We will send a reset link by SMS to +91 98xxx xx045.')).toBeInTheDocument();
-      expect(screen.queryByText(/we sent/i)).not.toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1, name: 'Check your phone' })).toHaveFocus();
+      expect(
+        screen.getByText('Reset links by SMS to +91 98xxx xx045 are coming soon. Use the Email tab for now.')
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/we sent|we will send/i)).not.toBeInTheDocument();
       expect(mockRecovery).not.toHaveBeenCalled();
 
       fireEvent.click(screen.getByRole('button', { name: 'Change number' }));
       expect(screen.getByLabelText('Mobile number')).toHaveValue('98480 21045');
+      expect(screen.getByRole('heading', { level: 1, name: 'Forgot your password?' })).toHaveFocus();
     });
   });
 });

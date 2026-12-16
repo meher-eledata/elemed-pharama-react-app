@@ -2,9 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link } from '@mui/material';
 import { LOGIN_CONSTANTS } from '../../../config/constants/loginConstants';
 import { OTP_LABELS } from '../../../config/label/otp.labels';
+import { brandColors } from '../../../theme/brandTokens';
 
-// The prototype's grey for a link that is waiting on its timer.
-const WAITING_COLOR = '#8A879A';
 const WAIT_MS = LOGIN_CONSTANTS.RESEND_SECONDS * 1000;
 
 const formatSeconds = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -33,7 +32,7 @@ const ResendLink: React.FC<{ label: string; onResend: () => void }> = ({ label, 
         setNow(t);
         setUntil(t + WAIT_MS);
       }}
-      sx={waiting ? { color: WAITING_COLOR, fontWeight: 500, '&:hover': { color: WAITING_COLOR } } : undefined}
+      sx={waiting ? { color: brandColors.waiting, fontWeight: 500, '&:hover': { color: brandColors.waiting } } : undefined}
     >
       {waiting ? OTP_LABELS.resendIn(label, formatSeconds(left)) : label}
     </Link>

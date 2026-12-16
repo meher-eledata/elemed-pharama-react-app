@@ -37,7 +37,7 @@ const AuthBanner: React.FC = () => (
       focusable="false"
       sx={{ position: 'absolute', right: 0, top: 0, height: '100%', width: '60%' }}
     >
-      <path d="M420 -40 C 300 10, 250 110, 330 240" fill="none" stroke="#FFFFFF" strokeWidth="46" strokeLinecap="round" opacity=".35" />
+      <path d="M420 -40 C 300 10, 250 110, 330 240" fill="none" stroke={brandColors.white} strokeWidth="46" strokeLinecap="round" opacity=".35" />
       <circle cx="300" cy="62" r="9" fill={brandColors.apricot400} />
     </Box>
     <Box sx={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '22px' }}>
@@ -45,7 +45,7 @@ const AuthBanner: React.FC = () => (
         <Box component="img" src={iconTile} alt="" sx={{ width: 56, height: 56, flex: 'none' }} />
         <Box component="img" src={wordmark} alt={AUTH_LABELS.WORDMARK_ALT} sx={{ height: 60, display: 'block' }} />
       </Box>
-      <Box component="p" sx={{ m: 0, fontSize: '18px', lineHeight: 1.35, fontWeight: 500, color: '#2E2A4F', letterSpacing: '.005em' }}>
+      <Box component="p" sx={{ m: 0, fontSize: '18px', lineHeight: 1.35, fontWeight: 500, color: brandColors.bannerInk, letterSpacing: '.005em' }}>
         {AUTH_LABELS.TAGLINE}
       </Box>
     </Box>

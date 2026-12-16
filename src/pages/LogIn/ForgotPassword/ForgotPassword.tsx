@@ -45,6 +45,8 @@ const ForgotPassword: React.FC = () => {
   const [error, setError] = useState('');
   const [sent, setSent] = useState<ContactVia | null>(null);
   const [sentAgain, setSentAgain] = useState(false);
+  // True once C1 is shown again from "Change number", so focus goes to its heading.
+  const [returned, setReturned] = useState(false);
   const [passwordRecovery, { isLoading }] = usePasswordRecoveryMutation();
 
   const sendEmail = async () => {
@@ -74,7 +76,7 @@ const ForgotPassword: React.FC = () => {
   if (sent === 'email') {
     return (
       <Box sx={column}>
-        <AuthHeading title={L.SENT_TITLE} lead={L.SENT_LEAD} />
+        <AuthHeading title={L.SENT_TITLE} lead={L.SENT_LEAD} focus />
         {error && <AuthMessage tone="danger">{error}</AuthMessage>}
         {sentAgain && !error && <AuthMessage tone="info">{L.SENT_AGAIN}</AuthMessage>}
         <Link
@@ -95,9 +97,16 @@ const ForgotPassword: React.FC = () => {
       <>
         <AuthMessage tone="info">{OTP_LABELS.PREVIEW_LINKS}</AuthMessage>
         <Box sx={column}>
-          <AuthHeading title={OTP_LABELS.PHONE_TITLE} lead={OTP_LABELS.phoneLead(maskMobile(mobile))} />
+          <AuthHeading title={OTP_LABELS.PHONE_TITLE} lead={OTP_LABELS.phoneLead(maskMobile(mobile))} focus />
           <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
-            <Link component="button" type="button" onClick={() => setSent(null)}>
+            <Link
+              component="button"
+              type="button"
+              onClick={() => {
+                setSent(null);
+                setReturned(true);
+              }}
+            >
               {OTP_LABELS.CHANGE_NUMBER}
             </Link>
             <ResendLink label={OTP_LABELS.RESEND_LINK} onResend={() => undefined} />
@@ -112,7 +121,7 @@ const ForgotPassword: React.FC = () => {
     <>
       {preview && via === 'mobile' && <AuthMessage tone="info">{OTP_LABELS.PREVIEW_LINKS}</AuthMessage>}
       <Box component="form" noValidate onSubmit={handleSubmit} sx={column}>
-        <AuthHeading title={L.TITLE} lead={preview ? L.LEAD_CHOOSE : L.LEAD} />
+        <AuthHeading title={L.TITLE} lead={preview ? L.LEAD_CHOOSE : L.LEAD} focus={returned} />
         {preview && (
           <SegmentedControl
             label={OTP_LABELS.SEND_TO}

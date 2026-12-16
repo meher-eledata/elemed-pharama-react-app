@@ -28,6 +28,8 @@ const LoginForm: React.FC = () => {
   const [error, setError] = useState('');
   const [locked, setLocked] = useState<{ until?: string } | null>(null);
   const [otp, setOtp] = useState(false);
+  // True once A1 is shown again after A5 or the OTP screens, so focus goes to its heading.
+  const [returned, setReturned] = useState(false);
   // Read-only here; cleared in the effect so StrictMode's double render keeps it.
   const [idleNotice] = useState(() => sessionStorage.getItem(IDLE_LOGOUT_NOTICE_KEY) === '1');
 
@@ -70,21 +72,37 @@ const LoginForm: React.FC = () => {
           {L.LOCKED_RESET}
         </Button>
         <Typography sx={{ fontSize: '15px', color: 'text.secondary' }}>{L.LOCKED_HELP}</Typography>
-        <Link component="button" type="button" onClick={() => setLocked(null)}>
+        <Link
+          component="button"
+          type="button"
+          onClick={() => {
+            setLocked(null);
+            setReturned(true);
+          }}
+        >
           {L.BACK_TO_LOGIN}
         </Link>
       </StatusScreen>
     );
   }
 
-  if (otp) return <OtpLogin onPasswordLogin={() => setOtp(false)} />;
+  if (otp) {
+    return (
+      <OtpLogin
+        onPasswordLogin={() => {
+          setOtp(false);
+          setReturned(true);
+        }}
+      />
+    );
+  }
 
   return (
     <>
       {idleNotice && <AuthMessage tone="info">{L.IDLE_NOTICE}</AuthMessage>}
       <Box component="form" noValidate onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
         <Box sx={{ mb: '40px' }}>
-          <AuthHeading title={L.TITLE} />
+          <AuthHeading title={L.TITLE} focus={returned} />
         </Box>
         <AuthField
           id="login-username"

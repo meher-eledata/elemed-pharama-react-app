@@ -9,7 +9,7 @@ const stroke = { stroke: brandColors.iris700, strokeWidth: 2 };
 const FEATURE_ICONS = [
   <>
     <path d="M6 11a3 3 0 0 1 3-3h7l3 3h12a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill={brandColors.iris300} {...stroke} />
-    <rect x="11" y="15" width="18" height="12" rx="2.5" fill="#fff" {...stroke} />
+    <rect x="11" y="15" width="18" height="12" rx="2.5" fill={brandColors.white} {...stroke} />
     <circle cx="16.5" cy="20" r="2.2" fill={brandColors.iris700} />
     <path d="M13.5 25c.6-1.6 1.7-2.3 3-2.3s2.4.7 3 2.3" stroke={brandColors.iris700} strokeWidth="1.8" />
     <path d="M22 19.5h4M22 23h3" stroke={brandColors.iris700} strokeWidth="1.8" />
@@ -17,7 +17,7 @@ const FEATURE_ICONS = [
   <>
     <rect x="5" y="7" width="24" height="16" rx="8" fill={brandColors.iris300} {...stroke} />
     <path d="M12 15l3 3 5-6" {...stroke} />
-    <path d="M22 20l11 4.5-4.6 1.6 3.4 5-2.6 1.8-3.4-5-3 3.6z" fill="#fff" {...stroke} />
+    <path d="M22 20l11 4.5-4.6 1.6 3.4 5-2.6 1.8-3.4-5-3 3.6z" fill={brandColors.white} {...stroke} />
   </>,
   <>
     <path d="M20 4l13 5v9.5c0 8.6-5.6 14.8-13 17.5C12.6 33.3 7 27.1 7 18.5V9z" fill={brandColors.iris300} {...stroke} />

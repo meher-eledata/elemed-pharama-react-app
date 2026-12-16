@@ -18,6 +18,7 @@ const PasswordField: React.FC<PasswordFieldProps> = (props) => {
           <InputAdornment position="end" sx={{ ml: 0 }}>
             <Button
               aria-controls={props.id}
+              aria-label={visible ? AUTH_LABELS.HIDE_PASSWORD_ARIA : AUTH_LABELS.SHOW_PASSWORD_ARIA}
               onClick={() => setVisible((v) => !v)}
               sx={{
                 minHeight: 40,

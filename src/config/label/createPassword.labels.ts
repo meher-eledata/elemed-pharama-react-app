@@ -10,7 +10,7 @@ export const CREATE_PASSWORD_LABELS = {
   RULE_MET: 'Done',
   RULE_NOT_MET: 'Not yet',
   RULES: {
-    length: 'At least 8 letters or numbers',
+    length: 'At least 8 characters',
     number: 'At least 1 number',
     letter: 'At least 1 letter',
     common: 'Not a common password',
@@ -41,7 +41,7 @@ export const CREATE_PASSWORD_LABELS = {
   PLEDGE_POINTS: [
     'Open a patient only when you are helping them.',
     'Do not share screens, photos or printouts outside the clinic.',
-    'Every action is saved with your name and time.',
+    'Important actions are saved with your name and time.',
   ],
   PLEDGE_AGREE: 'I understand and will keep patient information private.',
   FINISH: 'Finish setup',

@@ -37,7 +37,7 @@ const OtpLogin: React.FC<{ onPasswordLogin: () => void }> = ({ onPasswordLogin }
     <>
       <AuthMessage tone="info">{OTP_LABELS.PREVIEW_CODES}</AuthMessage>
       <Box component="form" noValidate onSubmit={send} sx={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
-        <AuthHeading title={OTP_LABELS.LOGIN_TITLE} lead={OTP_LABELS.LOGIN_LEAD} />
+        <AuthHeading title={OTP_LABELS.LOGIN_TITLE} lead={OTP_LABELS.LOGIN_LEAD} focus />
         <SegmentedControl
           label={OTP_LABELS.SEND_TO}
           value={via}

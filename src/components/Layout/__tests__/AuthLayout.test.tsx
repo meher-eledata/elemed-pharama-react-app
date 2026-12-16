@@ -45,14 +45,14 @@ describe('AuthLayout', () => {
 
   it('footer: privacy line only, and no placeholder links, while idle logout is off', () => {
     renderLayout(false);
-    expect(screen.getByRole('contentinfo')).toHaveTextContent(/^Your data is private and encrypted\.$/);
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(/^Your data is private to your clinic\.$/);
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('footer: adds the shared-computer sentence when idle logout is on', () => {
     renderLayout(true);
     expect(screen.getByRole('contentinfo')).toHaveTextContent(
-      'Your data is private and encrypted. On a shared computer we log you out after 15 minutes of no use.'
+      'Your data is private to your clinic. On a shared computer we log you out after 15 minutes of no use.'
     );
   });
 });

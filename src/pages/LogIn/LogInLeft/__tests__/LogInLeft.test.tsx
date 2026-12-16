@@ -77,9 +77,12 @@ describe('LogInLeft (A1 log in)', () => {
     it('toggles the password with the in-field Show / Hide button', () => {
       renderLogin();
       const password = screen.getByLabelText('Password');
-      fireEvent.click(screen.getByRole('button', { name: 'Show' }));
+      const toggle = screen.getByRole('button', { name: 'Show password' });
+      expect(toggle).toHaveTextContent('Show');
+      fireEvent.click(toggle);
       expect(password).toHaveAttribute('type', 'text');
-      fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
+      expect(toggle).toHaveTextContent('Hide');
+      fireEvent.click(screen.getByRole('button', { name: 'Hide password' }));
       expect(password).toHaveAttribute('type', 'password');
     });
 
@@ -165,12 +168,13 @@ describe('LogInLeft (A1 log in)', () => {
       loginResult({ reject: { status: 423, data: { locked_until: '2026-12-16T09:20:00' } } });
       renderLogin();
       submit();
-      expect(await screen.findByRole('heading', { level: 1, name: 'Account locked for 15 minutes' })).toBeInTheDocument();
+      const heading = await screen.findByRole('heading', { level: 1, name: 'Account locked for 15 minutes' });
+      expect(heading).toHaveFocus();
       expect(
         screen.getByText('There were 5 wrong tries. This keeps patient records safe. You can try again at 9:20 am.')
       ).toBeInTheDocument();
       expect(
-        screen.getByText('Need it now? Your clinic admin can unlock your account from Staff and access.')
+        screen.getByText('Need it now? Ask your clinic admin for help.')
       ).toBeInTheDocument();
 
       fireEvent.click(screen.getByRole('button', { name: 'Reset my password' }));
@@ -183,7 +187,7 @@ describe('LogInLeft (A1 log in)', () => {
       submit();
       expect(await screen.findByText('There were 5 wrong tries. This keeps patient records safe.')).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: 'Back to log in' }));
-      expect(screen.getByRole('heading', { level: 1, name: 'Log in to begin today’s care.' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1, name: 'Log in to begin today’s care.' })).toHaveFocus();
     });
   });
 
@@ -216,7 +220,7 @@ describe('LogInLeft (A1 log in)', () => {
       const store = renderLogin();
 
       fireEvent.click(screen.getByRole('button', { name: 'Log in with OTP instead' }));
-      expect(screen.getByRole('heading', { level: 1, name: 'Log in with OTP' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1, name: 'Log in with OTP' })).toHaveFocus();
       expect(screen.getByRole('status')).toHaveTextContent('Preview: codes are not sent yet.');
 
       const group = screen.getByRole('group', { name: 'Send to' });
@@ -228,7 +232,7 @@ describe('LogInLeft (A1 log in)', () => {
       fireEvent.change(screen.getByLabelText('Mobile number'), { target: { value: '98480 21045' } });
       fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
 
-      expect(screen.getByRole('heading', { level: 1, name: 'Enter the code' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1, name: 'Enter the code' })).toHaveFocus();
       expect(screen.getByText('Enter the 6-digit code for +91 98xxx xx045.')).toBeInTheDocument();
       expect(screen.queryByText(/we sent/i)).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Resend code in 0:30/ })).toBeDisabled();

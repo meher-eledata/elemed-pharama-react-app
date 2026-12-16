@@ -56,13 +56,15 @@ describe('InviteWizard (D5-D10)', () => {
     renderAt('/create-password?token=tok');
 
     expect(screen.getByText('Step 1 of 3 · Set up your account')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: 'Welcome to the team!' })).toBeInTheDocument();
+    const welcome = screen.getByRole('heading', { level: 1, name: 'Welcome to the team!' });
+    // D5 is the first screen, not a swap: focus is left to the browser.
+    expect(welcome).not.toHaveFocus();
     expect(screen.getByText('Let’s set up your account in 2 minutes.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Verify my mobile' })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     expect(screen.getByText('Step 2 of 3 · Set up your account')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: 'Create your password' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Create your password' })).toHaveFocus();
     expect(screen.getByText('You will use this with your user ID to log in.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
 
@@ -72,7 +74,8 @@ describe('InviteWizard (D5-D10)', () => {
     expect(mockCreate).not.toHaveBeenCalled();
 
     expect(screen.getByText('Step 3 of 3 · Set up your account')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: 'Before you start' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Before you start' })).toHaveFocus();
+    expect(screen.getByText('Important actions are saved with your name and time.')).toBeInTheDocument();
     const finish = screen.getByRole('button', { name: 'Finish setup' });
     expect(finish).toBeDisabled();
 
@@ -80,7 +83,7 @@ describe('InviteWizard (D5-D10)', () => {
     expect(finish).toBeEnabled();
     fireEvent.click(finish);
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'You’re all set' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'You’re all set' })).toHaveFocus();
     expect(mockCreate).toHaveBeenCalledWith({ token: 'tok', password: 'Clinic2026', type: 'invite' });
     expect(screen.getByText('Your account is ready. Log in with your user ID and new password.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Go to log in' }));
@@ -94,7 +97,7 @@ describe('InviteWizard (D5-D10)', () => {
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: 'Finish setup' }));
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'This link has expired' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'This link has expired' })).toHaveFocus();
   });
 
   it('keeps D8 with an inline alert for other failures', async () => {
@@ -125,6 +128,7 @@ describe('InviteWizard (D5-D10)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Verify my mobile' }));
     expect(screen.getByText('Step 2 of 4 · Set up your account')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Enter the code' })).toHaveFocus();
     expect(screen.getByRole('status')).toHaveTextContent('Preview: codes are not sent yet.');
 
     fireEvent.click(screen.getByRole('button', { name: 'Verify and continue' }));
@@ -134,5 +138,13 @@ describe('InviteWizard (D5-D10)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Verify and continue' }));
     expect(screen.getByText('Step 3 of 4 · Set up your account')).toBeInTheDocument();
     expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it('in preview, "Change number" on D6 returns to D5 and focuses its heading', () => {
+    mockIsOtpPreview.mockReturnValue(true);
+    renderAt('/create-password?token=tok');
+    fireEvent.click(screen.getByRole('button', { name: 'Verify my mobile' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Change number' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Welcome to the team!' })).toHaveFocus();
   });
 });

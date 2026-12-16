@@ -30,7 +30,7 @@ export const OTP_LABELS = {
   resendIn: (label: string, time: string) => `${label} in ${time}`,
   // C2 (SMS reset link)
   PHONE_TITLE: 'Check your phone',
-  phoneLead: (target: string) => `We will send a reset link by SMS to ${target}.`,
+  phoneLead: (target: string) => `Reset links by SMS to ${target} are coming soon. Use the Email tab for now.`,
   // D6 (invite)
   YOUR_MOBILE: 'your mobile number',
 };

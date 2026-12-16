@@ -22,6 +22,6 @@ export const LOGIN_LABELS = {
   LOCKED_LEAD: 'There were 5 wrong tries. This keeps patient records safe.',
   lockedUntil: (time: string) => ` You can try again at ${time}.`,
   LOCKED_RESET: 'Reset my password',
-  LOCKED_HELP: 'Need it now? Your clinic admin can unlock your account from Staff and access.',
+  LOCKED_HELP: 'Need it now? Ask your clinic admin for help.',
   BACK_TO_LOGIN: 'Back to log in',
 };
