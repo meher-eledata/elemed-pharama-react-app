@@ -193,12 +193,15 @@ describe('store logout purge', () => {
       );
       const wrapper = ({ children }: { children: ReactNode }) => createElement(Provider, { store, children });
       const { unmount } = renderHook(() => useIdleLogoutTimer(), { wrapper });
-      await act(async () => {
-        jest.advanceTimersByTime(14 * 60_000);
-      });
-      expect(store.getState().auth.isAuthenticated).toBe(true);
-      unmount();
-      jest.useRealTimers();
+      try {
+        await act(async () => {
+          jest.advanceTimersByTime(14 * 60_000);
+        });
+        expect(store.getState().auth.isAuthenticated).toBe(true);
+      } finally {
+        unmount();
+        jest.useRealTimers();
+      }
     });
 
     it('leaves the key alone on login while idle logout is off', () => {
