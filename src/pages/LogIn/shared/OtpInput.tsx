@@ -14,7 +14,7 @@ const LENGTH = LOGIN_CONSTANTS.OTP_LENGTH;
 /**
  * Six one-digit boxes. Typing a digit moves to the next box, Backspace on an empty
  * box clears the previous one, arrows move between boxes, and pasting a code fills
- * every box from the one pasted into.
+ * the boxes from the one pasted into (or from the first empty one).
  */
 const OtpInput: React.FC<OtpInputProps> = ({ value, onChange }) => {
   const refs = useRef<Array<HTMLInputElement | null>>([]);
@@ -22,9 +22,12 @@ const OtpInput: React.FC<OtpInputProps> = ({ value, onChange }) => {
 
   const focus = (i: number) => refs.current[Math.max(0, Math.min(LENGTH - 1, i))]?.focus();
 
-  const fill = (start: number, typed: string) => {
+  // The code is one contiguous string (like a text field): typing into an empty box
+  // past the end appends, so digits never land in a hidden gap.
+  const fill = (box: number, typed: string) => {
     const incoming = typed.replace(/\D/g, '');
     if (!incoming) return;
+    const start = Math.min(box, value.length);
     const next = [...digits];
     incoming
       .slice(0, LENGTH - start)

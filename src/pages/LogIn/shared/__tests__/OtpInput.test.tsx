@@ -63,6 +63,16 @@ describe('OtpInput', () => {
     expect(onValue).toHaveBeenLastCalledWith('482913');
   });
 
+  it('typing into a later empty box fills the first empty box instead of leaving a gap', () => {
+    render(<Harness />);
+    fireEvent.change(digit(4), { target: { value: '7' } });
+    expect(values()).toBe('7|||||');
+    expect(digit(2)).toHaveFocus();
+    fireEvent.paste(digit(5), { clipboardData: { getData: () => '12' } });
+    expect(values()).toBe('7|1|2|||');
+    expect(digit(4)).toHaveFocus();
+  });
+
   it('moves with the arrow keys', () => {
     render(<Harness />);
     digit(3).focus();
