@@ -389,7 +389,7 @@ describe('LogInLeft (LoginForm)', () => {
       renderWithProviders(<LogInLeft />);
 
       await waitFor(() => {
-        expect(screen.getByText(/error: 500/i)).toBeInTheDocument();
+        expect(screen.getByText("We couldn't log you in. Please try again.")).toBeInTheDocument();
       });
     });
 

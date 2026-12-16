@@ -212,7 +212,7 @@ describe('loginHandlers', () => {
         setSnackbarOpen: mockSetSnackbarOpen,
       });
 
-      expect(mockSetSnackbarMessage).toHaveBeenCalledWith('Error: 400');
+      expect(mockSetSnackbarMessage).toHaveBeenCalledWith(LOGIN_LABELS.ERROR_DEFAULT);
       expect(mockSetSnackbarSeverity).toHaveBeenCalledWith('error');
     });
 
@@ -234,7 +234,7 @@ describe('loginHandlers', () => {
         setSnackbarOpen: mockSetSnackbarOpen,
       });
 
-      expect(mockSetSnackbarMessage).toHaveBeenCalledWith('Error: 500');
+      expect(mockSetSnackbarMessage).toHaveBeenCalledWith(LOGIN_LABELS.ERROR_DEFAULT);
       expect(mockSetSnackbarSeverity).toHaveBeenCalledWith('error');
       expect(mockSetSnackbarOpen).toHaveBeenCalledWith(true);
     });

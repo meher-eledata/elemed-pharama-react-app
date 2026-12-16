@@ -68,9 +68,8 @@ export const handleLoginEffect = ({
         errorMessage = LOGIN_LABELS.ERROR_INVALID_CREDENTIALS;
       } else if (error.status === 400 && (error.data as any)?.error) {
         errorMessage = (error.data as { error?: string }).error || LOGIN_LABELS.ERROR_DEFAULT;
-      } else {
-        errorMessage = `Error: ${error.status}`;
       }
+      // Any other status keeps ERROR_DEFAULT (no raw status codes shown to users).
     } else if (error && "message" in error) {
       errorMessage = (error as { message: string }).message;
     }
