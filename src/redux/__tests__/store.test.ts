@@ -148,6 +148,12 @@ describe('store logout purge', () => {
     LOCAL_KEYS.forEach((key) => expect(localStorage.getItem(key)).toBeNull());
   });
 
+  it('clears the shared idle-logout clock on logout so the next login starts fresh', () => {
+    localStorage.setItem('pharma_last_activity', '1700000000000');
+    store.dispatch(logout());
+    expect(localStorage.getItem('pharma_last_activity')).toBeNull();
+  });
+
   it('does not purge caches on unrelated actions', () => {
     seedCaches();
     expect(seededQueryCount()).toBeGreaterThanOrEqual(3);
