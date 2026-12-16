@@ -1,47 +1,23 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { ThemeProvider } from '@mui/material/styles';
 import LogInRight from '../LogInRight';
-import brandTheme from '../../../../theme/brandTheme';
-
-const renderWithTheme = (component: React.ReactElement) =>
-  render(<ThemeProvider theme={brandTheme}>{component}</ThemeProvider>);
 
 describe('LogInRight (art panel)', () => {
-  it('renders the brand tagline and supporting line', () => {
-    renderWithTheme(<LogInRight />);
-
-    expect(screen.getByText('Less running the clinic. More time for care.')).toBeInTheDocument();
+  it('renders the heading, lead and the three feature cards', () => {
+    render(<LogInRight />);
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Less running the clinic.More time for care.');
     expect(
-      screen.getByText('The calm, connected system for doctor-owned clinics.')
+      screen.getByText('The clinic companion that remembers everything, so your team can focus on patients, not paperwork.')
     ).toBeInTheDocument();
+    ['One record. Every desk.', 'Learn it in a day.', 'Nothing slips through.'].forEach((title) =>
+      expect(screen.getByText(title)).toBeInTheDocument()
+    );
   });
 
-  it('renders the arcs as decorative, hidden from assistive tech', () => {
-    const { container } = renderWithTheme(<LogInRight />);
-
-    const svg = container.querySelector('svg');
-    expect(svg).toHaveAttribute('aria-hidden', 'true');
-    expect(svg).toHaveAttribute('viewBox', '-30 0 400 600');
-    expect(svg?.querySelectorAll('path')).toHaveLength(2);
-  });
-
-  it('no longer renders a raster illustration or external fallback', () => {
-    renderWithTheme(<LogInRight />);
-
-    expect(screen.queryByRole('img')).not.toBeInTheDocument();
-  });
-
-  it('applies a custom className when provided', () => {
-    renderWithTheme(<LogInRight className="custom-class" />);
-
-    expect(screen.getByRole('complementary')).toHaveClass('custom-class');
-  });
-
-  it('does not ship mockup sample claims', () => {
-    const { container } = renderWithTheme(<LogInRight />);
-
-    expect(container).not.toHaveTextContent(/trusted by|1800|encrypted/i);
+  it('is a complementary landmark whose artwork is hidden from assistive tech', () => {
+    const { container } = render(<LogInRight />);
+    expect(screen.getByRole('complementary')).toBeInTheDocument();
+    container.querySelectorAll('svg').forEach((svg) => expect(svg).toHaveAttribute('aria-hidden', 'true'));
   });
 });

@@ -114,6 +114,8 @@ interface ResetPasswordResponse {
 interface CreatePasswordRequest {
     token: string;
     password: string;
+    // 'invite' makes the backend write the "User Activation" activity-log row.
+    type?: 'invite';
 }
 
 interface CreatePasswordResponse {

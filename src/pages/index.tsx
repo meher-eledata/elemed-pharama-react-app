@@ -2,7 +2,8 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthLayout } from "../components/Layout";
 import LogInLeft from "./LogIn/LogInLeft/LogInLeft";
 import ForgotPassword from "../pages/LogIn/ForgotPassword/ForgotPassword";
-import CreatePassword from "../pages/LogIn/CreatePassword/CreatePassword";
+import ResetPassword from "./LogIn/CreatePassword/ResetPassword";
+import InviteWizard from "./LogIn/CreatePassword/InviteWizard";
 import { DashboardLayout } from "../layouts/Dashboard";
 import InventoryModule from "./Inventory/InventoryModule";
 import InventoryAdjustment from "./Inventory/InventoryAdjustment";
@@ -49,10 +50,10 @@ export const Pages = () => {
       <Route path="/" element={<AuthLayout />}>
         <Route index element={<LogInLeft />} />
         <Route path="forgot-password" element={<ForgotPassword />} />
-        <Route path="reset-password" element={<CreatePassword />} />
-        <Route path="create-password" element={<CreatePassword />} />
-        <Route path="Create-password" element={<CreatePassword />} />
-        <Route path="accept-invite" element={<CreatePassword />} />
+        <Route path="reset-password" element={<ResetPassword />} />
+        <Route path="create-password" element={<InviteWizard />} />
+        <Route path="Create-password" element={<InviteWizard />} />
+        <Route path="accept-invite" element={<InviteWizard />} />
       </Route>
 
       {/* App Routes - Protected by Authentication */}

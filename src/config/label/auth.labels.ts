@@ -1,0 +1,20 @@
+import { IDLE_LOGOUT_MINUTES } from '../constants/authFeatures';
+
+// Shared by every auth screen: layout chrome (banner, footer, art panel) and common controls.
+export const AUTH_LABELS = {
+  SHOW_PASSWORD: 'Show',
+  HIDE_PASSWORD: 'Hide',
+  WORDMARK_ALT: 'elemed',
+  TAGLINE: 'One system for your whole clinic.',
+  FOOTER_PRIVACY: 'Your data is private and encrypted.',
+  FOOTER_IDLE: `On a shared computer we log you out after ${IDLE_LOGOUT_MINUTES} minutes of no use.`,
+  ART_TITLE_LINE_1: 'Less running the clinic.',
+  ART_TITLE_LINE_2: 'More time for care.',
+  ART_LEAD:
+    'The clinic companion that remembers everything, so your team can focus on patients, not paperwork.',
+  FEATURES: [
+    { title: 'One record. Every desk.', text: 'Front desk to billing, one patient, one story.' },
+    { title: 'Learn it in a day.', text: 'Big buttons. Plain words. No training manuals.' },
+    { title: 'Nothing slips through.', text: 'Follow-ups, packages and dues, always on time.' },
+  ],
+} as const;

@@ -1,467 +1,133 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { Provider } from 'react-redux';
-import { BrowserRouter } from 'react-router-dom';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
-import { configureStore } from '@reduxjs/toolkit';
+import { MemoryRouter } from 'react-router-dom';
+import { ThemeProvider } from '@mui/material/styles';
 import ForgotPassword from '../ForgotPassword';
-import { authApi } from '../../../../redux/slices/authSlice';
-import authReducer from '../../../../redux/slices/authSlice';
+import brandTheme from '../../../../theme/brandTheme';
+import { isOtpPreview } from '../../../../config/constants/authFeatures';
 
-const theme = createTheme();
-
-// Create a test store
-const createTestStore = () => {
-  return configureStore({
-    reducer: {
-      auth: authReducer,
-      [authApi.reducerPath]: authApi.reducer,
-    },
-    middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware().concat(authApi.middleware),
-  });
-};
-
-// Helper to render component with all providers
-const renderWithProviders = (component: React.ReactElement) => {
-  const store = createTestStore();
-  return render(
-    <Provider store={store}>
-      <BrowserRouter>
-        <ThemeProvider theme={theme}>{component}</ThemeProvider>
-      </BrowserRouter>
-    </Provider>
-  );
-};
-
-// Mock react-router-dom
-const mockNavigate = jest.fn();
-jest.mock('react-router-dom', () => ({
-  ...jest.requireActual('react-router-dom'),
-  useNavigate: () => mockNavigate,
+const mockRecovery = jest.fn();
+jest.mock('../../../../redux/slices/authSlice', () => ({
+  usePasswordRecoveryMutation: () => [mockRecovery, { isLoading: false }],
 }));
 
-// Mock state for usePasswordRecoveryMutation
-let mockPasswordRecoveryState = {
-  isLoading: false,
+jest.mock('../../../../config/constants/authFeatures', () => ({
+  ...jest.requireActual('../../../../config/constants/authFeatures'),
+  isOtpPreview: jest.fn(() => false),
+}));
+const mockIsOtpPreview = isOtpPreview as jest.MockedFunction<typeof isOtpPreview>;
+
+const recoveryResult = (result: { resolve?: unknown; reject?: unknown }) =>
+  mockRecovery.mockReturnValue({
+    unwrap: () => ('reject' in result ? Promise.reject(result.reject) : Promise.resolve(result.resolve)),
+  });
+
+const renderPage = () =>
+  render(
+    <MemoryRouter>
+      <ThemeProvider theme={brandTheme}>
+        <ForgotPassword />
+      </ThemeProvider>
+    </MemoryRouter>
+  );
+
+const send = (userId: string) => {
+  fireEvent.change(screen.getByLabelText('User ID'), { target: { value: userId } });
+  fireEvent.click(screen.getByRole('button', { name: 'Send reset link' }));
 };
 
-const mockPasswordRecovery = jest.fn();
-
-// Mock the password recovery mutation
-jest.mock('../../../../redux/slices/authSlice', () => {
-  const actual = jest.requireActual('../../../../redux/slices/authSlice');
-  return {
-    ...actual,
-    usePasswordRecoveryMutation: () => [
-      mockPasswordRecovery,
-      mockPasswordRecoveryState,
-    ],
-  };
-});
-
-describe('ForgotPassword', () => {
+describe('ForgotPassword (C1 / C2-E)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // Reset mock state
-    mockPasswordRecoveryState.isLoading = false;
+    mockIsOtpPreview.mockReturnValue(false);
   });
 
-  afterEach(() => {
-    jest.restoreAllMocks();
+  it('shows C1 with the user ID field, the admin helper and Back to log in', () => {
+    renderPage();
+    expect(screen.getByRole('heading', { level: 1, name: 'Forgot your password?' })).toBeInTheDocument();
+    expect(screen.getByText('No problem. We’ll send a link to reset it.')).toBeInTheDocument();
+    expect(screen.getByLabelText('User ID')).toHaveAttribute('autocomplete', 'username');
+    expect(
+      screen.getByText('No access to your email? Ask your clinic admin to reset your password from Staff and access.')
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to log in' })).toHaveAttribute('href', '/');
   });
 
-  describe('Rendering', () => {
-    it('renders forgot password form with all elements', () => {
-      renderWithProviders(<ForgotPassword />);
-
-      expect(screen.getByRole('heading', { level: 1, name: 'Reset your password' })).toBeInTheDocument();
-      expect(screen.getByText(/we'll email you a link/i)).toBeInTheDocument();
-      expect(screen.getByLabelText('Username')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /send reset link/i })).toBeInTheDocument();
-    });
-
-    it('renders username field with correct label', () => {
-      renderWithProviders(<ForgotPassword />);
-
-      const usernameField = screen.getByLabelText('Username');
-      expect(usernameField).toBeInTheDocument();
-      expect(usernameField).toHaveAttribute('type', 'text');
-    });
-
-    it('renders description text', () => {
-      renderWithProviders(<ForgotPassword />);
-
-      expect(screen.getByText(/enter your username and we'll email you a link to reset your password\./i)).toBeInTheDocument();
-    });
+  it('has no Mobile number / Email switch outside preview hosts', () => {
+    renderPage();
+    expect(screen.queryByRole('group', { name: 'Send to' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/mobile/i)).not.toBeInTheDocument();
   });
 
-  describe('Form Input Handling', () => {
-    it('updates username field when user types', () => {
-      renderWithProviders(<ForgotPassword />);
-
-      const usernameField = screen.getByLabelText('Username');
-      fireEvent.change(usernameField, { target: { value: 'testuser' } });
-
-      expect(usernameField).toHaveValue('testuser');
-    });
-
-    it('validates username on blur', async () => {
-      renderWithProviders(<ForgotPassword />);
-
-      const usernameField = screen.getByLabelText('Username');
-      
-      fireEvent.focus(usernameField);
-      fireEvent.blur(usernameField);
-
-      await waitFor(() => {
-        const errorText = screen.queryByText(/enter your username\./i);
-        expect(errorText).toBeInTheDocument();
-      });
-    });
-
-    it('validates username length on blur', async () => {
-      renderWithProviders(<ForgotPassword />);
-
-      const usernameField = screen.getByLabelText('Username');
-      
-      fireEvent.change(usernameField, { target: { value: 'ab' } });
-      fireEvent.blur(usernameField);
-
-      await waitFor(() => {
-        const errorText = screen.queryByText(/enter at least 3 characters/i);
-        expect(errorText).toBeInTheDocument();
-      });
-    });
-
-    it('clears error when valid username is entered after error', async () => {
-      renderWithProviders(<ForgotPassword />);
-
-      const usernameField = screen.getByLabelText('Username');
-      
-      // Trigger error
-      fireEvent.blur(usernameField);
-      
-      await waitFor(() => {
-        expect(screen.queryByText(/enter your username\./i)).toBeInTheDocument();
-      });
-
-      // Enter valid username
-      fireEvent.change(usernameField, { target: { value: 'testuser' } });
-
-      await waitFor(() => {
-        expect(screen.queryByText(/enter your username\./i)).not.toBeInTheDocument();
-      });
-    });
+  it('requires a user ID before calling the API', () => {
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Send reset link' }));
+    expect(screen.getByText('Enter your user ID.')).toBeInTheDocument();
+    expect(mockRecovery).not.toHaveBeenCalled();
   });
 
-  describe('Form Validation', () => {
-    it('shows error when username is empty on submit', async () => {
-      renderWithProviders(<ForgotPassword />);
+  it('sends the trimmed user ID and shows C2-E "Check your email"', async () => {
+    recoveryResult({ resolve: { message: 'ok' } });
+    renderPage();
+    send('  lakshmi.p  ');
 
-      const submitButton = screen.getByRole('button', { name: /send reset link/i });
-      fireEvent.click(submitButton);
-
-      await waitFor(() => {
-        const errorText = screen.queryByText(/enter your username\./i);
-        expect(errorText).toBeInTheDocument();
-      });
-    });
-
-    it('shows error when username is too short on submit', async () => {
-      renderWithProviders(<ForgotPassword />);
-
-      const usernameField = screen.getByLabelText('Username');
-      fireEvent.change(usernameField, { target: { value: 'ab' } });
-
-      const submitButton = screen.getByRole('button', { name: /send reset link/i });
-      fireEvent.click(submitButton);
-
-      await waitFor(() => {
-        const errorText = screen.queryByText(/enter at least 3 characters/i);
-        expect(errorText).toBeInTheDocument();
-      });
-    });
-
-    it('does not submit when validation fails', async () => {
-      renderWithProviders(<ForgotPassword />);
-
-      const submitButton = screen.getByRole('button', { name: /send reset link/i });
-      fireEvent.click(submitButton);
-
-      await waitFor(() => {
-        expect(mockPasswordRecovery).not.toHaveBeenCalled();
-      });
-    });
-
-    it('trims whitespace from username before validation', async () => {
-      const mockUnwrap = jest.fn().mockResolvedValue({ message: 'ok' });
-      mockPasswordRecovery.mockReturnValue({ unwrap: mockUnwrap });
-      renderWithProviders(<ForgotPassword />);
-
-      const usernameField = screen.getByLabelText('Username');
-      fireEvent.change(usernameField, { target: { value: '  testuser  ' } });
-
-      const submitButton = screen.getByRole('button', { name: /send reset link/i });
-      fireEvent.click(submitButton);
-
-      await waitFor(() => {
-        expect(mockPasswordRecovery).toHaveBeenCalledWith({
-          username: 'testuser',
-        });
-      });
-      await waitFor(() => expect(mockUnwrap).toHaveBeenCalled());
-      expect(screen.queryByRole('alert')).not.toHaveTextContent(/couldn't/i);
-    });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Check your email' })).toBeInTheDocument();
+    expect(mockRecovery).toHaveBeenCalledWith({ username: 'lakshmi.p' });
+    expect(screen.getByText('We sent a reset link to the email on your account. It works only once.')).toBeInTheDocument();
+    expect(screen.queryByText(/minutes/)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to log in' })).toBeInTheDocument();
   });
 
-  describe('Form Submission', () => {
-    it('calls password recovery mutation with correct username on valid submit', async () => {
-      const mockUnwrap = jest.fn().mockResolvedValue({
-        message: 'Password reset email sent',
-      });
-      mockPasswordRecovery.mockReturnValue({
-        unwrap: mockUnwrap,
-      });
+  it('"Send it again" calls the endpoint again and confirms', async () => {
+    recoveryResult({ resolve: { message: 'ok' } });
+    renderPage();
+    send('lakshmi.p');
+    fireEvent.click(await screen.findByRole('button', { name: 'Send it again' }));
 
-      renderWithProviders(<ForgotPassword />);
-
-      const usernameField = screen.getByLabelText('Username');
-      fireEvent.change(usernameField, { target: { value: 'testuser' } });
-
-      const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
-      if (form) {
-        fireEvent.submit(form);
-      }
-
-      await waitFor(() => {
-        expect(mockPasswordRecovery).toHaveBeenCalledWith({
-          username: 'testuser',
-        });
-      });
-    });
-
-    it('disables submit button when loading', () => {
-      mockPasswordRecoveryState.isLoading = true;
-      renderWithProviders(<ForgotPassword />);
-
-      const submitButton = screen.getByRole('button', { name: /sending link…/i });
-      expect(submitButton).toBeDisabled();
-    });
-
-    it('shows loading text on button when submitting', () => {
-      mockPasswordRecoveryState.isLoading = true;
-      renderWithProviders(<ForgotPassword />);
-
-      expect(screen.getByText('Sending link…')).toBeInTheDocument();
-    });
+    expect(await screen.findByRole('status')).toHaveTextContent('We sent another link.');
+    expect(mockRecovery).toHaveBeenCalledTimes(2);
   });
 
-  describe('Success Handling', () => {
-    it('shows success snackbar on successful password recovery', async () => {
-      const mockUnwrap = jest.fn().mockResolvedValue({
-        message: 'Password reset email sent',
-      });
-      mockPasswordRecovery.mockReturnValue({
-        unwrap: mockUnwrap,
-      });
-
-      renderWithProviders(<ForgotPassword />);
-
-      const usernameField = screen.getByLabelText('Username');
-      fireEvent.change(usernameField, { target: { value: 'testuser' } });
-
-      const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
-      if (form) {
-        fireEvent.submit(form);
-      }
-
-      await waitFor(() => {
-        expect(screen.getByText(/if that username has an account, we've emailed a link to reset the password/i)).toBeInTheDocument();
-      }, { timeout: 3000 });
-    });
-
-    it('does not navigate after successful recovery - user should check email', async () => {
-      const mockUnwrap = jest.fn().mockResolvedValue({
-        message: 'Password reset email sent',
-      });
-      mockPasswordRecovery.mockReturnValue({
-        unwrap: mockUnwrap,
-      });
-
-      renderWithProviders(<ForgotPassword />);
-
-      const usernameField = screen.getByLabelText('Username');
-      fireEvent.change(usernameField, { target: { value: 'testuser' } });
-
-      const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
-      if (form) {
-        fireEvent.submit(form);
-      }
-
-      await waitFor(() => {
-        expect(mockPasswordRecovery).toHaveBeenCalled();
-      });
-
-      // User should check email and click link - no automatic navigation
-      expect(mockNavigate).not.toHaveBeenCalled();
-    });
+  it.each([
+    ['unknown user (400)', { status: 400, data: { error: 'User is not found.' } }, 'We couldn’t find that user ID. Please check it and try again.'],
+    ['missing endpoint (404)', { status: 404, data: {} }, 'Password reset isn’t available right now. Please try again later or ask your admin for help.'],
+    ['network failure', { status: 'FETCH_ERROR' }, 'We couldn’t send the reset link. Please try again.'],
+  ])('keeps C1 and shows an inline error for %s', async (_name, err, message) => {
+    recoveryResult({ reject: err });
+    renderPage();
+    send('nobody');
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    expect(screen.getByRole('heading', { level: 1, name: 'Forgot your password?' })).toBeInTheDocument();
   });
 
-  describe('Error Handling', () => {
-    it('shows error snackbar on password recovery failure', async () => {
-      const mockUnwrap = jest.fn().mockRejectedValue({
-        data: { message: 'User not found' },
-      });
-      mockPasswordRecovery.mockReturnValue({
-        unwrap: mockUnwrap,
-      });
+  describe('preview hosts', () => {
+    beforeEach(() => mockIsOtpPreview.mockReturnValue(true));
 
-      renderWithProviders(<ForgotPassword />);
-
-      const usernameField = screen.getByLabelText('Username');
-      fireEvent.change(usernameField, { target: { value: 'testuser' } });
-
-      const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
-      if (form) {
-        fireEvent.submit(form);
-      }
-
-      await waitFor(() => {
-        expect(screen.getByText('User not found')).toBeInTheDocument();
-      }, { timeout: 3000 });
+    it('offers Mobile number | Email with the real user ID form on the Email tab', async () => {
+      recoveryResult({ resolve: { message: 'ok' } });
+      renderPage();
+      expect(screen.getByRole('button', { name: 'Email' })).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByText('No problem. Choose where we send a link to reset it.')).toBeInTheDocument();
+      send('lakshmi.p');
+      await waitFor(() => expect(mockRecovery).toHaveBeenCalledWith({ username: 'lakshmi.p' }));
     });
 
-    it('shows default error message when error has no message', async () => {
-      const mockUnwrap = jest.fn().mockRejectedValue({});
-      mockPasswordRecovery.mockReturnValue({
-        unwrap: mockUnwrap,
-      });
+    it('the Mobile tab is a stub: no API call, a preview notice and "Check your phone"', () => {
+      renderPage();
+      fireEvent.click(screen.getByRole('button', { name: 'Mobile number' }));
+      expect(screen.getByRole('status')).toHaveTextContent('Preview: reset links are not sent by SMS yet.');
 
-      renderWithProviders(<ForgotPassword />);
+      fireEvent.change(screen.getByLabelText('Mobile number'), { target: { value: '98480 21045' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Send reset link' }));
 
-      const usernameField = screen.getByLabelText('Username');
-      fireEvent.change(usernameField, { target: { value: 'testuser' } });
+      expect(screen.getByRole('heading', { level: 1, name: 'Check your phone' })).toBeInTheDocument();
+      expect(screen.getByText('We will send a reset link by SMS to +91 98xxx xx045.')).toBeInTheDocument();
+      expect(screen.queryByText(/we sent/i)).not.toBeInTheDocument();
+      expect(mockRecovery).not.toHaveBeenCalled();
 
-      const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
-      if (form) {
-        fireEvent.submit(form);
-      }
-
-      await waitFor(() => {
-        expect(screen.getByText(/we couldn't send the reset link\. please try again/i)).toBeInTheDocument();
-      }, { timeout: 3000 });
-    });
-  });
-
-  describe('Unavailable endpoint', () => {
-    it('explains that reset is unavailable when the endpoint returns 404', async () => {
-      mockPasswordRecovery.mockReturnValue({
-        unwrap: jest.fn().mockRejectedValue({ status: 404, data: { message: 'Not Found' } }),
-      });
-
-      renderWithProviders(<ForgotPassword />);
-      fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'testuser' } });
-      fireEvent.click(screen.getByRole('button', { name: /send reset link/i }));
-
-      await waitFor(() => {
-        expect(screen.getByRole('alert')).toHaveTextContent(
-          "Password reset isn't available right now. Please try again later or ask your admin for help."
-        );
-      });
-    });
-  });
-
-  describe('Snackbar Behavior', () => {
-    it('closes success snackbar when close button is clicked', async () => {
-      const mockUnwrap = jest.fn().mockResolvedValue({
-        message: 'Password reset email sent',
-      });
-      mockPasswordRecovery.mockReturnValue({
-        unwrap: mockUnwrap,
-      });
-
-      renderWithProviders(<ForgotPassword />);
-
-      const usernameField = screen.getByLabelText('Username');
-      fireEvent.change(usernameField, { target: { value: 'testuser' } });
-
-      const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
-      if (form) {
-        fireEvent.submit(form);
-      }
-
-      await waitFor(() => {
-        expect(screen.getByText(/if that username has an account/i)).toBeInTheDocument();
-      }, { timeout: 3000 });
-
-      const closeButton = screen.getByRole('button', { name: /close/i });
-      fireEvent.click(closeButton);
-
-      await waitFor(() => {
-        expect(screen.queryByText(/if that username has an account/i)).not.toBeInTheDocument();
-      });
-    });
-
-    it('closes error snackbar when close button is clicked', async () => {
-      const mockUnwrap = jest.fn().mockRejectedValue({
-        data: { message: 'Error occurred' },
-      });
-      mockPasswordRecovery.mockReturnValue({
-        unwrap: mockUnwrap,
-      });
-
-      renderWithProviders(<ForgotPassword />);
-
-      const usernameField = screen.getByLabelText('Username');
-      fireEvent.change(usernameField, { target: { value: 'testuser' } });
-
-      const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
-      if (form) {
-        fireEvent.submit(form);
-      }
-
-      await waitFor(() => {
-        expect(screen.getByText('Error occurred')).toBeInTheDocument();
-      }, { timeout: 3000 });
-
-      const closeButtons = screen.getAllByRole('button', { name: /close/i });
-      const errorCloseButton = closeButtons.find(btn => 
-        btn.closest('[role="alert"]')?.textContent?.includes('Error occurred')
-      );
-      
-      if (errorCloseButton) {
-        fireEvent.click(errorCloseButton);
-      }
-
-      await waitFor(() => {
-        expect(screen.queryByText('Error occurred')).not.toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('Accessibility', () => {
-    it('has proper form structure', () => {
-      renderWithProviders(<ForgotPassword />);
-
-      const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
-      expect(form).toBeInTheDocument();
-    });
-
-    it('has accessible form fields', () => {
-      renderWithProviders(<ForgotPassword />);
-
-      const usernameField = screen.getByLabelText('Username');
-      expect(usernameField).toBeInTheDocument();
-    });
-  });
-
-  describe('Navigation', () => {
-    it('links back to the log in page', () => {
-      renderWithProviders(<ForgotPassword />);
-
-      expect(screen.getByRole('link', { name: 'Back to log in' })).toHaveAttribute('href', '/');
+      fireEvent.click(screen.getByRole('button', { name: 'Change number' }));
+      expect(screen.getByLabelText('Mobile number')).toHaveValue('98480 21045');
     });
   });
 });

@@ -1,467 +1,263 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
-import { BrowserRouter } from 'react-router-dom';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { MemoryRouter } from 'react-router-dom';
+import { ThemeProvider } from '@mui/material/styles';
 import { configureStore } from '@reduxjs/toolkit';
 import LogInLeft from '../LogInLeft';
-import { getLoginGreeting } from '../../../../config/helpers/loginHandlers';
-import { authApi } from '../../../../redux/slices/authSlice';
-import authReducer from '../../../../redux/slices/authSlice';
+import { authApi, authSlice } from '../../../../redux/slices/authSlice';
+import brandTheme from '../../../../theme/brandTheme';
+import { isOtpPreview } from '../../../../config/constants/authFeatures';
 
-const theme = createTheme();
-
-// Create a test store
-const createTestStore = () => {
-  return configureStore({
-    reducer: {
-      auth: authReducer,
-      [authApi.reducerPath]: authApi.reducer,
-    },
-    middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware().concat(authApi.middleware),
-  });
-};
-
-// Helper to render component with all providers
-const renderWithProviders = (component: React.ReactElement) => {
-  const store = createTestStore();
-  return render(
-    <Provider store={store}>
-      <BrowserRouter>
-        <ThemeProvider theme={theme}>{component}</ThemeProvider>
-      </BrowserRouter>
-    </Provider>
-  );
-};
-
-// Mock react-router-dom
 const mockNavigate = jest.fn();
 jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
   useNavigate: () => mockNavigate,
-  Link: ({ to, children, ...props }: any) => <a href={to} {...props}>{children}</a>,
 }));
-
-// Mock state for useLoginMutation
-let mockLoginState = {
-  isLoading: false,
-  isSuccess: false,
-  isError: false,
-  error: null as any,
-  data: null as any,
-};
 
 const mockLogin = jest.fn();
-
-// Mock the login mutation
-jest.mock('../../../../redux/slices/authSlice', () => {
-  const actual = jest.requireActual('../../../../redux/slices/authSlice');
-  return {
-    ...actual,
-    useLoginMutation: () => [
-      mockLogin,
-      mockLoginState,
-    ],
-  };
-});
-
-// Mock useDispatch
-const mockDispatch = jest.fn();
-jest.mock('react-redux', () => ({
-  ...jest.requireActual('react-redux'),
-  useDispatch: () => mockDispatch,
+jest.mock('../../../../redux/slices/authSlice', () => ({
+  ...jest.requireActual('../../../../redux/slices/authSlice'),
+  useLoginMutation: () => [mockLogin, { isLoading: false }],
 }));
 
-describe('LogInLeft (LoginForm)', () => {
+jest.mock('../../../../config/constants/authFeatures', () => ({
+  ...jest.requireActual('../../../../config/constants/authFeatures'),
+  isOtpPreview: jest.fn(() => false),
+}));
+const mockIsOtpPreview = isOtpPreview as jest.MockedFunction<typeof isOtpPreview>;
+
+const renderLogin = () => {
+  const store = configureStore({
+    reducer: { auth: authSlice.reducer, [authApi.reducerPath]: authApi.reducer },
+    middleware: (gdm) => gdm().concat(authApi.middleware),
+  });
+  render(
+    <Provider store={store}>
+      <MemoryRouter>
+        <ThemeProvider theme={brandTheme}>
+          <LogInLeft />
+        </ThemeProvider>
+      </MemoryRouter>
+    </Provider>
+  );
+  return store;
+};
+
+const loginResult = (result: { resolve?: unknown; reject?: unknown }) =>
+  mockLogin.mockReturnValue({
+    unwrap: () => ('reject' in result ? Promise.reject(result.reject) : Promise.resolve(result.resolve)),
+  });
+
+const submit = (username = 'lakshmi.p', password = 'secret123') => {
+  fireEvent.change(screen.getByLabelText('User ID'), { target: { value: username } });
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: password } });
+  fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
+};
+
+describe('LogInLeft (A1 log in)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    // Reset mock state
-    mockLoginState = {
-      isLoading: false,
-      isSuccess: false,
-      isError: false,
-      error: null,
-      data: null,
-    };
-    // Default mock that returns an object with unwrap method
-    mockLogin.mockReturnValue({
-      unwrap: jest.fn().mockResolvedValue({
-        token: 'test-token',
-        user: { id: 1, username: 'testuser', email: 'test@test.com' },
-      }),
-    });
+    mockIsOtpPreview.mockReturnValue(false);
+    localStorage.clear();
+    sessionStorage.clear();
   });
 
-  afterEach(() => {
-    jest.restoreAllMocks();
-  });
-
-  describe('Rendering', () => {
-    it('renders login form with all elements', () => {
-      renderWithProviders(<LogInLeft />);
-
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Let's get your clinic ready\./);
-      expect(screen.getByText('Your patients, pharmacy and billing, all in one calm place.')).toBeInTheDocument();
-      expect(screen.getByLabelText('Username')).toBeInTheDocument();
-      expect(screen.getByLabelText('Password')).toBeInTheDocument();
-      expect(screen.getByText("Forgot password? We'll help you reset it.")).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /^log in$/i })).toBeInTheDocument();
-    });
-
-    it('labels both fields and uses verb placeholders', () => {
-      renderWithProviders(<LogInLeft />);
-
-      expect(screen.getByLabelText('Username')).toHaveAttribute('placeholder', 'Enter your username');
-      expect(screen.getByLabelText('Username')).toHaveAttribute('type', 'text');
-      expect(screen.getByLabelText('Password')).toHaveAttribute('placeholder', 'Enter your password');
+  describe('A1 layout and fields', () => {
+    it('shows the fixed heading, labelled fields and the forgot link', () => {
+      renderLogin();
+      expect(screen.getByRole('heading', { level: 1, name: 'Log in to begin today’s care.' })).toBeInTheDocument();
+      expect(screen.getByLabelText('User ID')).toHaveAttribute('autocomplete', 'username');
+      expect(screen.getByLabelText('Password')).toHaveAttribute('autocomplete', 'current-password');
       expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password');
+      expect(screen.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute('href', '/forgot-password');
+    });
+
+    it('toggles the password with the in-field Show / Hide button', () => {
+      renderLogin();
+      const password = screen.getByLabelText('Password');
+      fireEvent.click(screen.getByRole('button', { name: 'Show' }));
+      expect(password).toHaveAttribute('type', 'text');
+      fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
+      expect(password).toHaveAttribute('type', 'password');
+    });
+
+    it('shows field-level messages and does not call the API when fields are empty', () => {
+      renderLogin();
+      fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
+      expect(screen.getByText('Enter your user ID.')).toBeInTheDocument();
+      expect(screen.getByText('Enter your password.')).toBeInTheDocument();
+      expect(mockLogin).not.toHaveBeenCalled();
     });
   });
 
-  describe('Form Input Handling', () => {
-    it('updates username field when user types', () => {
-      renderWithProviders(<LogInLeft />);
+  describe('A3 success goes straight to the role home', () => {
+    it.each([
+      [0, '/admin'],
+      [1, '/dashboard'],
+    ])('role %s -> %s, with credentials stored and no success screen', async (role, route) => {
+      loginResult({ resolve: { token: 't0k', user: { id: 1, username: 'lakshmi.p', role } } });
+      const store = renderLogin();
+      submit('  lakshmi.p ', ' pass with spaces ');
 
-      const usernameField = screen.getByLabelText('Username');
-      fireEvent.change(usernameField, { target: { value: 'testuser' } });
-
-      expect(usernameField).toHaveValue('testuser');
-    });
-
-    it('updates password field when user types', () => {
-      renderWithProviders(<LogInLeft />);
-
-      const passwordField = screen.getByLabelText('Password');
-      fireEvent.change(passwordField, { target: { value: 'testpass123' } });
-
-      expect(passwordField).toHaveValue('testpass123');
-    });
-
-    it('toggles password visibility with a labelled button', () => {
-      renderWithProviders(<LogInLeft />);
-
-      const passwordField = screen.getByLabelText('Password');
-      expect(passwordField).toHaveAttribute('type', 'password');
-
-      fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
-      expect(passwordField).toHaveAttribute('type', 'text');
-
-      fireEvent.click(screen.getByRole('button', { name: 'Hide password' }));
-      expect(passwordField).toHaveAttribute('type', 'password');
-      expect(screen.getByRole('button', { name: 'Show password' })).toBeInTheDocument();
+      await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith(route));
+      expect(mockNavigate).toHaveBeenCalledTimes(1);
+      expect(mockLogin).toHaveBeenCalledWith({ username: 'lakshmi.p', password: ' pass with spaces ' });
+      expect(store.getState().auth.isAuthenticated).toBe(true);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
   });
 
-  describe('Form Validation', () => {
-    it('shows error when username is empty on submit', async () => {
-      renderWithProviders(<LogInLeft />);
-
-      const submitButton = screen.getByRole('button', { name: /^log in$/i });
-      fireEvent.click(submitButton);
-
-      await waitFor(() => {
-        const errorText = screen.queryByText(/enter your username\./i);
-        expect(errorText).toBeInTheDocument();
-      });
+  describe('A4 inline errors (role=alert, not a snackbar)', () => {
+    it.each([
+      ['Invalid credentials', 'User ID or password is not right. Please check and try again.'],
+      ['Account is deactivated', 'This account is switched off. Ask your clinic admin to turn it back on.'],
+    ])('400 "%s"', async (error, message) => {
+      loginResult({ reject: { status: 400, data: { error } } });
+      const store = renderLogin();
+      submit();
+      expect(await screen.findByRole('alert')).toHaveTextContent(message);
+      expect(mockNavigate).not.toHaveBeenCalled();
+      expect(store.getState().auth.isAuthenticated).toBe(false);
     });
 
-    it('shows error when password is empty on submit', async () => {
-      renderWithProviders(<LogInLeft />);
-
-      const usernameField = screen.getByLabelText('Username');
-      fireEvent.change(usernameField, { target: { value: 'testuser' } });
-
-      const submitButton = screen.getByRole('button', { name: /^log in$/i });
-      fireEvent.click(submitButton);
-
-      await waitFor(() => {
-        const errorText = screen.queryByText(/enter your password\./i);
-        expect(errorText).toBeInTheDocument();
-      });
+    it.each([
+      ['a network failure', { status: 'FETCH_ERROR', error: 'TypeError: Failed to fetch' }],
+      ['a 500', { status: 500, data: { error: 'Server error' } }],
+    ])('shows the generic message for %s', async (_name, err) => {
+      loginResult({ reject: err });
+      renderLogin();
+      submit();
+      expect(await screen.findByRole('alert')).toHaveTextContent('We couldn’t log you in. Please try again.');
     });
 
-    it('shows error when both fields are empty on submit', async () => {
-      renderWithProviders(<LogInLeft />);
-
-      const submitButton = screen.getByRole('button', { name: /^log in$/i });
-      fireEvent.click(submitButton);
-
-      await waitFor(() => {
-        const usernameError = screen.queryByText(/enter your username\./i);
-        const passwordError = screen.queryByText(/enter your password\./i);
-        expect(usernameError || passwordError).toBeInTheDocument();
-      });
-    });
-
-    it('trims whitespace from username and password before validation', async () => {
-      renderWithProviders(<LogInLeft />);
-
-      const usernameField = screen.getByLabelText('Username');
-      const passwordField = screen.getByLabelText('Password');
-
-      fireEvent.change(usernameField, { target: { value: '  testuser  ' } });
-      fireEvent.change(passwordField, { target: { value: '  testpass  ' } });
-
-      const submitButton = screen.getByRole('button', { name: /^log in$/i });
-      fireEvent.click(submitButton);
-
-      await waitFor(() => {
-        expect(mockLogin).toHaveBeenCalledWith({
-          username: 'testuser',
-          password: 'testpass',
-        });
-      });
-    });
-  });
-
-  describe('Form Submission', () => {
-    it('calls login mutation with correct credentials on valid submit', async () => {
-      const mockUnwrap = jest.fn().mockResolvedValue({
-        token: 'test-token',
-        user: { id: 1, username: 'testuser', email: 'test@test.com' },
-      });
-      mockLogin.mockReturnValue({
-        unwrap: mockUnwrap,
-      });
-
-      renderWithProviders(<LogInLeft />);
-
-      const usernameField = screen.getByLabelText('Username');
-      const passwordField = screen.getByLabelText('Password');
-
-      fireEvent.change(usernameField, { target: { value: 'testuser' } });
-      fireEvent.change(passwordField, { target: { value: 'testpass' } });
-
-      const form = screen.getByRole('button', { name: /^log in$/i }).closest('form');
-      if (form) {
-        fireEvent.submit(form);
-      }
-
-      await waitFor(() => {
-        expect(mockLogin).toHaveBeenCalledWith({
-          username: 'testuser',
-          password: 'testpass',
-        });
-      });
-    });
-
-    it('disables submit button when loading', () => {
-      mockLoginState.isLoading = true;
-      renderWithProviders(<LogInLeft />);
-
-      const submitButton = screen.getByRole('button', { name: /logging in…/i });
-      expect(submitButton).toBeDisabled();
-    });
-
-    it('shows loading text on button when submitting', () => {
-      mockLoginState.isLoading = true;
-      renderWithProviders(<LogInLeft />);
-
-      expect(screen.getByText('Logging in…')).toBeInTheDocument();
-    });
-  });
-
-  describe('Success Handling', () => {
-    it('navigates to dashboard on successful login', async () => {
-      const mockUnwrap = jest.fn().mockResolvedValue({
-        token: 'test-token',
-        user: { id: 1, username: 'testuser', email: 'test@test.com' },
-      });
-      mockLogin.mockReturnValue({
-        unwrap: mockUnwrap,
-      });
-
-      renderWithProviders(<LogInLeft />);
-
-      const usernameField = screen.getByLabelText('Username');
-      const passwordField = screen.getByLabelText('Password');
-
-      fireEvent.change(usernameField, { target: { value: 'testuser' } });
-      fireEvent.change(passwordField, { target: { value: 'testpass' } });
-
-      const form = screen.getByRole('button', { name: /^log in$/i }).closest('form');
-      if (form) {
-        fireEvent.submit(form);
-      }
-
-      await waitFor(() => {
-        expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
-      }, { timeout: 3000 });
-    });
-
-    it('dispatches setCredentials on successful login', async () => {
-      mockLoginState.isSuccess = true;
-      mockLoginState.data = {
-        token: 'test-token',
-        user: { id: 1, username: 'testuser', email: 'test@test.com' },
-      };
-
-      renderWithProviders(<LogInLeft />);
-
-      await waitFor(() => {
-        expect(mockDispatch).toHaveBeenCalled();
-      });
-    });
-
-    it('shows success snackbar on successful login', async () => {
-      mockLoginState.isSuccess = true;
-      mockLoginState.data = {
-        token: 'test-token',
-        user: { id: 1, username: 'testuser', email: 'test@test.com' },
-      };
-
-      renderWithProviders(<LogInLeft />);
-
-      await waitFor(() => {
-        expect(screen.getByText("You're logged in.")).toBeInTheDocument();
-      });
-    });
-  });
-
-  describe('Error Handling', () => {
-    it('shows error snackbar on 401 error', async () => {
-      mockLoginState.isError = true;
-      mockLoginState.error = {
-        status: 401,
-        data: null,
-      };
-
-      renderWithProviders(<LogInLeft />);
-
-      await waitFor(() => {
-        expect(screen.getByText("That username and password don't match. Please check and try again.")).toBeInTheDocument();
-      });
-    });
-
-    it('shows error snackbar on 400 error with message', async () => {
-      mockLoginState.isError = true;
-      mockLoginState.error = {
-        status: 400,
-        data: { error: 'Custom error message' },
-      };
-
-      renderWithProviders(<LogInLeft />);
-
-      await waitFor(() => {
-        expect(screen.getByText('Custom error message')).toBeInTheDocument();
-      });
-    });
-
-    it('shows default error message on generic error', async () => {
-      mockLoginState.isError = true;
-      mockLoginState.error = {
-        status: 500,
-        data: null,
-      };
-
-      renderWithProviders(<LogInLeft />);
-
-      await waitFor(() => {
-        expect(screen.getByText("We couldn't log you in. Please try again.")).toBeInTheDocument();
-      });
-    });
-
-    it('does not set its own message when the request promise rejects', async () => {
-      // The rejected unwrap() is swallowed; the message comes only from the
-      // mutation error state (handleLoginEffect), so nothing races it.
-      mockLogin.mockReturnValue({
-        unwrap: jest.fn().mockRejectedValue({ status: 'FETCH_ERROR', error: 'TypeError: Failed to fetch' }),
-      });
-
-      renderWithProviders(<LogInLeft />);
-
-      fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'testuser' } });
-      fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'testpass' } });
-      fireEvent.click(screen.getByRole('button', { name: /^log in$/i }));
-
-      await waitFor(() => expect(mockLogin).toHaveBeenCalled());
+    it('turns the server "required" 400 into field-level messages', async () => {
+      loginResult({ reject: { status: 400, data: { error: 'Username and password are required' } } });
+      renderLogin();
+      submit();
+      expect(await screen.findByText('Enter your user ID.')).toBeInTheDocument();
+      expect(screen.getByText('Enter your password.')).toBeInTheDocument();
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
-    it.each([
-      ['401 with a server body', { status: 401, data: { error: 'Invalid credentials' } },
-        "That username and password don't match. Please check and try again."],
-      ['400 with a server error', { status: 400, data: { error: 'Username is required' } }, 'Username is required'],
-      ['500', { status: 500, data: null }, "We couldn't log you in. Please try again."],
-      ['network failure', { status: 'FETCH_ERROR', error: 'TypeError: Failed to fetch' },
-        "We couldn't log you in. Please try again."],
-    ])('shows exactly one message for %s', async (_name, error, expected) => {
-      mockLoginState.isError = true;
-      mockLoginState.error = error;
-
-      renderWithProviders(<LogInLeft />);
-
-      await waitFor(() => {
-        expect(screen.getByRole('alert')).toHaveTextContent(expected);
-      });
-      expect(screen.getAllByRole('alert')).toHaveLength(1);
-    });
-  });
-
-  describe('Navigation', () => {
-    it('navigates to forgot password page when link is clicked', () => {
-      renderWithProviders(<LogInLeft />);
-
-      const forgotPasswordLink = screen.getByText("Forgot password? We'll help you reset it.");
-      expect(forgotPasswordLink.closest('a')).toHaveAttribute('href', '/forgot-password');
-    });
-  });
-
-  describe('Accessibility', () => {
-    it('has proper form structure', () => {
-      renderWithProviders(<LogInLeft />);
-
-      const form = screen.getByRole('button', { name: /^log in$/i }).closest('form');
-      expect(form).toBeInTheDocument();
-    });
-
-    it('associates each label with its field', () => {
-      renderWithProviders(<LogInLeft />);
-
-      expect(screen.getByLabelText('Username').tagName).toBe('INPUT');
-      expect(screen.getByLabelText('Password').tagName).toBe('INPUT');
-    });
-  });
-
-  describe('Time-of-day greeting', () => {
-    const at = (hour: number, minute = 0) => new Date(2026, 0, 15, hour, minute);
-
-    it.each([
-      [0, 'Good morning.'],
-      [11, 'Good morning.'],
-      [12, 'Good afternoon.'],
-      [16, 'Good afternoon.'],
-      [17, 'Good evening.'],
-      [23, 'Good evening.'],
-    ])('greets at %i:00 with "%s"', (hour, expected) => {
-      expect(getLoginGreeting(at(hour))).toBe(`${expected} Let's get your clinic ready.`);
-    });
-
-    it('switches exactly at the 12:00 and 17:00 boundaries', () => {
-      expect(getLoginGreeting(at(11, 59))).toMatch(/^Good morning\./);
-      expect(getLoginGreeting(at(12, 0))).toMatch(/^Good afternoon\./);
-      expect(getLoginGreeting(at(16, 59))).toMatch(/^Good afternoon\./);
-      expect(getLoginGreeting(at(17, 0))).toMatch(/^Good evening\./);
-    });
-
-    it('renders the greeting for the local time as the page heading', () => {
-      jest.spyOn(Date.prototype, 'getHours').mockReturnValue(9);
-      renderWithProviders(<LogInLeft />);
-
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-        "Good morning. Let's get your clinic ready."
+    it('appends the tries-left sentence when the backend sends tries_left (dormant today)', async () => {
+      loginResult({ reject: { status: 400, data: { error: 'Invalid credentials', tries_left: 4 } } });
+      renderLogin();
+      submit();
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'User ID or password is not right. Please check and try again. 4 tries left, then the account locks for 15 minutes.'
       );
     });
 
-    it('renders the evening greeting after 17:00', () => {
-      jest.spyOn(Date.prototype, 'getHours').mockReturnValue(19);
-      renderWithProviders(<LogInLeft />);
+    it('clears the alert when the password is edited', async () => {
+      loginResult({ reject: { status: 400, data: { error: 'Invalid credentials' } } });
+      renderLogin();
+      submit();
+      await screen.findByRole('alert');
+      fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'again' } });
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+  });
 
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-        "Good evening. Let's get your clinic ready."
+  describe('A5 locked (dormant until the backend locks accounts)', () => {
+    it('shows the locked screen for a 423 with the try-again time', async () => {
+      loginResult({ reject: { status: 423, data: { locked_until: '2026-12-16T09:20:00' } } });
+      renderLogin();
+      submit();
+      expect(await screen.findByRole('heading', { level: 1, name: 'Account locked for 15 minutes' })).toBeInTheDocument();
+      expect(
+        screen.getByText('There were 5 wrong tries. This keeps patient records safe. You can try again at 9:20 am.')
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText('Need it now? Your clinic admin can unlock your account from Staff and access.')
+      ).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Reset my password' }));
+      expect(mockNavigate).toHaveBeenCalledWith('/forgot-password');
+    });
+
+    it('omits the time without locked_until and goes back to the form', async () => {
+      loginResult({ reject: { status: 403, data: { code: 'ACCOUNT_LOCKED' } } });
+      renderLogin();
+      submit();
+      expect(await screen.findByText('There were 5 wrong tries. This keeps patient records safe.')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Back to log in' }));
+      expect(screen.getByRole('heading', { level: 1, name: 'Log in to begin today’s care.' })).toBeInTheDocument();
+    });
+  });
+
+  describe('A6 idle notice', () => {
+    it('shows the notice once and clears the flag', () => {
+      sessionStorage.setItem('pharma_idle_logout', '1');
+      renderLogin();
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'You were logged out after 15 minutes of no use. Please log in again.'
       );
+      expect(screen.getByRole('status')).not.toHaveTextContent(/saved/i);
+      expect(sessionStorage.getItem('pharma_idle_logout')).toBeNull();
+    });
+
+    it('is absent without the flag', () => {
+      renderLogin();
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('OTP preview gate', () => {
+    it('has no OTP entry point outside preview hosts', () => {
+      renderLogin();
+      expect(screen.queryByRole('button', { name: 'Log in with OTP instead' })).not.toBeInTheDocument();
+      expect(screen.queryByText(/OTP/)).not.toBeInTheDocument();
+    });
+
+    it('in preview, the OTP stubs never call the API or log in', async () => {
+      mockIsOtpPreview.mockReturnValue(true);
+      const store = renderLogin();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Log in with OTP instead' }));
+      expect(screen.getByRole('heading', { level: 1, name: 'Log in with OTP' })).toBeInTheDocument();
+      expect(screen.getByRole('status')).toHaveTextContent('Preview: codes are not sent yet.');
+
+      const group = screen.getByRole('group', { name: 'Send to' });
+      expect(within(group).getByRole('button', { name: 'Mobile number' })).toHaveAttribute('aria-pressed', 'true');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
+      expect(screen.getByText('Enter a 10-digit mobile number.')).toBeInTheDocument();
+
+      fireEvent.change(screen.getByLabelText('Mobile number'), { target: { value: '98480 21045' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Enter the code' })).toBeInTheDocument();
+      expect(screen.getByText('Enter the 6-digit code for +91 98xxx xx045.')).toBeInTheDocument();
+      expect(screen.queryByText(/we sent/i)).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Resend code in 0:30/ })).toBeDisabled();
+
+      fireEvent.paste(screen.getByLabelText('Digit 1'), { clipboardData: { getData: () => '482913' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Verify and log in' }));
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Code login isn’t available yet. Please log in with your password.'
+      );
+
+      expect(mockLogin).not.toHaveBeenCalled();
+      expect(mockNavigate).not.toHaveBeenCalled();
+      expect(store.getState().auth).toMatchObject({ isAuthenticated: false, token: null });
+      expect(localStorage.getItem('pharma_auth_token')).toBeNull();
+    });
+
+    it('in preview, the email variant masks the address and offers "Change email"', () => {
+      mockIsOtpPreview.mockReturnValue(true);
+      renderLogin();
+      fireEvent.click(screen.getByRole('button', { name: 'Log in with OTP instead' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Email' }));
+      expect(screen.getByRole('button', { name: 'Email' })).toHaveAttribute('aria-pressed', 'true');
+      fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'lakshmi.p@example.com' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
+      expect(screen.getByText('Enter the 6-digit code for la****@example.com.')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Change email' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Log in with password instead' }));
+      expect(screen.getByRole('heading', { level: 1, name: 'Log in to begin today’s care.' })).toBeInTheDocument();
     });
   });
 });

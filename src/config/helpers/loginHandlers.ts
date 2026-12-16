@@ -1,80 +1,72 @@
-import { NavigateFunction } from "react-router-dom";
-import { AppDispatch } from "../../redux/store"; // adjust path to your store
-import { setCredentials } from "../../redux/slices/authSlice";
-import { LOGIN_LABELS } from "../label/loginLabels";
-import { LOGIN_CONSTANTS } from "../constants/loginConstants";
+import dayjs from 'dayjs';
+import type { User } from '../../redux/slices/authSlice';
+import { LOGIN_LABELS } from '../label/loginLabels';
+import { LOGIN_CONSTANTS } from '../constants/loginConstants';
 
-/** Login heading for the local time of day: before 12, before 17, otherwise evening. */
-export const getLoginGreeting = (now: Date = new Date()): string => {
-  const hour = now.getHours();
-  const greeting =
-    hour < 12
-      ? LOGIN_LABELS.GREETING_MORNING
-      : hour < 17
-        ? LOGIN_LABELS.GREETING_AFTERNOON
-        : LOGIN_LABELS.GREETING_EVENING;
-  return `${greeting} ${LOGIN_LABELS.GREETING_SUFFIX}`;
+/** Where a freshly logged-in user lands: role 0 / 'admin' -> /admin, everyone else -> /dashboard. */
+export const getHomeRoute = (user?: Pick<User, 'role'> | null): string => {
+  const role = user?.role;
+  return role === 0 || role === '0' || String(role).toLowerCase() === 'admin' ? '/admin' : '/dashboard';
 };
 
-/**
- * The one place a failed login becomes user-facing copy:
- * 401 -> invalid credentials; 400 with a server `error` -> that message;
- * anything else (5xx, network/FETCH_ERROR, no status) -> the generic default.
- */
-export const getLoginErrorMessage = (error: unknown): string => {
-  const { status, data } = (error ?? {}) as { status?: unknown; data?: { error?: unknown } };
-  if (status === 401) return LOGIN_LABELS.ERROR_INVALID_CREDENTIALS;
-  if (status === 400 && typeof data?.error === "string" && data.error) return data.error;
-  return LOGIN_LABELS.ERROR_DEFAULT;
-};
+export type LoginFailure =
+  | { kind: 'locked'; lockedUntil?: string }
+  | { kind: 'required' }
+  | { kind: 'message'; message: string };
 
-interface HandleLoginEffectParams {
-  isSuccess: boolean;
-  isError: boolean;
-  data?: any;
-  error?: any;
-  dispatch: AppDispatch;
-  navigate: NavigateFunction;
-  setSnackbarMessage: (msg: string) => void;
-  setSnackbarSeverity: (severity: "success" | "error") => void;
-  setSnackbarOpen: (open: boolean) => void;
+interface LoginErrorBody {
+  error?: unknown;
+  code?: unknown;
+  tries_left?: unknown;
+  locked_until?: unknown;
 }
 
-export const handleLoginEffect = ({
-  isSuccess,
-  isError,
-  data,
-  error,
-  dispatch,
-  navigate,
-  setSnackbarMessage,
-  setSnackbarSeverity,
-  setSnackbarOpen,
-}: HandleLoginEffectParams) => {
-  if (isSuccess && data) {
-    dispatch(setCredentials(data));
-    setSnackbarMessage(LOGIN_LABELS.SUCCESS_MESSAGE);
-    setSnackbarSeverity("success");
-    setSnackbarOpen(true);
+/**
+ * The one place a failed POST /api/login becomes UI state. Today every failure is
+ * a 400 { error }; the lockout (423 / ACCOUNT_LOCKED, locked_until) and tries_left
+ * fields are read forward-compatibly and stay dormant until the backend sends them.
+ */
+export const getLoginFailure = (err: unknown): LoginFailure => {
+  const { status, data } = (err ?? {}) as { status?: unknown; data?: LoginErrorBody | null };
+  const body = data ?? {};
 
-    const userRole = data?.user?.role;
-    const isAdmin =
-      userRole === 0 ||
-      userRole === '0' ||
-      String(userRole).toLowerCase() === 'admin';
-
-    if (isAdmin) {
-      navigate("/admin");
-    } else {
-      navigate("/dashboard");
+  if (status === LOGIN_CONSTANTS.LOCKED_STATUS || body.code === LOGIN_CONSTANTS.LOCKED_CODE) {
+    return {
+      kind: 'locked',
+      lockedUntil: typeof body.locked_until === 'string' ? body.locked_until : undefined,
+    };
+  }
+  if (status === 400) {
+    if (body.error === LOGIN_CONSTANTS.REQUIRED_ERROR) return { kind: 'required' };
+    if (body.error === LOGIN_CONSTANTS.DEACTIVATED_ERROR) {
+      return { kind: 'message', message: LOGIN_LABELS.ERROR_DEACTIVATED };
     }
-
-    return;
+    if (body.error === LOGIN_CONSTANTS.INVALID_CREDENTIALS_ERROR) {
+      const tries = typeof body.tries_left === 'number' ? LOGIN_LABELS.triesLeft(body.tries_left) : '';
+      return { kind: 'message', message: LOGIN_LABELS.ERROR_INVALID_CREDENTIALS + tries };
+    }
   }
-
-  if (isError) {
-    setSnackbarMessage(getLoginErrorMessage(error));
-    setSnackbarSeverity("error");
-    setSnackbarOpen(true);
-  }
+  return { kind: 'message', message: LOGIN_LABELS.ERROR_DEFAULT };
 };
+
+/** "9:20 am" in local time, or undefined when the value is missing or not a date. */
+export const formatLockedUntil = (lockedUntil?: string): string | undefined => {
+  const at = lockedUntil ? dayjs(lockedUntil) : null;
+  return at?.isValid() ? at.format('h:mm a') : undefined;
+};
+
+/** "+91 98xxx xx210" from whatever the user typed (last 10 digits are the number). */
+export const maskMobile = (typed: string): string => {
+  const digits = typed.replace(/\D/g, '').slice(-10);
+  return `+91 ${digits.slice(0, 2)}xxx xx${digits.slice(-3)}`;
+};
+
+/** "la****@example.com" */
+export const maskEmail = (email: string): string => {
+  const [name, domain] = email.trim().split('@');
+  return `${name.slice(0, 2)}****@${domain}`;
+};
+
+export const isValidMobile = (typed: string): boolean => /^(?:\+?91)?\d{10}$/.test(typed.replace(/[\s-]/g, ''));
+
+export const isValidEmail = (typed: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typed.trim());
