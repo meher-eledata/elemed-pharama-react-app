@@ -1,11 +1,9 @@
-
 import React, { useState } from 'react';
-import { Box, TextField, Typography, Alert, Snackbar } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
-import { StandardButton } from '../../../components/Common';
+import { Box, Button, FormLabel, Link, TextField, Alert, Snackbar } from '@mui/material';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { FORGOT_PASSWORD_LABELS } from '../../../config/label/forgotPassword.labels';
-import { FORGOT_PASSWORD_CONSTANTS } from '../../../config/constants/forgotPassword.constants';
 import { usePasswordRecoveryMutation } from '../../../redux/slices/authSlice';
+import AuthHeading from '../AuthHeading';
 
 const ForgotPassword: React.FC = () => {
   const navigate = useNavigate();
@@ -42,7 +40,7 @@ const ForgotPassword: React.FC = () => {
         let errorMsg = FORGOT_PASSWORD_LABELS.ERROR_MESSAGE;
 
         if (error?.status === 404) {
-          errorMsg = 'Password reset endpoint not found. Please contact support or check if the backend server is running.';
+          errorMsg = FORGOT_PASSWORD_LABELS.ERROR_UNAVAILABLE;
         } else if (error?.data?.message) {
           errorMsg = error.data.message;
         } else if (error?.data?.error) {
@@ -58,134 +56,51 @@ const ForgotPassword: React.FC = () => {
   };
 
   return (
-    <Box
-      sx={{
-        fontFamily: "'Lexend', sans-serif",
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        width: FORGOT_PASSWORD_CONSTANTS.MAX_WIDTH,
-        mx: 'auto',
-        // marginBlock: 'auto', // Removed for consistency with Login page
-        marginTop: '6.5rem', // 104px = 6.5rem
-      }}
-    >
-      <Typography
-        variant="h4"
-        sx={{
-          fontWeight: 600,
-          fontSize: '2rem', // 32px = 2rem
-          lineHeight: '2.25rem', // 36px = 2.25rem
-          color: '#1A212B',
-          mb: '2.5rem', // 40px = 2.5rem
-          textAlign: 'left',
-          width: '100%',
-        }}
-      >
-        {FORGOT_PASSWORD_LABELS.TITLE}
-      </Typography>
-
-      <Typography
-        variant="body1"
-        sx={{
-          fontWeight: 400,
-          fontSize: '0.875rem', // 14px = 0.875rem
-          lineHeight: '1.25rem', // 20px = 1.25rem
-          color: '#1A212B',
-          mb: '1rem', // 16px = 1rem
-          width: '100%',
-          textAlign: 'left',
-        }}
-      >
-        {FORGOT_PASSWORD_LABELS.DESCRIPTION}
-      </Typography>
+    <>
+      <AuthHeading title={FORGOT_PASSWORD_LABELS.TITLE} lead={FORGOT_PASSWORD_LABELS.DESCRIPTION} />
 
       <Box
         component="form"
         noValidate
         onSubmit={handleSubmit}
-        sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}
+        sx={{ mt: '28px', display: 'flex', flexDirection: 'column', gap: '16px' }}
       >
-        <Typography
-          sx={{
-            fontWeight: 500,
-            fontSize: '0.75rem', // 12px = 0.75rem
-            lineHeight: '1.125rem', // 18px = 1.125rem
-            color: '#525E6F',
-            mb: '0.25rem', // 4px = 0.25rem
-            textAlign: 'left',
-          }}
-        >
-          {FORGOT_PASSWORD_LABELS.USERNAME_LABEL}
-        </Typography>
+        <div>
+          <FormLabel htmlFor="forgot-username">{FORGOT_PASSWORD_LABELS.USERNAME_LABEL}</FormLabel>
+          <TextField
+            id="forgot-username"
+            type="text"
+            fullWidth
+            value={username}
+            onChange={(e) => {
+              setUsername(e.target.value);
+              if (touched) setUsernameError(validateUsername(e.target.value));
+            }}
+            onBlur={() => {
+              setTouched(true);
+              setUsernameError(validateUsername(username));
+            }}
+            placeholder={FORGOT_PASSWORD_LABELS.USERNAME_PLACEHOLDER}
+            error={!!usernameError}
+            helperText={usernameError}
+          />
+        </div>
 
-        <TextField
-          variant="outlined"
-          type="text"
-          fullWidth
-          size={FORGOT_PASSWORD_CONSTANTS.INPUT_SIZE as 'small' | 'medium'}
-          value={username}
-          onChange={(e) => {
-            setUsername(e.target.value);
-            if (touched) setUsernameError(validateUsername(e.target.value));
-          }}
-          onBlur={() => {
-            setTouched(true);
-            setUsernameError(validateUsername(username));
-          }}
-          placeholder={FORGOT_PASSWORD_LABELS.USERNAME_PLACEHOLDER}
-          error={!!usernameError}
-          helperText={usernameError}
-          sx={{
-            mb: '1rem', // 16px = 1rem
-            '& .MuiOutlinedInput-root': {
-              borderRadius: FORGOT_PASSWORD_CONSTANTS.INPUT_RADIUS,
-              backgroundColor: '#FFFFFF',
-              height: FORGOT_PASSWORD_CONSTANTS.INPUT_HEIGHT,
-              padding: '0 1rem', // 16px = 1rem
-              fontFamily: "'Lexend', sans-serif",
-              '& fieldset': {
-                borderColor: '#9AA8BC !important',
-              },
-              '&:hover fieldset': {
-                borderColor: '#9AA8BC !important',
-              },
-              '&.Mui-focused fieldset': {
-                borderColor: '#000 !important',
-              },
-              '& input': {
-                padding: '0.75rem 0', // 12px = 0.75rem
-                fontSize: '1rem', // 16px = 1rem
-                fontWeight: 400,
-                color: '#1A212B',
-              },
-              // Autofill override fix
-              '& input:-webkit-autofill': {
-                WebkitBoxShadow: '0 0 0 1000px #FFFFFF inset',
-                WebkitTextFillColor: '#1A212B',
-                caretColor: '#1A212B',
-                transition: 'background-color 5000s ease-in-out 0s',
-              },
-            },
-            '& .MuiFormHelperText-root': {
-              color: usernameError ? '#E36414' : 'transparent',
-              fontSize: '0.75rem', // 12px = 0.75rem
-              fontWeight: 400,
-              marginLeft: '0',
-            },
-          }}
-        />
-
-        <StandardButton
+        <Button
           type="submit"
-          variant="primary"
+          variant="contained"
           size="large"
           fullWidth
           disabled={isLoading}
+          sx={{ mt: '8px' }}
         >
           {isLoading ? FORGOT_PASSWORD_LABELS.LOADING_MESSAGE : FORGOT_PASSWORD_LABELS.BUTTON_TEXT}
-        </StandardButton>
+        </Button>
       </Box>
+
+      <Link component={RouterLink} to="/" sx={{ display: 'inline-block', mt: '14px' }}>
+        {FORGOT_PASSWORD_LABELS.BACK_TO_LOGIN}
+      </Link>
 
       {/* Success Snackbar */}
       <Snackbar
@@ -218,9 +133,8 @@ const ForgotPassword: React.FC = () => {
           {errorMessage}
         </Alert>
       </Snackbar>
-    </Box>
+    </>
   );
 };
 
 export default ForgotPassword;
-

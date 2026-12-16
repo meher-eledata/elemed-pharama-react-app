@@ -4,6 +4,18 @@ import { setCredentials } from "../../redux/slices/authSlice";
 import { LOGIN_LABELS } from "../label/loginLabels";
 import { LOGIN_CONSTANTS } from "../constants/loginConstants";
 
+/** Login heading for the local time of day: before 12, before 17, otherwise evening. */
+export const getLoginGreeting = (now: Date = new Date()): string => {
+  const hour = now.getHours();
+  const greeting =
+    hour < 12
+      ? LOGIN_LABELS.GREETING_MORNING
+      : hour < 17
+        ? LOGIN_LABELS.GREETING_AFTERNOON
+        : LOGIN_LABELS.GREETING_EVENING;
+  return `${greeting} ${LOGIN_LABELS.GREETING_SUFFIX}`;
+};
+
 interface HandleLoginEffectParams {
   isSuccess: boolean;
   isError: boolean;

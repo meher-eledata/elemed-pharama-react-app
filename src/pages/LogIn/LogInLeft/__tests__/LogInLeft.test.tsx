@@ -6,6 +6,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { configureStore } from '@reduxjs/toolkit';
 import LogInLeft from '../LogInLeft';
+import { getLoginGreeting } from '../../../../config/helpers/loginHandlers';
 import { authApi } from '../../../../redux/slices/authSlice';
 import authReducer from '../../../../redux/slices/authSlice';
 
@@ -101,11 +102,12 @@ describe('LogInLeft (LoginForm)', () => {
     it('renders login form with all elements', () => {
       renderWithProviders(<LogInLeft />);
 
-      expect(screen.getByText('Elemed')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Let's get your clinic ready\./);
+      expect(screen.getByText('Your patients, pharmacy and billing, all in one calm place.')).toBeInTheDocument();
       expect(screen.getByPlaceholderText('Enter your username')).toBeInTheDocument();
       expect(screen.getByPlaceholderText('••••••••')).toBeInTheDocument();
-      expect(screen.getByText('Forgot Password?')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /login/i })).toBeInTheDocument();
+      expect(screen.getByText("Forgot password? We'll help you reset it.")).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /^log in$/i })).toBeInTheDocument();
     });
 
     it('renders username field with correct label', () => {
@@ -186,11 +188,11 @@ describe('LogInLeft (LoginForm)', () => {
     it('shows error when username is empty on submit', async () => {
       renderWithProviders(<LogInLeft />);
 
-      const submitButton = screen.getByRole('button', { name: /login/i });
+      const submitButton = screen.getByRole('button', { name: /^log in$/i });
       fireEvent.click(submitButton);
 
       await waitFor(() => {
-        const errorText = screen.queryByText(/username is required/i);
+        const errorText = screen.queryByText(/enter your username\./i);
         expect(errorText).toBeInTheDocument();
       });
     });
@@ -201,11 +203,11 @@ describe('LogInLeft (LoginForm)', () => {
       const usernameField = screen.getByPlaceholderText('Enter your username');
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
 
-      const submitButton = screen.getByRole('button', { name: /login/i });
+      const submitButton = screen.getByRole('button', { name: /^log in$/i });
       fireEvent.click(submitButton);
 
       await waitFor(() => {
-        const errorText = screen.queryByText(/password is required/i);
+        const errorText = screen.queryByText(/enter your password\./i);
         expect(errorText).toBeInTheDocument();
       });
     });
@@ -213,12 +215,12 @@ describe('LogInLeft (LoginForm)', () => {
     it('shows error when both fields are empty on submit', async () => {
       renderWithProviders(<LogInLeft />);
 
-      const submitButton = screen.getByRole('button', { name: /login/i });
+      const submitButton = screen.getByRole('button', { name: /^log in$/i });
       fireEvent.click(submitButton);
 
       await waitFor(() => {
-        const usernameError = screen.queryByText(/username is required/i);
-        const passwordError = screen.queryByText(/password is required/i);
+        const usernameError = screen.queryByText(/enter your username\./i);
+        const passwordError = screen.queryByText(/enter your password\./i);
         expect(usernameError || passwordError).toBeInTheDocument();
       });
     });
@@ -232,7 +234,7 @@ describe('LogInLeft (LoginForm)', () => {
       fireEvent.change(usernameField, { target: { value: '  testuser  ' } });
       fireEvent.change(passwordField, { target: { value: '  testpass  ' } });
 
-      const submitButton = screen.getByRole('button', { name: /login/i });
+      const submitButton = screen.getByRole('button', { name: /^log in$/i });
       fireEvent.click(submitButton);
 
       await waitFor(() => {
@@ -262,7 +264,7 @@ describe('LogInLeft (LoginForm)', () => {
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
       fireEvent.change(passwordField, { target: { value: 'testpass' } });
 
-      const form = screen.getByRole('button', { name: /login/i }).closest('form');
+      const form = screen.getByRole('button', { name: /^log in$/i }).closest('form');
       if (form) {
         fireEvent.submit(form);
       }
@@ -279,7 +281,7 @@ describe('LogInLeft (LoginForm)', () => {
       mockLoginState.isLoading = true;
       renderWithProviders(<LogInLeft />);
 
-      const submitButton = screen.getByRole('button', { name: /logging in/i });
+      const submitButton = screen.getByRole('button', { name: /logging in…/i });
       expect(submitButton).toBeDisabled();
     });
 
@@ -287,7 +289,7 @@ describe('LogInLeft (LoginForm)', () => {
       mockLoginState.isLoading = true;
       renderWithProviders(<LogInLeft />);
 
-      expect(screen.getByText('Logging in...')).toBeInTheDocument();
+      expect(screen.getByText('Logging in…')).toBeInTheDocument();
     });
   });
 
@@ -309,7 +311,7 @@ describe('LogInLeft (LoginForm)', () => {
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
       fireEvent.change(passwordField, { target: { value: 'testpass' } });
 
-      const form = screen.getByRole('button', { name: /login/i }).closest('form');
+      const form = screen.getByRole('button', { name: /^log in$/i }).closest('form');
       if (form) {
         fireEvent.submit(form);
       }
@@ -343,7 +345,7 @@ describe('LogInLeft (LoginForm)', () => {
       renderWithProviders(<LogInLeft />);
 
       await waitFor(() => {
-        expect(screen.getByText('Login successful!')).toBeInTheDocument();
+        expect(screen.getByText("You're logged in.")).toBeInTheDocument();
       });
     });
   });
@@ -359,7 +361,7 @@ describe('LogInLeft (LoginForm)', () => {
       renderWithProviders(<LogInLeft />);
 
       await waitFor(() => {
-        expect(screen.getByText('Invalid username or password.')).toBeInTheDocument();
+        expect(screen.getByText("That username and password don't match. Please check and try again.")).toBeInTheDocument();
       });
     });
 
@@ -407,7 +409,7 @@ describe('LogInLeft (LoginForm)', () => {
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
       fireEvent.change(passwordField, { target: { value: 'testpass' } });
 
-      const form = screen.getByRole('button', { name: /login/i }).closest('form');
+      const form = screen.getByRole('button', { name: /^log in$/i }).closest('form');
       if (form) {
         fireEvent.submit(form);
       }
@@ -422,7 +424,7 @@ describe('LogInLeft (LoginForm)', () => {
     it('navigates to forgot password page when link is clicked', () => {
       renderWithProviders(<LogInLeft />);
 
-      const forgotPasswordLink = screen.getByText('Forgot Password?');
+      const forgotPasswordLink = screen.getByText("Forgot password? We'll help you reset it.");
       expect(forgotPasswordLink.closest('a')).toHaveAttribute('href', '/forgot-password');
     });
   });
@@ -431,7 +433,7 @@ describe('LogInLeft (LoginForm)', () => {
     it('has proper form structure', () => {
       renderWithProviders(<LogInLeft />);
 
-      const form = screen.getByRole('button', { name: /login/i }).closest('form');
+      const form = screen.getByRole('button', { name: /^log in$/i }).closest('form');
       expect(form).toBeInTheDocument();
     });
 
@@ -445,6 +447,64 @@ describe('LogInLeft (LoginForm)', () => {
       );
       expect(passwordToggle).toBeDefined();
       expect(passwordToggle).toBeInTheDocument();
+    });
+  });
+
+  describe('Time-of-day greeting', () => {
+    const at = (hour: number, minute = 0) => new Date(2026, 0, 15, hour, minute);
+
+    it.each([
+      [0, 'Good morning.'],
+      [11, 'Good morning.'],
+      [12, 'Good afternoon.'],
+      [16, 'Good afternoon.'],
+      [17, 'Good evening.'],
+      [23, 'Good evening.'],
+    ])('greets at %i:00 with "%s"', (hour, expected) => {
+      expect(getLoginGreeting(at(hour))).toBe(`${expected} Let's get your clinic ready.`);
+    });
+
+    it('switches exactly at the 12:00 and 17:00 boundaries', () => {
+      expect(getLoginGreeting(at(11, 59))).toMatch(/^Good morning\./);
+      expect(getLoginGreeting(at(12, 0))).toMatch(/^Good afternoon\./);
+      expect(getLoginGreeting(at(16, 59))).toMatch(/^Good afternoon\./);
+      expect(getLoginGreeting(at(17, 0))).toMatch(/^Good evening\./);
+    });
+
+    it('renders the greeting for the local time as the page heading', () => {
+      jest.spyOn(Date.prototype, 'getHours').mockReturnValue(9);
+      renderWithProviders(<LogInLeft />);
+
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+        "Good morning. Let's get your clinic ready."
+      );
+    });
+
+    it('renders the evening greeting after 17:00', () => {
+      jest.spyOn(Date.prototype, 'getHours').mockReturnValue(19);
+      renderWithProviders(<LogInLeft />);
+
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+        "Good evening. Let's get your clinic ready."
+      );
+    });
+  });
+
+  describe('Invalid credentials fallback', () => {
+    it('shows the friendly fallback when the server sends no message', async () => {
+      mockLogin.mockReturnValue({ unwrap: jest.fn().mockRejectedValue({ status: 401 }) });
+
+      renderWithProviders(<LogInLeft />);
+
+      fireEvent.change(screen.getByPlaceholderText('Enter your username'), { target: { value: 'testuser' } });
+      fireEvent.change(screen.getByPlaceholderText('••••••••'), { target: { value: 'wrong' } });
+      fireEvent.click(screen.getByRole('button', { name: /^log in$/i }));
+
+      await waitFor(() => {
+        expect(
+          screen.getByText("That username and password don't match. Please check and try again.")
+        ).toBeInTheDocument();
+      });
     });
   });
 });

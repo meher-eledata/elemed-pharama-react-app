@@ -84,11 +84,11 @@ describe('CreatePassword', () => {
       renderWithProviders(<CreatePassword />);
 
       // On the /create-password route the title/button use the create-flow copy
-      expect(screen.getByText('Create Your Password')).toBeInTheDocument();
-      expect(screen.getByText('New Password')).toBeInTheDocument();
-      expect(screen.getByText('Confirm New Password')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1, name: 'Set your password' })).toBeInTheDocument();
+      expect(screen.getByText('New password')).toBeInTheDocument();
+      expect(screen.getByText('Confirm password')).toBeInTheDocument();
       expect(
-        screen.getByRole('button', { name: /submit password/i })
+        screen.getByRole('button', { name: /^save password$/i })
       ).toBeInTheDocument();
     });
 
@@ -96,8 +96,26 @@ describe('CreatePassword', () => {
       renderWithProviders(<CreatePassword />);
 
       expect(
-        screen.getByText(/set up a strong password to secure your new account/i)
+        screen.getByText(/choose a password to finish setting up your account/i)
       ).toBeInTheDocument();
+    });
+
+    it('uses the reset-flow copy on /reset-password', () => {
+      renderWithProviders(<CreatePassword />, '/reset-password?token=test-token');
+
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'Choose a new password' })
+      ).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /^save new password$/i })).toBeInTheDocument();
+    });
+
+    it('shows the password rules up front and links back to log in', () => {
+      renderWithProviders(<CreatePassword />);
+
+      expect(
+        screen.getByText('Use at least 8 characters, including a capital letter and a number or symbol.')
+      ).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Back to log in' })).toHaveAttribute('href', '/');
     });
 
     it('renders both password fields', () => {
@@ -139,7 +157,7 @@ describe('CreatePassword', () => {
 
       const toggleButtons = screen.getAllByRole('button');
       const newPasswordToggle = toggleButtons.find((btn) =>
-        btn.getAttribute('aria-label')?.includes('toggle password visibility')
+        /^(show|hide) password$/i.test(btn.getAttribute('aria-label') ?? '')
       );
 
       expect(newPasswordToggle).toBeDefined();
@@ -159,7 +177,7 @@ describe('CreatePassword', () => {
 
       const toggleButtons = screen.getAllByRole('button');
       const passwordToggles = toggleButtons.filter((btn) =>
-        btn.getAttribute('aria-label')?.includes('toggle password visibility')
+        /^(show|hide) password$/i.test(btn.getAttribute('aria-label') ?? '')
       );
 
       expect(passwordToggles.length).toBeGreaterThan(1);
@@ -180,7 +198,7 @@ describe('CreatePassword', () => {
 
       await waitFor(() => {
         expect(
-          screen.getByText(/password must start with a capital letter/i)
+          screen.getByText(/your password needs at least 8 characters/i)
         ).toBeInTheDocument();
       });
     });
@@ -195,7 +213,7 @@ describe('CreatePassword', () => {
 
       await waitFor(() => {
         expect(
-          screen.queryByText(/password must start with a capital letter/i)
+          screen.queryByText(/your password needs at least 8 characters/i)
         ).not.toBeInTheDocument();
       });
     });
@@ -211,7 +229,7 @@ describe('CreatePassword', () => {
       fireEvent.change(confirmPasswordField, { target: { value: 'Test1234!' } });
 
       await waitFor(() => {
-        expect(screen.getByText('Passwords do not match')).toBeInTheDocument();
+        expect(screen.getByText("Passwords don't match yet")).toBeInTheDocument();
       });
     });
 
@@ -235,7 +253,7 @@ describe('CreatePassword', () => {
     it('disables the submit button when no password is entered', () => {
       renderWithProviders(<CreatePassword />);
 
-      const submitButton = screen.getByRole('button', { name: /submit password/i });
+      const submitButton = screen.getByRole('button', { name: /^save password$/i });
       expect(submitButton).toBeDisabled();
     });
 
@@ -249,7 +267,7 @@ describe('CreatePassword', () => {
       fireEvent.change(newPasswordField, { target: { value: 'Test123!' } });
       fireEvent.change(confirmPasswordField, { target: { value: 'Different1!' } });
 
-      const submitButton = screen.getByRole('button', { name: /submit password/i });
+      const submitButton = screen.getByRole('button', { name: /^save password$/i });
       await waitFor(() => {
         expect(submitButton).toBeDisabled();
       });
@@ -265,7 +283,7 @@ describe('CreatePassword', () => {
       fireEvent.change(newPasswordField, { target: { value: 'Test123!' } });
       fireEvent.change(confirmPasswordField, { target: { value: 'Test123!' } });
 
-      const submitButton = screen.getByRole('button', { name: /submit password/i });
+      const submitButton = screen.getByRole('button', { name: /^save password$/i });
       expect(submitButton).toBeDisabled();
     });
 
@@ -279,7 +297,7 @@ describe('CreatePassword', () => {
       fireEvent.change(newPasswordField, { target: { value: 'Test123!' } });
       fireEvent.change(confirmPasswordField, { target: { value: 'Test123!' } });
 
-      const submitButton = screen.getByRole('button', { name: /submit password/i });
+      const submitButton = screen.getByRole('button', { name: /^save password$/i });
       await waitFor(() => {
         expect(submitButton).toBeEnabled();
       });
@@ -298,7 +316,7 @@ describe('CreatePassword', () => {
       fireEvent.change(newPasswordField, { target: { value: validPassword } });
       fireEvent.change(confirmPasswordField, { target: { value: validPassword } });
 
-      const submitButton = screen.getByRole('button', { name: /submit password/i });
+      const submitButton = screen.getByRole('button', { name: /^save password$/i });
       await waitFor(() => expect(submitButton).toBeEnabled());
       fireEvent.click(submitButton);
 
@@ -322,7 +340,7 @@ describe('CreatePassword', () => {
       fireEvent.change(newPasswordField, { target: { value: validPassword } });
       fireEvent.change(confirmPasswordField, { target: { value: validPassword } });
 
-      const submitButton = screen.getByRole('button', { name: /submit password/i });
+      const submitButton = screen.getByRole('button', { name: /^save password$/i });
       // Button enabled check happens via state already flushed by the change events
       fireEvent.click(submitButton);
 
@@ -344,7 +362,7 @@ describe('CreatePassword', () => {
       // Invalid password keeps the button disabled
       fireEvent.change(newPasswordField, { target: { value: 'test' } });
 
-      const submitButton = screen.getByRole('button', { name: /submit password/i });
+      const submitButton = screen.getByRole('button', { name: /^save password$/i });
       fireEvent.click(submitButton);
 
       expect(mockCreatePassword).not.toHaveBeenCalled();
@@ -366,7 +384,7 @@ describe('CreatePassword', () => {
       fireEvent.change(newPasswordField, { target: { value: validPassword } });
       fireEvent.change(confirmPasswordField, { target: { value: validPassword } });
 
-      const submitButton = screen.getByRole('button', { name: /submit password/i });
+      const submitButton = screen.getByRole('button', { name: /^save password$/i });
       await waitFor(() => expect(submitButton).toBeEnabled());
       fireEvent.click(submitButton);
 
@@ -382,7 +400,7 @@ describe('CreatePassword', () => {
 
       const toggleButtons = screen.getAllByRole('button');
       const passwordToggles = toggleButtons.filter((btn) =>
-        btn.getAttribute('aria-label')?.includes('toggle password visibility')
+        /^(show|hide) password$/i.test(btn.getAttribute('aria-label') ?? '')
       );
 
       expect(passwordToggles.length).toBeGreaterThanOrEqual(2);
@@ -400,7 +418,7 @@ describe('CreatePassword', () => {
 
       await waitFor(() => {
         expect(
-          screen.queryByText(/password must start with a capital letter/i)
+          screen.queryByText(/your password needs at least 8 characters/i)
         ).not.toBeInTheDocument();
       });
     });
@@ -417,7 +435,7 @@ describe('CreatePassword', () => {
 
       await waitFor(() => {
         expect(
-          screen.queryByText(/password must start with a capital letter/i)
+          screen.queryByText(/your password needs at least 8 characters/i)
         ).not.toBeInTheDocument();
       });
     });

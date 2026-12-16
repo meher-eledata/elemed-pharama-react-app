@@ -1,87 +1,48 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
 import LogInRight from '../LogInRight';
+import brandTheme from '../../../../theme/brandTheme';
 
-const theme = createTheme();
+const renderWithTheme = (component: React.ReactElement) =>
+  render(<ThemeProvider theme={brandTheme}>{component}</ThemeProvider>);
 
-const renderWithTheme = (component: React.ReactElement) => {
-  return render(<ThemeProvider theme={theme}>{component}</ThemeProvider>);
-};
+describe('LogInRight (art panel)', () => {
+  it('renders the brand tagline and supporting line', () => {
+    renderWithTheme(<LogInRight />);
 
-describe('LogInRight', () => {
-  beforeEach(() => {
-    // Mock console.error to avoid image loading errors in tests
-    jest.spyOn(console, 'error').mockImplementation(() => {});
+    expect(screen.getByText('Less running the clinic. More time for care.')).toBeInTheDocument();
+    expect(
+      screen.getByText('The calm, connected system for doctor-owned clinics.')
+    ).toBeInTheDocument();
   });
 
-  afterEach(() => {
-    jest.restoreAllMocks();
+  it('renders the arcs as decorative, hidden from assistive tech', () => {
+    const { container } = renderWithTheme(<LogInRight />);
+
+    const svg = container.querySelector('svg');
+    expect(svg).toHaveAttribute('aria-hidden', 'true');
+    expect(svg).toHaveAttribute('viewBox', '-30 0 400 480');
+    expect(svg).toHaveAttribute('preserveAspectRatio', 'xMinYMin slice');
+    expect(svg?.querySelectorAll('path')).toHaveLength(2);
   });
 
-  describe('Rendering', () => {
-    it('renders the component', () => {
-      renderWithTheme(<LogInRight />);
-      const box = screen.getByAltText('Login illustration').closest('div');
-      expect(box).toBeInTheDocument();
-    });
+  it('no longer renders a raster illustration or external fallback', () => {
+    renderWithTheme(<LogInRight />);
 
-    it('renders login image', () => {
-      renderWithTheme(<LogInRight />);
-      const image = screen.getByAltText('Login illustration');
-      expect(image).toBeInTheDocument();
-      expect(image).toHaveAttribute('src');
-    });
-
-    it('renders with custom className when provided', () => {
-      renderWithTheme(<LogInRight className="custom-class" />);
-      const image = screen.getByAltText('Login illustration');
-      expect(image).toBeInTheDocument();
-    });
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
-  describe('Image Handling', () => {
-    it('handles image error and shows placeholder', () => {
-      renderWithTheme(<LogInRight />);
-      const image = screen.getByAltText('Login illustration') as HTMLImageElement;
-      
-      // Simulate image error
-      fireEvent.error(image);
-      
-      // After error, src should be updated to placeholder
-      expect(image.src).toContain('placehold.co');
-    });
+  it('applies a custom className when provided', () => {
+    renderWithTheme(<LogInRight className="custom-class" />);
 
-    it('has correct image styling', () => {
-      renderWithTheme(<LogInRight />);
-      const image = screen.getByAltText('Login illustration') as HTMLImageElement;
-      
-      expect(image).toHaveStyle({
-        width: '100%',
-        height: '100%',
-        objectFit: 'cover',
-      });
-    });
+    expect(screen.getByRole('complementary')).toHaveClass('custom-class');
   });
 
-  describe('Responsive Design', () => {
-    it('has responsive display styles', () => {
-      renderWithTheme(<LogInRight />);
-      const box = screen.getByAltText('Login illustration').closest('div');
-      
-      // Check that the Box component has responsive styles
-      // Note: Material-UI sx prop styles are applied at runtime
-      expect(box).toBeInTheDocument();
-    });
-  });
+  it('does not ship mockup sample claims', () => {
+    const { container } = renderWithTheme(<LogInRight />);
 
-  describe('Accessibility', () => {
-    it('has proper alt text for image', () => {
-      renderWithTheme(<LogInRight />);
-      const image = screen.getByAltText('Login illustration');
-      expect(image).toBeInTheDocument();
-    });
+    expect(container).not.toHaveTextContent(/trusted by|1800|encrypted/i);
   });
 });
-

@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { Link as RouterLink, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import {
   Box,
   Typography,
   TextField,
   Button,
+  FormLabel,
   IconButton,
   InputAdornment,
+  Link,
   Alert,
   Snackbar,
 } from '@mui/material';
@@ -15,7 +17,7 @@ import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import { CREATE_PASSWORD_LABELS } from "../../../config/label/createPassword.labels";
 import { CREATE_PASSWORD_CONSTANTS } from '../../../config/constants/createPassword.constants';
 import { useResetPasswordMutation, useCreatePasswordMutation } from '../../../redux/slices/authSlice';
-import './CreatePassword.scss';
+import AuthHeading from '../AuthHeading';
 
 const CreatePassword: React.FC = () => {
   const navigate = useNavigate();
@@ -167,13 +169,13 @@ const CreatePassword: React.FC = () => {
       // Fallback message with more context
       if (!message) {
         if (error?.status === 400) {
-          message = 'Invalid request. The token may be invalid or expired. Please request a new password reset link.';
+          message = CREATE_PASSWORD_LABELS.ERROR_LINK_INVALID;
         } else if (isResetPassword) {
-          message = 'Failed to reset password. Please try again.';
+          message = CREATE_PASSWORD_LABELS.ERROR_RESET_FAILED;
         } else if (isCreatePassword) {
-          message = 'Failed to create password. Please try again.';
+          message = CREATE_PASSWORD_LABELS.ERROR_CREATE_FAILED;
         } else {
-          message = 'Failed to process request. Please try again.';
+          message = CREATE_PASSWORD_LABELS.ERROR_DEFAULT;
         }
       }
       
@@ -183,120 +185,87 @@ const CreatePassword: React.FC = () => {
     }
   };
 
-  // Get appropriate labels based on flow
-  const getTitle = () => {
-    if (isResetPassword) {
-      return 'Reset Your Password';
-    } else if (isCreatePassword) {
-      return 'Create Your Password';
-    }
-    return CREATE_PASSWORD_LABELS.TITLE;
-  };
-
-  const getDescription = () => {
-    if (isResetPassword) {
-      return 'Enter your new password to reset your account password';
-    } else if (isCreatePassword) {
-      return 'Set up a strong password to secure your new account';
-    }
-    return CREATE_PASSWORD_LABELS.DESCRIPTION;
-  };
+  const title = isResetPassword ? CREATE_PASSWORD_LABELS.RESET_TITLE : CREATE_PASSWORD_LABELS.TITLE;
+  const description = isResetPassword
+    ? CREATE_PASSWORD_LABELS.RESET_DESCRIPTION
+    : CREATE_PASSWORD_LABELS.DESCRIPTION;
 
   return (
-    <Box className="create-password-container">
-      <Box className="create-password-form">
-        <Typography variant="h4" className="title">
-          {getTitle()}
-        </Typography>
-        <Typography className="description">
-          {getDescription()}
-        </Typography>
+    <>
+      <AuthHeading title={title} lead={description} />
 
-        {/* New Password */}
-        <Box className="input-group">
-          <Typography className="label">
-            {CREATE_PASSWORD_LABELS.NEW_PASSWORD_LABEL}
-          </Typography>
+      <Box sx={{ mt: '28px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div>
+          <FormLabel htmlFor="new-password">{CREATE_PASSWORD_LABELS.NEW_PASSWORD_LABEL}</FormLabel>
           <TextField
+            id="new-password"
             fullWidth
             type={showNewPassword ? 'text' : 'password'}
-            className="text-field"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
+            error={!!passwordValidationError}
+            helperText={passwordValidationError ?? CREATE_PASSWORD_LABELS.PASSWORD_HINT}
             InputProps={{
               endAdornment: (
                 <InputAdornment position="end">
                   <IconButton
-                    aria-label="toggle password visibility"
+                    aria-label={showNewPassword ? CREATE_PASSWORD_LABELS.HIDE_PASSWORD : CREATE_PASSWORD_LABELS.SHOW_PASSWORD}
                     onClick={handleClickShowNewPassword}
                     onMouseDown={handleMouseDownNewPassword}
                     edge="end"
                   >
-                    {showNewPassword ?   <Visibility /> : <VisibilityOff />}
+                    {showNewPassword ? <Visibility /> : <VisibilityOff />}
                   </IconButton>
                 </InputAdornment>
               ),
             }}
           />
-          {passwordValidationError && (
-            <Typography color="error" className="password-validation-error">
-              {passwordValidationError}
-            </Typography>
-          )}
-        </Box>
+        </div>
 
-       
-        <Box className="input-group">
-          <Typography className="label confirm-password-label">
-            {CREATE_PASSWORD_LABELS.CONFIRM_PASSWORD_LABEL}
-          </Typography>
+        <div>
+          <FormLabel htmlFor="confirm-password">{CREATE_PASSWORD_LABELS.CONFIRM_PASSWORD_LABEL}</FormLabel>
           <TextField
+            id="confirm-password"
             fullWidth
             type={showConfirmPassword ? 'text' : 'password'}
-            className="text-field"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
+            helperText={
+              passwordMatchState &&
+              (passwordMatchState === 'match'
+                ? CREATE_PASSWORD_LABELS.PASSWORDS_MATCH
+                : CREATE_PASSWORD_LABELS.PASSWORDS_MISMATCH)
+            }
+            FormHelperTextProps={{
+              sx: { color: passwordMatchState === 'match' ? 'success.main' : 'error.main' },
+            }}
             InputProps={{
               endAdornment: (
                 <InputAdornment position="end">
                   <IconButton
-                    aria-label="toggle password visibility"
+                    aria-label={showConfirmPassword ? CREATE_PASSWORD_LABELS.HIDE_PASSWORD : CREATE_PASSWORD_LABELS.SHOW_PASSWORD}
                     onClick={handleClickShowConfirmPassword}
                     onMouseDown={handleMouseDownConfirmPassword}
                     edge="end"
                   >
-                    {showConfirmPassword ?   <Visibility /> : <VisibilityOff />}
+                    {showConfirmPassword ? <Visibility /> : <VisibilityOff />}
                   </IconButton>
                 </InputAdornment>
               ),
             }}
           />
-          {passwordMatchState && (
-            <Typography
-              className={`password-match-message ${
-                passwordMatchState === 'match' ? 'match' : 'mismatch'
-              }`}
-            >
-              {passwordMatchState === 'match'
-                ? 'Passwords match'
-                : 'Passwords do not match'}
-            </Typography>
-          )}
-        </Box>
+        </div>
 
-        {/* Error */}
         {error && (
-          <Typography color="error" className="error-message">
+          <Typography variant="body2" color="error">
             {error}
           </Typography>
         )}
 
-        {/* Submit */}
         <Button
           variant="contained"
-          color="primary"
+          size="large"
           fullWidth
-          className="confirm-button"
           onClick={handleConfirmPasswordClick}
           disabled={
             isLoading ||
@@ -305,12 +274,19 @@ const CreatePassword: React.FC = () => {
             newPassword !== confirmPassword ||
             !token
           }
+          sx={{ mt: '8px' }}
         >
-          {isLoading 
-            ? (isResetPassword ? 'Resetting Password...' : 'Submitting Password...') 
-            : (isCreatePassword ? 'Submit Password' : CREATE_PASSWORD_LABELS.BUTTON_TEXT)}
+          {isLoading
+            ? CREATE_PASSWORD_LABELS.LOADING_TEXT
+            : isResetPassword
+              ? CREATE_PASSWORD_LABELS.RESET_BUTTON_TEXT
+              : CREATE_PASSWORD_LABELS.BUTTON_TEXT}
         </Button>
       </Box>
+
+      <Link component={RouterLink} to="/" sx={{ display: 'inline-block', mt: '14px' }}>
+        {CREATE_PASSWORD_LABELS.BACK_TO_LOGIN}
+      </Link>
 
       {/* Success Snackbar */}
       <Snackbar
@@ -319,14 +295,12 @@ const CreatePassword: React.FC = () => {
         onClose={() => setShowSuccess(false)}
         anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
       >
-        <Alert 
-          onClose={() => setShowSuccess(false)} 
-          severity="success" 
+        <Alert
+          onClose={() => setShowSuccess(false)}
+          severity="success"
           sx={{ width: '100%' }}
         >
-          {isResetPassword 
-            ? 'Password reset successfully! Redirecting to login...' 
-            : 'Password created successfully! Redirecting to login...'}
+          {isResetPassword ? CREATE_PASSWORD_LABELS.SUCCESS_RESET : CREATE_PASSWORD_LABELS.SUCCESS_CREATE}
         </Alert>
       </Snackbar>
 
@@ -337,15 +311,15 @@ const CreatePassword: React.FC = () => {
         onClose={() => setShowErrorSnackbar(false)}
         anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
       >
-        <Alert 
-          onClose={() => setShowErrorSnackbar(false)} 
-          severity="error" 
+        <Alert
+          onClose={() => setShowErrorSnackbar(false)}
+          severity="error"
           sx={{ width: '100%' }}
         >
           {errorMessage}
         </Alert>
       </Snackbar>
-    </Box>
+    </>
   );
 };
 

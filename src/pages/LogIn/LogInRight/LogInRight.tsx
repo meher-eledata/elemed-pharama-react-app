@@ -1,61 +1,71 @@
-
 import React from 'react';
-import { Box } from '@mui/material';
-// The artwork used to ship as an 8.5 MB SVG whose only content was a base64
-// 4096x4096 JPEG. It is now the same crop as a 2560x3200 WebP (~149 kB), which
-// still exceeds the panel's pixel size on a 5K retina display.
-import loginImage from "../../../assets/LogIn.webp"
+import { Box, Typography } from '@mui/material';
+import { brandColors } from '../../../theme/brandTokens';
+import { LOGIN_LABELS } from '../../../config/label/loginLabels';
 
 interface LoginRightProps {
   className?: string;
 }
 
-const LoginRight: React.FC<LoginRightProps> = ({ className }) => {
-  return (
-    <Box
-      // className={className}
-      // sx={{
-      //   display: { xs: 'none', lg: 'flex' },
-      //   flex: 1, // Take full available space
-      //   // height: '100%', // Take full height
-      //   // width: '100%', // Take full width
-      //   position: 'relative',
-      //   overflow: 'hidden', // Prevent any overflow
-      //   background: 'none',
-      //   padding: 0,
-      //   margin: 0,
-      // }}
-      sx={{
-        display: { xs: 'none', md: 'flex' }, // Hides below 960px
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: 0,
-        boxSizing: 'border-box',
-        width: '100%',
-        // height: '100%', // Removed key constraint
-        minHeight: '100%', // Ensure it fills at least the parent height
-        overflow: 'hidden',
-        borderBottomRightRadius: '1.25rem', // 20px = 1.25rem
-        borderTopRightRadius: '1.25rem', // 20px = 1.25rem
-      }}
-    >
-      <img
-        src={loginImage}
-        alt="Login illustration"
-        style={{
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          // display: 'block'
-        }}
-        onError={(e) => {
-          e.currentTarget.onerror = null;
-          e.currentTarget.src = "https://placehold.co/720x900/E0BBE4/FFFFFF?text=Image+Not+Found";
-        }}
-      />
+// Decorative arcs (brand mockup art). The viewBox is shifted 30 units left and
+// cropped to 480 tall, and anchored top-left (xMinYMin slice), so the lower
+// swoop always runs off the panel edge and never under the bottom-left tagline.
+// Measured in Chrome on every auth route at 900-1920px: >= 36px clear.
+const LoginArt: React.FC = () => (
+  <Box
+    component="svg"
+    viewBox="-30 0 400 480"
+    preserveAspectRatio="xMinYMin slice"
+    aria-hidden="true"
+    focusable="false"
+    sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+  >
+    <path
+      d="M-30 150 C 130 120, 290 200, 320 360 S 270 600, 170 610"
+      fill="none"
+      stroke={brandColors.iris200}
+      strokeWidth="70"
+      strokeLinecap="round"
+      opacity=".6"
+    />
+    <path
+      d="M140 -40 C 290 20, 440 60, 440 240"
+      fill="none"
+      stroke={brandColors.iris100}
+      strokeWidth="50"
+      strokeLinecap="round"
+    />
+    <circle cx="260" cy="150" r="16" fill={brandColors.apricot400} />
+  </Box>
+);
+
+const LoginRight: React.FC<LoginRightProps> = ({ className }) => (
+  <Box
+    className={className}
+    component="aside"
+    sx={{
+      display: { xs: 'none', md: 'flex' },
+      position: 'relative',
+      alignItems: 'flex-end',
+      minHeight: 560,
+      p: '40px',
+      bgcolor: brandColors.iris50,
+      overflow: 'hidden',
+    }}
+  >
+    <LoginArt />
+    <Box sx={{ position: 'relative', maxWidth: '16rem' }}>
+      <Typography
+        component="p"
+        sx={{ fontSize: '26px', lineHeight: 1.25, fontWeight: 500, color: 'text.primary' }}
+      >
+        {LOGIN_LABELS.ART_TAGLINE}
+      </Typography>
+      <Typography variant="body2" sx={{ mt: '10px', color: 'text.secondary' }}>
+        {LOGIN_LABELS.ART_SUBLINE}
+      </Typography>
     </Box>
-  );
-};
+  </Box>
+);
 
 export default LoginRight;

@@ -76,10 +76,10 @@ describe('ForgotPassword', () => {
     it('renders forgot password form with all elements', () => {
       renderWithProviders(<ForgotPassword />);
 
-      expect(screen.getByText('Forgot Password')).toBeInTheDocument();
-      expect(screen.getByText(/don't worry/i)).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1, name: 'Reset your password' })).toBeInTheDocument();
+      expect(screen.getByText(/we'll email you a link/i)).toBeInTheDocument();
       expect(screen.getByPlaceholderText('Enter your username')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /reset my password/i })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /send reset link/i })).toBeInTheDocument();
     });
 
     it('renders username field with correct label', () => {
@@ -93,7 +93,7 @@ describe('ForgotPassword', () => {
     it('renders description text', () => {
       renderWithProviders(<ForgotPassword />);
 
-      expect(screen.getByText(/don't worry. please enter your username/i)).toBeInTheDocument();
+      expect(screen.getByText(/enter your username and we'll email you a link to reset your password\./i)).toBeInTheDocument();
     });
   });
 
@@ -116,7 +116,7 @@ describe('ForgotPassword', () => {
       fireEvent.blur(usernameField);
 
       await waitFor(() => {
-        const errorText = screen.queryByText(/username is required/i);
+        const errorText = screen.queryByText(/enter your username\./i);
         expect(errorText).toBeInTheDocument();
       });
     });
@@ -130,7 +130,7 @@ describe('ForgotPassword', () => {
       fireEvent.blur(usernameField);
 
       await waitFor(() => {
-        const errorText = screen.queryByText(/enter a valid username/i);
+        const errorText = screen.queryByText(/enter at least 3 characters/i);
         expect(errorText).toBeInTheDocument();
       });
     });
@@ -144,14 +144,14 @@ describe('ForgotPassword', () => {
       fireEvent.blur(usernameField);
       
       await waitFor(() => {
-        expect(screen.queryByText(/username is required/i)).toBeInTheDocument();
+        expect(screen.queryByText(/enter your username\./i)).toBeInTheDocument();
       });
 
       // Enter valid username
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
 
       await waitFor(() => {
-        expect(screen.queryByText(/username is required/i)).not.toBeInTheDocument();
+        expect(screen.queryByText(/enter your username\./i)).not.toBeInTheDocument();
       });
     });
   });
@@ -160,11 +160,11 @@ describe('ForgotPassword', () => {
     it('shows error when username is empty on submit', async () => {
       renderWithProviders(<ForgotPassword />);
 
-      const submitButton = screen.getByRole('button', { name: /reset my password/i });
+      const submitButton = screen.getByRole('button', { name: /send reset link/i });
       fireEvent.click(submitButton);
 
       await waitFor(() => {
-        const errorText = screen.queryByText(/username is required/i);
+        const errorText = screen.queryByText(/enter your username\./i);
         expect(errorText).toBeInTheDocument();
       });
     });
@@ -175,11 +175,11 @@ describe('ForgotPassword', () => {
       const usernameField = screen.getByPlaceholderText('Enter your username');
       fireEvent.change(usernameField, { target: { value: 'ab' } });
 
-      const submitButton = screen.getByRole('button', { name: /reset my password/i });
+      const submitButton = screen.getByRole('button', { name: /send reset link/i });
       fireEvent.click(submitButton);
 
       await waitFor(() => {
-        const errorText = screen.queryByText(/enter a valid username/i);
+        const errorText = screen.queryByText(/enter at least 3 characters/i);
         expect(errorText).toBeInTheDocument();
       });
     });
@@ -187,7 +187,7 @@ describe('ForgotPassword', () => {
     it('does not submit when validation fails', async () => {
       renderWithProviders(<ForgotPassword />);
 
-      const submitButton = screen.getByRole('button', { name: /reset my password/i });
+      const submitButton = screen.getByRole('button', { name: /send reset link/i });
       fireEvent.click(submitButton);
 
       await waitFor(() => {
@@ -201,7 +201,7 @@ describe('ForgotPassword', () => {
       const usernameField = screen.getByPlaceholderText('Enter your username');
       fireEvent.change(usernameField, { target: { value: '  testuser  ' } });
 
-      const submitButton = screen.getByRole('button', { name: /reset my password/i });
+      const submitButton = screen.getByRole('button', { name: /send reset link/i });
       fireEvent.click(submitButton);
 
       await waitFor(() => {
@@ -226,7 +226,7 @@ describe('ForgotPassword', () => {
       const usernameField = screen.getByPlaceholderText('Enter your username');
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
 
-      const form = screen.getByRole('button', { name: /reset my password/i }).closest('form');
+      const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
       if (form) {
         fireEvent.submit(form);
       }
@@ -242,7 +242,7 @@ describe('ForgotPassword', () => {
       mockPasswordRecoveryState.isLoading = true;
       renderWithProviders(<ForgotPassword />);
 
-      const submitButton = screen.getByRole('button', { name: /sending reset request/i });
+      const submitButton = screen.getByRole('button', { name: /sending link…/i });
       expect(submitButton).toBeDisabled();
     });
 
@@ -250,7 +250,7 @@ describe('ForgotPassword', () => {
       mockPasswordRecoveryState.isLoading = true;
       renderWithProviders(<ForgotPassword />);
 
-      expect(screen.getByText('Sending reset request...')).toBeInTheDocument();
+      expect(screen.getByText('Sending link…')).toBeInTheDocument();
     });
   });
 
@@ -268,13 +268,13 @@ describe('ForgotPassword', () => {
       const usernameField = screen.getByPlaceholderText('Enter your username');
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
 
-      const form = screen.getByRole('button', { name: /reset my password/i }).closest('form');
+      const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
       if (form) {
         fireEvent.submit(form);
       }
 
       await waitFor(() => {
-        expect(screen.getByText(/if the username exists, a password reset email has been sent/i)).toBeInTheDocument();
+        expect(screen.getByText(/if that username has an account, we've emailed a link to reset the password/i)).toBeInTheDocument();
       }, { timeout: 3000 });
     });
 
@@ -291,7 +291,7 @@ describe('ForgotPassword', () => {
       const usernameField = screen.getByPlaceholderText('Enter your username');
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
 
-      const form = screen.getByRole('button', { name: /reset my password/i }).closest('form');
+      const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
       if (form) {
         fireEvent.submit(form);
       }
@@ -319,7 +319,7 @@ describe('ForgotPassword', () => {
       const usernameField = screen.getByPlaceholderText('Enter your username');
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
 
-      const form = screen.getByRole('button', { name: /reset my password/i }).closest('form');
+      const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
       if (form) {
         fireEvent.submit(form);
       }
@@ -340,13 +340,13 @@ describe('ForgotPassword', () => {
       const usernameField = screen.getByPlaceholderText('Enter your username');
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
 
-      const form = screen.getByRole('button', { name: /reset my password/i }).closest('form');
+      const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
       if (form) {
         fireEvent.submit(form);
       }
 
       await waitFor(() => {
-        expect(screen.getByText(/an error occurred. please try again/i)).toBeInTheDocument();
+        expect(screen.getByText(/we couldn't send the reset link\. please try again/i)).toBeInTheDocument();
       }, { timeout: 3000 });
     });
   });
@@ -365,20 +365,20 @@ describe('ForgotPassword', () => {
       const usernameField = screen.getByPlaceholderText('Enter your username');
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
 
-      const form = screen.getByRole('button', { name: /reset my password/i }).closest('form');
+      const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
       if (form) {
         fireEvent.submit(form);
       }
 
       await waitFor(() => {
-        expect(screen.getByText(/if the username exists/i)).toBeInTheDocument();
+        expect(screen.getByText(/if that username has an account/i)).toBeInTheDocument();
       }, { timeout: 3000 });
 
       const closeButton = screen.getByRole('button', { name: /close/i });
       fireEvent.click(closeButton);
 
       await waitFor(() => {
-        expect(screen.queryByText(/if the username exists/i)).not.toBeInTheDocument();
+        expect(screen.queryByText(/if that username has an account/i)).not.toBeInTheDocument();
       });
     });
 
@@ -395,7 +395,7 @@ describe('ForgotPassword', () => {
       const usernameField = screen.getByPlaceholderText('Enter your username');
       fireEvent.change(usernameField, { target: { value: 'testuser' } });
 
-      const form = screen.getByRole('button', { name: /reset my password/i }).closest('form');
+      const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
       if (form) {
         fireEvent.submit(form);
       }
@@ -423,7 +423,7 @@ describe('ForgotPassword', () => {
     it('has proper form structure', () => {
       renderWithProviders(<ForgotPassword />);
 
-      const form = screen.getByRole('button', { name: /reset my password/i }).closest('form');
+      const form = screen.getByRole('button', { name: /send reset link/i }).closest('form');
       expect(form).toBeInTheDocument();
     });
 
@@ -434,5 +434,12 @@ describe('ForgotPassword', () => {
       expect(usernameField).toBeInTheDocument();
     });
   });
-});
 
+  describe('Navigation', () => {
+    it('links back to the log in page', () => {
+      renderWithProviders(<ForgotPassword />);
+
+      expect(screen.getByRole('link', { name: 'Back to log in' })).toHaveAttribute('href', '/');
+    });
+  });
+});
