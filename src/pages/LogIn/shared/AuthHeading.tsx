@@ -22,7 +22,7 @@ const AuthHeading: React.FC<AuthHeadingProps> = ({ title, lead, focus = false })
         {title}
       </Typography>
       {lead && (
-        <Typography sx={{ mt: '8px', fontSize: '17px', lineHeight: 1.5, color: 'text.secondary' }}>{lead}</Typography>
+        <Typography sx={{ mt: '8px', fontSize: '17px', lineHeight: 1.5, color: 'text.secondary', textWrap: 'pretty' }}>{lead}</Typography>
       )}
     </Box>
   );

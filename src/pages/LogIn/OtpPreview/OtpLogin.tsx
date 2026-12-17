@@ -3,6 +3,7 @@ import { Box, Button, Link } from '@mui/material';
 import AuthHeading from '../shared/AuthHeading';
 import AuthMessage from '../shared/AuthMessage';
 import SegmentedControl from '../shared/SegmentedControl';
+import LegalNotice from '../shared/LegalNotice';
 import ContactField, { ContactVia, contactError, VIA_OPTIONS } from './ContactField';
 import CodeEntry from './CodeEntry';
 import { OTP_LABELS } from '../../../config/label/otp.labels';
@@ -48,9 +49,12 @@ const OtpLogin: React.FC<{ onPasswordLogin: () => void }> = ({ onPasswordLogin }
           }}
         />
         <ContactField via={via} value={values[via]} error={error} onChange={(v) => setValues((s) => ({ ...s, [via]: v }))} />
-        <Button type="submit" variant="contained" fullWidth>
-          {OTP_LABELS.SEND_CODE}
-        </Button>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <Button type="submit" variant="contained" fullWidth>
+            {OTP_LABELS.SEND_CODE}
+          </Button>
+          <LegalNotice action={OTP_LABELS.SEND_CODE} />
+        </Box>
         <Link component="button" type="button" onClick={onPasswordLogin}>
           {OTP_LABELS.PASSWORD_INSTEAD}
         </Link>

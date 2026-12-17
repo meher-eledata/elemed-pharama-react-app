@@ -9,6 +9,7 @@ import LogInLeft from '../LogInLeft';
 import { authApi, authSlice } from '../../../../redux/slices/authSlice';
 import brandTheme from '../../../../theme/brandTheme';
 import { isOtpPreview } from '../../../../config/constants/authFeatures';
+import { PRIVACY_URL, TERMS_URL } from '../../../../config/constants/legalLinks';
 
 const mockNavigate = jest.fn();
 jest.mock('react-router-dom', () => ({
@@ -43,6 +44,19 @@ const renderLogin = () => {
     </Provider>
   );
   return store;
+};
+
+const expectLegalLine = (action: string) => {
+  const line = screen.getByText((_, el) => el?.tagName === 'P' && el.textContent?.startsWith('By clicking') === true);
+  expect(line).toHaveTextContent(`By clicking ‘${action}’, you acknowledge the Terms of Service and Privacy Policy.`);
+  const links = within(line).getAllByRole('link');
+  expect(links.map((l) => l.getAttribute('href'))).toEqual([TERMS_URL, PRIVACY_URL]);
+  for (const [name, link] of [['Terms of Service', links[0]], ['Privacy Policy', links[1]]] as const) {
+    expect(link).toHaveAccessibleName(name);
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  }
+  return links;
 };
 
 const loginResult = (result: { resolve?: unknown; reject?: unknown }) =>
@@ -84,6 +98,15 @@ describe('LogInLeft (A1 log in)', () => {
       expect(toggle).toHaveTextContent('Hide');
       fireEvent.click(screen.getByRole('button', { name: 'Hide password' }));
       expect(password).toHaveAttribute('type', 'password');
+    });
+
+    it('shows the legal line under Log in, and its links open a new tab without submitting', () => {
+      renderLogin();
+      const links = expectLegalLine('Log in');
+      fireEvent.change(screen.getByLabelText('User ID'), { target: { value: 'lakshmi.p' } });
+      links.forEach((link) => fireEvent.click(link));
+      expect(mockLogin).not.toHaveBeenCalled();
+      expect(screen.getByLabelText('User ID')).toHaveValue('lakshmi.p');
     });
 
     it('shows field-level messages and does not call the API when fields are empty', () => {
@@ -225,6 +248,7 @@ describe('LogInLeft (A1 log in)', () => {
 
       const group = screen.getByRole('group', { name: 'Send to' });
       expect(within(group).getByRole('button', { name: 'Mobile number' })).toHaveAttribute('aria-pressed', 'true');
+      expectLegalLine('Send code');
 
       fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
       expect(screen.getByText('Enter a 10-digit mobile number.')).toBeInTheDocument();

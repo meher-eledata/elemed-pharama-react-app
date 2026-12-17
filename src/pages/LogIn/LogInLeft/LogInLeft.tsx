@@ -11,6 +11,7 @@ import AuthField from '../shared/AuthField';
 import PasswordField from '../shared/PasswordField';
 import AuthMessage from '../shared/AuthMessage';
 import StatusScreen from '../shared/StatusScreen';
+import LegalNotice from '../shared/LegalNotice';
 import OtpLogin from '../OtpPreview/OtpLogin';
 import warningIcon from '../../../assets/brand/icon-warning.png';
 
@@ -128,9 +129,12 @@ const LoginForm: React.FC = () => {
           helperText={fieldErrors.password}
         />
         {error && <AuthMessage tone="danger">{error}</AuthMessage>}
-        <Button type="submit" variant="contained" fullWidth disabled={isLoading}>
-          {isLoading ? L.LOGIN_BUTTON_LOADING : L.LOGIN_BUTTON}
-        </Button>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <Button type="submit" variant="contained" fullWidth disabled={isLoading}>
+            {isLoading ? L.LOGIN_BUTTON_LOADING : L.LOGIN_BUTTON}
+          </Button>
+          <LegalNotice action={L.LOGIN_BUTTON} />
+        </Box>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
           <Link component={RouterLink} to="/forgot-password">
             {L.FORGOT_PASSWORD}

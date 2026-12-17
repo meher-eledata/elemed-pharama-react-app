@@ -10,6 +10,11 @@ export const AUTH_LABELS = {
   TAGLINE: 'One system for your whole clinic.',
   FOOTER_PRIVACY: 'Your data is private to your clinic.',
   FOOTER_IDLE: `On a shared computer we log you out after ${IDLE_LOGOUT_MINUTES} minutes of no use.`,
+  // Legal line under the primary button: lead + Terms link + AND + Privacy link + full stop.
+  legalLead: (action: string) => `By clicking ‘${action}’, you acknowledge the `,
+  LEGAL_TERMS: 'Terms of Service',
+  LEGAL_AND: ' and ',
+  LEGAL_PRIVACY: 'Privacy Policy',
   ART_TITLE_LINE_1: 'Less running the clinic.',
   ART_TITLE_LINE_2: 'More time for care.',
   ART_LEAD:
