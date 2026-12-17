@@ -5,6 +5,8 @@ import { FORGOT_PASSWORD_LABELS as L } from '../../../config/label/forgotPasswor
 import { OTP_LABELS } from '../../../config/label/otp.labels';
 import { usePasswordRecoveryMutation } from '../../../redux/slices/authSlice';
 import { isOtpPreview } from '../../../config/constants/authFeatures';
+import { LOGIN_CONSTANTS } from '../../../config/constants/loginConstants';
+import { LOGIN_LABELS } from '../../../config/label/loginLabels';
 import { maskMobile } from '../../../config/helpers/loginHandlers';
 import AuthHeading from '../shared/AuthHeading';
 import AuthField from '../shared/AuthField';
@@ -28,6 +30,7 @@ const recoveryError = (err: unknown): string => {
   const { status, data } = (err ?? {}) as { status?: unknown; data?: { error?: unknown } };
   if (status === 404) return L.ERROR_UNAVAILABLE;
   if (status === 400 && data?.error === USER_NOT_FOUND_ERROR) return L.ERROR_USER_NOT_FOUND;
+  if (status === 400 && data?.error === LOGIN_CONSTANTS.DEACTIVATED_ERROR) return LOGIN_LABELS.ERROR_DEACTIVATED;
   return L.ERROR_MESSAGE;
 };
 

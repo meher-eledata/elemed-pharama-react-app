@@ -89,8 +89,23 @@ describe('ForgotPassword (C1 / C2-E)', () => {
     expect(mockRecovery).toHaveBeenCalledTimes(2);
   });
 
+  it('"Send it again" shows the switched-off message if the account was deactivated meanwhile', async () => {
+    recoveryResult({ resolve: { message: 'ok' } });
+    renderPage();
+    send('lakshmi.p');
+    const again = await screen.findByRole('button', { name: 'Send it again' });
+    recoveryResult({ reject: { status: 400, data: { error: 'Account is deactivated' } } });
+    fireEvent.click(again);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This account is switched off. Ask your clinic admin to turn it back on.'
+    );
+    expect(screen.queryByText('We sent another link.')).not.toBeInTheDocument();
+  });
+
   it.each([
     ['unknown user (400)', { status: 400, data: { error: 'User is not found.' } }, 'We couldn’t find that user ID. Please check it and try again.'],
+    ['switched-off account (400)', { status: 400, data: { error: 'Account is deactivated' } }, 'This account is switched off. Ask your clinic admin to turn it back on.'],
     ['missing endpoint (404)', { status: 404, data: {} }, 'Password reset isn’t available right now. Please try again later or ask your admin for help.'],
     ['network failure', { status: 'FETCH_ERROR' }, 'We couldn’t send the reset link. Please try again.'],
   ])('keeps C1 and shows an inline error for %s', async (_name, err, message) => {
