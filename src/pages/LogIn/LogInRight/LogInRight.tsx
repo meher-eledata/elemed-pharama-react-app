@@ -30,7 +30,7 @@ const LoginRight: React.FC = () => (
   <Box
     component="aside"
     sx={{
-      flex: '1.15 1 520px',
+      flex: '1 1 57%',
       minWidth: 0,
       minHeight: 640,
       display: { xs: 'none', md: 'flex' },

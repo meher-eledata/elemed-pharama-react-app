@@ -63,7 +63,11 @@ const AuthFooter: React.FC = () => (
 export const AuthLayout: React.FC = () => (
   <ThemeProvider theme={brandTheme}>
     <Box sx={{ minHeight: '100vh', display: 'flex', bgcolor: 'background.paper', color: 'text.primary', fontFamily: brandFontFamily, lineHeight: 'normal' }}>
-      <Box component="section" sx={{ flex: '1 1 480px', minWidth: 0, display: 'flex', flexDirection: 'column', pb: '40px' }}>
+      {/* 43% beside the 57% art panel (100% when it hides); the floor keeps the 480px form column whole. */}
+      <Box
+        component="section"
+        sx={{ flex: '1 1 43%', minWidth: { xs: 0, md: 480 }, display: 'flex', flexDirection: 'column', pb: '40px' }}
+      >
         <AuthBanner />
         <Box
           component="main"
