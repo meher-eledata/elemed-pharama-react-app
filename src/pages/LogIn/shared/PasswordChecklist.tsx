@@ -4,7 +4,7 @@ import { brandColors } from '../../../theme/brandTokens';
 import { CREATE_PASSWORD_LABELS as L } from '../../../config/label/createPassword.labels';
 import { getPasswordChecks, PasswordRule } from '../../../config/helpers/passwordHelpers';
 
-const visuallyHidden = {
+export const visuallyHidden = {
   position: 'absolute',
   width: 1,
   height: 1,

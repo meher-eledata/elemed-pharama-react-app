@@ -62,7 +62,7 @@ const LoginRight: React.FC = () => (
       <circle cx="452" cy="250" r="18" fill={brandColors.apricot400} />
     </Box>
     <Box sx={{ position: 'relative', maxWidth: 520, display: 'flex', flexDirection: 'column', gap: '22px', my: '40px' }}>
-      <Box component="h2" sx={{ m: 0, fontSize: '36px', lineHeight: 1.15, fontWeight: 700, letterSpacing: '-.015em' }}>
+      <Box component="h2" sx={{ m: 0, fontSize: '36px', lineHeight: 1.15, fontWeight: 700, letterSpacing: '-.015em', textWrap: 'balance' }}>
         {AUTH_LABELS.ART_TITLE_LINE_1}
         <br />
         <Box component="span" sx={{ whiteSpace: 'nowrap' }}>

@@ -4,6 +4,9 @@ import LogInLeft from "./LogIn/LogInLeft/LogInLeft";
 import ForgotPassword from "../pages/LogIn/ForgotPassword/ForgotPassword";
 import ResetPassword from "./LogIn/CreatePassword/ResetPassword";
 import InviteWizard from "./LogIn/CreatePassword/InviteWizard";
+import LegalPlaceholder from "./LogIn/LegalPlaceholder/LegalPlaceholder";
+import { AUTH_LABELS } from "../config/label/auth.labels";
+import { PRIVACY_URL, TERMS_URL } from "../config/constants/legalLinks";
 import { DashboardLayout } from "../layouts/Dashboard";
 import InventoryModule from "./Inventory/InventoryModule";
 import InventoryAdjustment from "./Inventory/InventoryAdjustment";
@@ -54,6 +57,8 @@ export const Pages = () => {
         <Route path="create-password" element={<InviteWizard />} />
         <Route path="Create-password" element={<InviteWizard />} />
         <Route path="accept-invite" element={<InviteWizard />} />
+        <Route path={TERMS_URL} element={<LegalPlaceholder title={AUTH_LABELS.LEGAL_TERMS} />} />
+        <Route path={PRIVACY_URL} element={<LegalPlaceholder title={AUTH_LABELS.LEGAL_PRIVACY} />} />
       </Route>
 
       {/* App Routes - Protected by Authentication */}

@@ -71,7 +71,7 @@ export const AuthLayout: React.FC = () => (
         <AuthBanner />
         <Box
           component="main"
-          sx={{ ...column, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '22px', my: '40px' }}
+          sx={{ ...column, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '22px', my: '32px' }}
         >
           <Outlet />
         </Box>

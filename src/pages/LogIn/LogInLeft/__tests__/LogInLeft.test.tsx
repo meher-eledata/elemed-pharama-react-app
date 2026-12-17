@@ -48,13 +48,18 @@ const renderLogin = () => {
 
 const expectLegalLine = (action: string) => {
   const line = screen.getByText((_, el) => el?.tagName === 'P' && el.textContent?.startsWith('By clicking') === true);
-  expect(line).toHaveTextContent(`By clicking ‘${action}’, you acknowledge the Terms of Service and Privacy Policy.`);
+  // textContent includes the screen-reader-only "(opens in new tab)" on each link.
+  expect(line).toHaveTextContent(
+    `By clicking ‘${action}’, you acknowledge the Terms of Service (opens in new tab) and Privacy Policy (opens in new tab).`
+  );
   const links = within(line).getAllByRole('link');
   expect(links.map((l) => l.getAttribute('href'))).toEqual([TERMS_URL, PRIVACY_URL]);
   for (const [name, link] of [['Terms of Service', links[0]], ['Privacy Policy', links[1]]] as const) {
-    expect(link).toHaveAccessibleName(name);
+    expect(link).toHaveAccessibleName(`${name} (opens in new tab)`);
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    // Underline follows the muted text colour, not MUI's faint 40% primary tint.
+    expect(link).not.toHaveStyle({ textDecorationColor: 'rgba(183, 176, 247, 0.4)' });
   }
   return links;
 };
@@ -104,9 +109,13 @@ describe('LogInLeft (A1 log in)', () => {
       renderLogin();
       const links = expectLegalLine('Log in');
       fireEvent.change(screen.getByLabelText('User ID'), { target: { value: 'lakshmi.p' } });
+      fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret123' } });
       links.forEach((link) => fireEvent.click(link));
       expect(mockLogin).not.toHaveBeenCalled();
+      expect(screen.queryByText('Enter your user ID.')).not.toBeInTheDocument();
+      expect(screen.queryByText('Enter your password.')).not.toBeInTheDocument();
       expect(screen.getByLabelText('User ID')).toHaveValue('lakshmi.p');
+      expect(screen.getByLabelText('Password')).toHaveValue('secret123');
     });
 
     it('shows field-level messages and does not call the API when fields are empty', () => {
