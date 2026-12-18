@@ -479,4 +479,30 @@ describe('DateRangeFilter Component', () => {
       expect(screen.getByText(defaultDateRange[1]!.format('DD/MM/YYYY'))).toBe(initialEndDate);
     });
   });
+
+  describe('Year and month shortcuts', () => {
+    it('navigates without changing the range; the day pick then sets the start date', async () => {
+      render(
+        <TestWrapper>
+          <DateRangeFilter
+            dateRange={[dayjs('2026-11-19'), dayjs('2026-12-18')]}
+            onDateRangeChange={mockOnDateRangeChange}
+          />
+        </TestWrapper>
+      );
+
+      fireEvent.click(screen.getByText('19/11/2026'));
+      fireEvent.click(screen.getByText('November 2026'));
+      fireEvent.click(await screen.findByRole('radio', { name: '2025' }));
+      fireEvent.click(await screen.findByRole('radio', { name: /^mar/i }));
+      expect(mockOnDateRangeChange).not.toHaveBeenCalled();
+      expect(screen.getByText(DATE_RANGE_LABELS.SELECT_START)).toBeInTheDocument();
+
+      fireEvent.click(await screen.findByRole('gridcell', { name: '10' }));
+      expect(mockOnDateRangeChange).toHaveBeenCalledTimes(1);
+      const [start, end] = mockOnDateRangeChange.mock.calls[0][0];
+      expect(start.format('YYYY-MM-DD')).toBe('2025-03-10');
+      expect(end.format('YYYY-MM-DD')).toBe('2026-12-18');
+    });
+  });
 });

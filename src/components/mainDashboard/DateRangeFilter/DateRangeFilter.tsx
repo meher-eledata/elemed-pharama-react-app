@@ -27,11 +27,20 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<"start" | "end">("start");
+  // Year/month picked in the shortcut views while drilling down to a day.
+  const [draft, setDraft] = useState<Dayjs | null>(null);
   const anchorRef = useRef<HTMLDivElement | null>(null);
   const K = useBrandUi() ? DATE_RANGE_BRAND_CONSTANTS : DATE_RANGE_CONSTANTS;
 
-  const handleSelect = (newDate: Dayjs | null) => {
+  const handleSelect = (newDate: Dayjs | null, selectionState?: string) => {
     if (!newDate) return;
+    // Picking a year or month only navigates to the next view ("partial");
+    // only a day pick ("finish") sets a range end.
+    if (selectionState === "partial") {
+      setDraft(newDate);
+      return;
+    }
+    setDraft(null);
     const [start, end] = dateRange;
 
     if (editing === "start") {
@@ -104,6 +113,7 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
         <Box
           onClick={(e) => {
             setEditing("start");
+            setDraft(null);
             setOpen(true);
             e.stopPropagation();
           }}
@@ -119,6 +129,7 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
         <Box
           onClick={(e) => {
             setEditing("end");
+            setDraft(null);
             setOpen(true);
             e.stopPropagation();
           }}
@@ -190,7 +201,7 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
                 : DATE_RANGE_LABELS.SELECT_END}
             </Typography>
             <DateCalendar
-              value={editing === "start" ? dateRange[0] : dateRange[1] || dateRange[0]}
+              value={draft ?? (editing === "start" ? dateRange[0] : dateRange[1] || dateRange[0])}
               onChange={handleSelect}
               views={["year", "month", "day"]}
               sx={
