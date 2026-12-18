@@ -1,8 +1,9 @@
 import React from "react";
 import { Card, CardContent, Typography, Box, Link } from "@mui/material";
 
-import { SUMMARY_CARD_CONSTANTS } from "../../../config/constants/SummaryCard.constants";
+import { SUMMARY_CARD_BRAND, SUMMARY_CARD_CONSTANTS } from "../../../config/constants/SummaryCard.constants";
 import { SUMMARY_CARD_LABELS } from "../../../config/label/SummaryCard.labels";
+import { useBrandUi } from "../../../theme/brandAppTheme";
 
 interface SummaryCardProps {
   title: string;
@@ -28,13 +29,18 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
   onActionClick,
   disabled = false,
 }) => {
+  const brand = useBrandUi();
   return (
     <Card
       sx={{
         flex: 1,
-        borderRadius: SUMMARY_CARD_CONSTANTS.BORDER_RADIUS,
         mt: 0,
-        border: `1px solid ${SUMMARY_CARD_CONSTANTS.BORDER_COLOR}`,
+        ...(brand
+          ? SUMMARY_CARD_BRAND.CARD
+          : {
+              borderRadius: SUMMARY_CARD_CONSTANTS.BORDER_RADIUS,
+              border: `1px solid ${SUMMARY_CARD_CONSTANTS.BORDER_COLOR}`,
+            }),
       }}
     >
       <CardContent>
@@ -42,12 +48,16 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
         <Typography
           variant="h6"
           gutterBottom
-          sx={{
-            fontFamily: SUMMARY_CARD_CONSTANTS.TITLE.FONT_FAMILY,
-            fontWeight: SUMMARY_CARD_CONSTANTS.TITLE.FONT_WEIGHT,
-            color: SUMMARY_CARD_CONSTANTS.TITLE.COLOR,
-            size: SUMMARY_CARD_CONSTANTS.TITLE.SIZE,
-          }}
+          sx={
+            brand
+              ? SUMMARY_CARD_BRAND.TITLE
+              : {
+                  fontFamily: SUMMARY_CARD_CONSTANTS.TITLE.FONT_FAMILY,
+                  fontWeight: SUMMARY_CARD_CONSTANTS.TITLE.FONT_WEIGHT,
+                  color: SUMMARY_CARD_CONSTANTS.TITLE.COLOR,
+                  size: SUMMARY_CARD_CONSTANTS.TITLE.SIZE,
+                }
+          }
         >
           {title}
         </Typography>
@@ -57,11 +67,15 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
             {(value !== undefined || content) && (
               <Typography
                 variant="h4"
-                sx={{
-                  fontFamily: SUMMARY_CARD_CONSTANTS.VALUE.FONT_FAMILY,
-                  fontWeight: SUMMARY_CARD_CONSTANTS.VALUE.FONT_WEIGHT,
-                  fontSize: SUMMARY_CARD_CONSTANTS.VALUE.FONT_SIZE,
-                }}
+                sx={
+                  brand
+                    ? SUMMARY_CARD_BRAND.VALUE
+                    : {
+                        fontFamily: SUMMARY_CARD_CONSTANTS.VALUE.FONT_FAMILY,
+                        fontWeight: SUMMARY_CARD_CONSTANTS.VALUE.FONT_WEIGHT,
+                        fontSize: SUMMARY_CARD_CONSTANTS.VALUE.FONT_SIZE,
+                      }
+                }
               >
                 {value ?? content}
               </Typography>
@@ -108,10 +122,19 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
                 onClick={!disabled ? onActionClick : undefined}
                 sx={{
                   display: "inline-block",
-                  fontFamily: SUMMARY_CARD_CONSTANTS.ACTION.FONT_FAMILY,
-                  color: disabled
-                    ? SUMMARY_CARD_CONSTANTS.ACTION.DISABLED_COLOR
-                    : SUMMARY_CARD_CONSTANTS.ACTION.ENABLED_COLOR,
+                  ...(brand
+                    ? {
+                        fontFamily: SUMMARY_CARD_BRAND.ACTION.fontFamily,
+                        fontSize: SUMMARY_CARD_BRAND.ACTION.fontSize,
+                        fontWeight: SUMMARY_CARD_BRAND.ACTION.fontWeight,
+                        color: disabled ? SUMMARY_CARD_BRAND.ACTION.disabledColor : SUMMARY_CARD_BRAND.ACTION.color,
+                      }
+                    : {
+                        fontFamily: SUMMARY_CARD_CONSTANTS.ACTION.FONT_FAMILY,
+                        color: disabled
+                          ? SUMMARY_CARD_CONSTANTS.ACTION.DISABLED_COLOR
+                          : SUMMARY_CARD_CONSTANTS.ACTION.ENABLED_COLOR,
+                      }),
                   pointerEvents: disabled ? "none" : "auto",
                   cursor: disabled ? "not-allowed" : "pointer",
                 }}

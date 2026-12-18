@@ -1,3 +1,5 @@
+import { brandColors, brandFontFamily } from "../../theme/brandTokens";
+
 export const DASHBOARD_CONSTANTS = {
     CARD: {
       WIDTH: "100%",
@@ -13,4 +15,15 @@ export const DASHBOARD_CONSTANTS = {
       FONT_FAMILY: "lexend",
     },
   };
-  
+
+// Elemed brand styles for the chart cards, used only inside BrandAppScope.
+export const CHART_CARD_BRAND = {
+  CARD_RADIUS: "16px",
+  GRID_COLOR: brandColors.line,
+  GRID_WIDTH: 1,
+  X_TICK: { fill: brandColors.slate, fontSize: 11, fontWeight: 500 },
+  Y_TICK: { fill: brandColors.slate, fontSize: 10, fontWeight: 500 },
+  TITLE: { fontFamily: brandFontFamily, fontSize: "14px", fontWeight: 500, lineHeight: 1.4, color: brandColors.slate },
+  METRIC: { fontFamily: brandFontFamily, fontSize: "28px", fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.01em", color: brandColors.ink },
+  ACTION: { fontFamily: brandFontFamily, fontSize: "14px", fontWeight: 600, color: brandColors.iris700 },
+};

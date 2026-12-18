@@ -210,8 +210,8 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
                     marginTop:"-6px",
                   },
                   "& .MuiYearCalendar-root": {
-                    marginLeft: "-20px",
-                    width: "273px"
+                    marginLeft: K.YEAR_CALENDAR_OFFSET,
+                    width: K.YEAR_CALENDAR_WIDTH
                   },
                   "& .MuiPickersYear-root": {
                     borderRadius: "20px",
@@ -232,8 +232,8 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
                     },
                   },
                   "& .MuiMonthCalendar-root": {
-                    marginLeft: "-16px",
-                    width: "283px",
+                    marginLeft: K.MONTH_CALENDAR_OFFSET,
+                    width: K.MONTH_CALENDAR_WIDTH,
                     columnGap: "38px",
                     padding:"-2px",
                   },

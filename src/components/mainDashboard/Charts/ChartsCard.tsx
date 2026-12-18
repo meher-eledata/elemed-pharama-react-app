@@ -1,10 +1,14 @@
 import * as React from 'react';
-import { Card, Box, Typography, IconButton } from '@mui/material';
+import { Card, Box, Typography, IconButton, Link } from '@mui/material';
+import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import { LineChart } from '@mui/x-charts/LineChart';
 import { CSVLink } from 'react-csv';
 import DownloadSvg from '../../../assets/Download.svg';
 import { DASHBOARD_LABELS } from '../../../config/label/ChartsCard.labels';
-import { DASHBOARD_CONSTANTS } from '../../../config/constants/ChartsCard.constants';
+import { CHART_CARD_BRAND, DASHBOARD_CONSTANTS } from '../../../config/constants/ChartsCard.constants';
+import { useBrandUi } from '../../../theme/brandAppTheme';
+
+const compactNumber = new Intl.NumberFormat('en-IN', { notation: 'compact', maximumFractionDigits: 1 });
 
 interface ChartData {
   xAxis: string[];
@@ -38,6 +42,7 @@ const ChartCard: React.FC<ChartCardProps> = ({
   filename,
 }) => {
   const csvLinkRef = React.useRef<any>(null);
+  const brand = useBrandUi();
 
   const handleDownload = () => csvLinkRef.current?.link?.click();
 
@@ -76,7 +81,7 @@ const ChartCard: React.FC<ChartCardProps> = ({
     <Card sx={{ 
       width: DASHBOARD_CONSTANTS.CARD.WIDTH,
       flex: DASHBOARD_CONSTANTS.CARD.FLEX,
-      borderRadius: DASHBOARD_CONSTANTS.CARD.BORDER_RADIUS, 
+      borderRadius: brand ? CHART_CARD_BRAND.CARD_RADIUS : DASHBOARD_CONSTANTS.CARD.BORDER_RADIUS,
       p: 0, 
       mt: DASHBOARD_CONSTANTS.CARD.MARGIN_TOP 
     }}>
@@ -89,10 +94,13 @@ const ChartCard: React.FC<ChartCardProps> = ({
               tickPlacement: 'middle',
               disableLine: true,
               disableTicks: true,
-              tickLabelStyle: { fill: '#000', fontSize: 10 },
+              tickLabelStyle: brand ? CHART_CARD_BRAND.X_TICK : { fill: '#000', fontSize: 10 },
               tickInterval: bandTickInterval,
+              // Brand: "18 Nov" — the long "November 18" labels collide on narrower cards.
               valueFormatter: (date) =>
-                new Date(date).toLocaleDateString('en-US', { day: 'numeric', month: 'long' }),
+                brand
+                  ? new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+                  : new Date(date).toLocaleDateString('en-US', { day: 'numeric', month: 'long' }),
             }]}
             yAxis={[{
               min: yAxisConfig.min,
@@ -100,7 +108,9 @@ const ChartCard: React.FC<ChartCardProps> = ({
               tickInterval: yAxisConfig.tickInterval,
               disableLine: true,
               disableTicks: true,
-              tickLabelStyle: { fill: '#000', fontSize: 8, fontWeight: 900 },
+              tickLabelStyle: brand ? CHART_CARD_BRAND.Y_TICK : { fill: '#000', fontSize: 8, fontWeight: 900 },
+              // Brand: compact values ("8.6K") so the larger tick labels fit the axis.
+              ...(brand && { valueFormatter: (value: number) => compactNumber.format(value) }),
             }]}
             series={[{
               data: chartData.series1,
@@ -118,7 +128,7 @@ const ChartCard: React.FC<ChartCardProps> = ({
               }
             }]}
             height={DASHBOARD_CONSTANTS.CHART.HEIGHT}
-            margin={{ top: 20, bottom: 20, left: -18, right: 40}}
+            margin={{ top: 20, bottom: 20, left: -18, right: brand ? 16 : 40 }}
             disableAxisListener
             grid={{ horizontal: true, vertical: false }}
             slots={{ tooltip: undefined }}
@@ -126,37 +136,57 @@ const ChartCard: React.FC<ChartCardProps> = ({
               '.MuiChartsAxis-bottom .MuiChartsAxis-line, .MuiChartsAxis-left .MuiChartsAxis-line': { stroke: 'none' },
               '.MuiChartsAxis-bottom .MuiChartsAxis-tick, .MuiChartsAxis-left .MuiChartsAxis-tick': { stroke: 'none' },
               '.MuiChartsGrid-line': { 
-                stroke: DASHBOARD_CONSTANTS.CHART.GRID_COLOR, 
-                strokeWidth: DASHBOARD_CONSTANTS.CHART.GRID_WIDTH, 
+                stroke: brand ? CHART_CARD_BRAND.GRID_COLOR : DASHBOARD_CONSTANTS.CHART.GRID_COLOR,
+                strokeWidth: brand ? CHART_CARD_BRAND.GRID_WIDTH : DASHBOARD_CONSTANTS.CHART.GRID_WIDTH,
                 shapeRendering: 'crispEdges' 
               },
               '.MuiChartsGrid-root': { zIndex: 2 },
-              '.MuiAreaElement-root': { fillOpacity: 0.6, mixBlendMode: 'normal' },
+              '.MuiAreaElement-root': brand
+                ? { fill: colors.area, fillOpacity: 1 }
+                : { fillOpacity: 0.6, mixBlendMode: 'normal' },
               '.MuiLineElement-root': { strokeWidth: 2 },
             }}
           />
         </Box>
       </Box>
 
-      <Box sx={{ mt: 2, px: 2, pb: 2, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', mt: 1, width: '100%' }}>
-          <Typography variant="h4" fontWeight="bold" sx={{ lineHeight: 1.2, fontFamily: DASHBOARD_CONSTANTS.CHART.FONT_FAMILY }}>
-            {metric}
-          </Typography>
-          <Typography variant="body1" sx={{ ml: 1, color: 'text.secondary', fontSize: '1rem', flexGrow: 1, fontFamily: DASHBOARD_CONSTANTS.CHART.FONT_FAMILY }}>
-            {title}
-          </Typography>
-
-          <Box onClick={handleDownload} sx={{ display: 'flex', alignItems: 'center', ml: 'auto', cursor: 'pointer' }}>
-            <IconButton aria-label="download" size="small" sx={{ borderRadius: '8px', mr: 0.5 }}>
-              <img src={DownloadSvg} alt={DASHBOARD_LABELS.DOWNLOAD_ALT} style={{ width: '18px', height: '18px', color: '#0F172A' }} />
-            </IconButton>
-            <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.8rem', fontFamily: DASHBOARD_CONSTANTS.CHART.FONT_FAMILY }}>
-              {DASHBOARD_LABELS.DOWNLOAD_REPORT}
+      {brand ? (
+        <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 2, px: 2, pb: 2 }}>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography sx={CHART_CARD_BRAND.TITLE}>{title}</Typography>
+            <Typography sx={CHART_CARD_BRAND.METRIC}>{metric}</Typography>
+          </Box>
+          <Link
+            component="button"
+            type="button"
+            onClick={handleDownload}
+            sx={{ ...CHART_CARD_BRAND.ACTION, ml: 'auto', mr: '-4px', display: 'inline-flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap', p: '4px' }}
+          >
+            <FileDownloadOutlinedIcon sx={{ fontSize: 18 }} />
+            {DASHBOARD_LABELS.DOWNLOAD_REPORT}
+          </Link>
+        </Box>
+      ) : (
+        <Box sx={{ mt: 2, px: 2, pb: 2, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', mt: 1, width: '100%' }}>
+            <Typography variant="h4" fontWeight="bold" sx={{ lineHeight: 1.2, fontFamily: DASHBOARD_CONSTANTS.CHART.FONT_FAMILY }}>
+              {metric}
             </Typography>
+            <Typography variant="body1" sx={{ ml: 1, color: 'text.secondary', fontSize: '1rem', flexGrow: 1, fontFamily: DASHBOARD_CONSTANTS.CHART.FONT_FAMILY }}>
+              {title}
+            </Typography>
+
+            <Box onClick={handleDownload} sx={{ display: 'flex', alignItems: 'center', ml: 'auto', cursor: 'pointer' }}>
+              <IconButton aria-label="download" size="small" sx={{ borderRadius: '8px', mr: 0.5 }}>
+                <img src={DownloadSvg} alt={DASHBOARD_LABELS.DOWNLOAD_ALT} style={{ width: '18px', height: '18px', color: '#0F172A' }} />
+              </IconButton>
+              <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.8rem', fontFamily: DASHBOARD_CONSTANTS.CHART.FONT_FAMILY }}>
+                {DASHBOARD_LABELS.DOWNLOAD_REPORT}
+              </Typography>
+            </Box>
           </Box>
         </Box>
-      </Box>
+      )}
 
       <CSVLink data={csvData} filename={filename} ref={csvLinkRef} style={{ display: 'none' }} />
     </Card>

@@ -17,6 +17,7 @@ import PurchaseReturn from "../pages/Recieve/PurchaseReturn/PurchaseReturn";
 import PurchaseReturnDetails from "../pages/Recieve/PurchaseReturn/PurchaseReturnDetails";
 import ReturnsLog from "../pages/Recieve/PurchaseReturn/ReturnsLog";
 import DashboardMain from "../pages/DashboardMain/DashboardMain"
+import BrandAppScope from "../theme/BrandAppScope";
 import Masterpage from "./Masters/MasterPage";
 import Sale from "./Sales/salepage";
 import SalesReceipt from "./Sales/SalesReceipt";
@@ -64,7 +65,9 @@ export const Pages = () => {
       {/* App Routes - Protected by Authentication */}
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardLayout />}>
-          <Route index element={<DashboardMain />} />
+          {/* The pharmacist dashboard is on the Elemed brand; the same DashboardMain
+              under /admin/reports (KPIs tab) is outside the scope and keeps its old look. */}
+          <Route index element={<BrandAppScope><DashboardMain /></BrandAppScope>} />
         </Route>
 
         {/* Pharmacy module routes - gated by the org's active modules */}

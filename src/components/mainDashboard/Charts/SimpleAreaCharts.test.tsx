@@ -6,6 +6,8 @@ import dayjs from 'dayjs';
 import SimpleAreaCharts from './SimpleAreaCharts';
 import { useGetInvoiceKpisQuery } from '../../../redux/slices/dashboardApi';
 import ChartsCard from './ChartsCard';
+import BrandAppScope from '../../../theme/BrandAppScope';
+import { BRAND_SERIES_COLORS } from '../../../config/constants/SimpleAreaChart.constants';
 
 const theme = createTheme();
 
@@ -267,6 +269,28 @@ describe('SimpleAreaCharts Component', () => {
       expect(patientsCall[0].colors.main).toBe('#6A8EFF');
       expect(revenueCall[0].colors.main).toBe('#FF6AA6');
       expect(salesCall[0].colors.main).toBe('#6AFF9E');
+    });
+  });
+
+  it('passes the brand series colours inside BrandAppScope', async () => {
+    (useGetInvoiceKpisQuery as jest.Mock).mockReturnValue({
+      data: mockKpisData,
+      isLoading: false,
+      error: null,
+    });
+
+    render(
+      <BrandAppScope>
+        <SimpleAreaCharts dateRange={{ startDate: '2025-09-01', endDate: '2025-09-30' }} />
+      </BrandAppScope>
+    );
+
+    await waitFor(() => {
+      const colorsFor = (title: string) =>
+        (ChartsCard as jest.Mock).mock.calls.find(call => call[0].title === title)[0].colors;
+      expect(colorsFor('Customers')).toEqual(BRAND_SERIES_COLORS.PATIENTS);
+      expect(colorsFor('Revenue')).toEqual(BRAND_SERIES_COLORS.REVENUE);
+      expect(colorsFor('Sales')).toEqual(BRAND_SERIES_COLORS.SALES);
     });
   });
 

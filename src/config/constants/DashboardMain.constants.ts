@@ -1,3 +1,5 @@
+import { brandColors, brandFontFamily, brandType } from "../../theme/brandTokens";
+
 export const DASHBOARD_MAIN_CONSTANTS = {
   PAGE: {
     MIN_HEIGHT: '100vh',
@@ -30,4 +32,8 @@ export const DASHBOARD_MAIN_CONSTANTS = {
   },
 };
 
-
+// Elemed brand styles for the dashboard page, used only inside BrandAppScope.
+export const DASHBOARD_MAIN_BRAND = {
+  HEADING: { fontFamily: brandFontFamily, ...brandType.h1, color: brandColors.ink },
+  SECTION_TITLE: { fontFamily: brandFontFamily, ...brandType.h3, color: brandColors.ink },
+};

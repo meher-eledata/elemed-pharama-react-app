@@ -4,7 +4,9 @@ import dayjs from 'dayjs';
 import ChartCard from './ChartsCard';
 import { useGetInvoiceKpisQuery } from '../../../redux/slices/dashboardApi';
 import { DASHBOARD_LABELS } from '../../../config/label/SimpleAreaChart.label';
-import { DASHBOARD_CONSTANTS } from '../../../config/constants/SimpleAreaChart.constants';
+import { BRAND_SERIES_COLORS, DASHBOARD_CONSTANTS } from '../../../config/constants/SimpleAreaChart.constants';
+import { DASHBOARD_MAIN_BRAND } from '../../../config/constants/DashboardMain.constants';
+import { useBrandUi } from '../../../theme/brandAppTheme';
 
 interface DailyData {
   date: string;
@@ -35,6 +37,8 @@ interface ThreeChartsComponentProps {
 }
 
 const ThreeChartsComponent: React.FC<ThreeChartsComponentProps> = ({ dateRange }) => {
+  const brand = useBrandUi();
+  const seriesColors = brand ? BRAND_SERIES_COLORS : DASHBOARD_CONSTANTS.SERIES_COLORS;
   const { data: kpis, isLoading, error } = useGetInvoiceKpisQuery({
     startDate: dateRange.startDate || '',
     endDate: dateRange.endDate || '',
@@ -189,31 +193,39 @@ const ThreeChartsComponent: React.FC<ThreeChartsComponentProps> = ({ dateRange }
 
   return (
     <Box sx={{ p: 0, width: '100%' }}>
-      <Typography sx={{ fontFamily: "'Lexend', sans-serif", fontWeight: 600, mb: '12px', mt: '28px' }}>
+      <Typography
+        component={brand ? 'h2' : 'p'}
+        sx={{
+          ...(brand ? DASHBOARD_MAIN_BRAND.SECTION_TITLE : { fontFamily: "'Lexend', sans-serif", fontWeight: 600 }),
+          mb: '12px',
+          mt: '28px',
+        }}
+      >
         {DASHBOARD_LABELS.SALES_CONTRACTS_TITLE}
       </Typography>
+      {/* Brand: the 16px gap matches the summary-card grid below, so the columns line up. */}
       <Stack
         direction={{ xs: 'column', md: 'row' }}
-        spacing={4}
+        spacing={brand ? 2 : 4}
         flexWrap="wrap"
         justifyContent={{ xs: 'stretch', md: 'flex-start' }}
         alignItems={{ xs: 'stretch', md: 'stretch' }}
       >
         <ChartCard
           {...patientsProps}
-          colors={{ main: '#6A8EFF', area: '#CEDEFF', percentBg: '#F0FDF4', percentText: '#22C55E' }}
+          colors={seriesColors.PATIENTS}
           csvData={getCsvData(kpis?.uniquePatientsByDay || [], 'count', DASHBOARD_LABELS.CSV_UNIQUE_PATIENTS)}
           filename={`unique_patients_report_${fileDuration}.csv`}
         />
         <ChartCard
           {...revenueProps}
-          colors={{ main: '#FF6AA6', area: '#FFCEE6', percentBg: '#F0FDF4', percentText: '#22C55E' }}
+          colors={seriesColors.REVENUE}
           csvData={getCsvData(kpis?.revenueByDay || [], 'amount', DASHBOARD_LABELS.CSV_TOTAL_REVENUE)}
           filename={`total_revenue_report_${fileDuration}.csv`}
         />
         <ChartCard
           {...salesProps}
-          colors={{ main: '#6AFF9E', area: '#CEFFEE', percentBg: '#F0FDF4', percentText: '#22C55E' }}
+          colors={seriesColors.SALES}
           csvData={getCsvData(kpis?.salesByDay || [], 'count', DASHBOARD_LABELS.CSV_TOTAL_SALES)}
           filename={`total_sales_report_${fileDuration}.csv`}
         />

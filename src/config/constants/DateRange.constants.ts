@@ -38,6 +38,10 @@ export const DATE_RANGE_CONSTANTS = {
     MONTH_LABEL_COLOR: "#202B3C",
     MONTH_LABEL_WEIGHT: 400,
     NAV_ICON_COLOR: "#5C17E5",
+    YEAR_CALENDAR_OFFSET: "-20px",
+    YEAR_CALENDAR_WIDTH: "273px",
+    MONTH_CALENDAR_OFFSET: "-16px",
+    MONTH_CALENDAR_WIDTH: "283px",
   };
 
 // Elemed brand values, used only inside BrandAppScope (useBrandUi).
@@ -74,4 +78,10 @@ export const DATE_RANGE_BRAND_CONSTANTS: typeof DATE_RANGE_CONSTANTS = {
     MONTH_LABEL_COLOR: brandColors.ink,
     MONTH_LABEL_WEIGHT: 600,
     NAV_ICON_COLOR: brandColors.iris700,
+    // Keep the year/month grids inside the card so the first column's
+    // selected pill is not clipped.
+    YEAR_CALENDAR_OFFSET: "0",
+    YEAR_CALENDAR_WIDTH: "242px",
+    MONTH_CALENDAR_OFFSET: "0",
+    MONTH_CALENDAR_WIDTH: "242px",
   };

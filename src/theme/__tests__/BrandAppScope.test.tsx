@@ -1,0 +1,106 @@
+global.structuredClone = (val: any) => JSON.parse(JSON.stringify(val));
+
+import React from 'react';
+import { render, screen } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import dayjs from 'dayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import BrandAppScope from '../BrandAppScope';
+import { useBrandUi } from '../brandAppTheme';
+import { brandColors } from '../brandTokens';
+import { StandardButton } from '../../components/Common';
+import DateRangeFilter from '../../components/mainDashboard/DateRangeFilter/DateRangeFilter';
+import SummaryCard from '../../components/mainDashboard/InventoryMetrics/SummaryCard';
+import ChartCard from '../../components/mainDashboard/Charts/ChartsCard';
+
+jest.mock('react-csv', () => ({ CSVLink: () => null }));
+
+const BrandProbe = () => <span>{useBrandUi() ? 'BRAND' : 'DEFAULT'}</span>;
+
+// Renders the same tree twice: once inside BrandAppScope, once outside it.
+const renderBoth = (ui: React.ReactElement) => {
+  const inside = render(<BrandAppScope>{ui}</BrandAppScope>);
+  const outside = render(ui);
+  return { inside: inside.container, outside: outside.container };
+};
+
+describe('BrandAppScope', () => {
+  it('sets the brand marker only inside the scope', () => {
+    const { inside, outside } = renderBoth(<BrandProbe />);
+    expect(inside).toHaveTextContent('BRAND');
+    expect(outside).toHaveTextContent('DEFAULT');
+  });
+
+  it('StandardButton: iris-300 primary with ink text and iris-100 secondary inside; old purple outside', () => {
+    render(
+      <BrandAppScope>
+        <StandardButton variant="primary">Brand primary</StandardButton>
+        <StandardButton variant="secondary">Brand secondary</StandardButton>
+      </BrandAppScope>
+    );
+    render(<StandardButton variant="primary">Old primary</StandardButton>);
+
+    expect(screen.getByRole('button', { name: 'Brand primary' })).toHaveStyle({
+      backgroundColor: brandColors.iris300,
+      color: brandColors.ink,
+      height: '40px',
+    });
+    expect(screen.getByRole('button', { name: 'Brand secondary' })).toHaveStyle({
+      backgroundColor: brandColors.iris100,
+      color: brandColors.iris700,
+    });
+    expect(screen.getByRole('button', { name: 'Old primary' })).toHaveStyle({
+      backgroundColor: '#5C17E5',
+      color: '#FFFFFF',
+    });
+  });
+
+  it('StandardButton: large is 44px inside the scope and 48px outside', () => {
+    render(<BrandAppScope><StandardButton size="large">Brand large</StandardButton></BrandAppScope>);
+    render(<StandardButton size="large">Old large</StandardButton>);
+    expect(screen.getByRole('button', { name: 'Brand large' })).toHaveStyle({ height: '44px' });
+    expect(screen.getByRole('button', { name: 'Old large' })).toHaveStyle({ height: '48px' });
+  });
+
+  it('DateRangeFilter: 44px field with a line border inside; 40px field with the old border outside', () => {
+    const range: [dayjs.Dayjs, dayjs.Dayjs] = [dayjs('2026-11-19'), dayjs('2026-12-18')];
+    const field = (container: HTMLElement) =>
+      Array.from(container.querySelectorAll('div')).find((el) => el.textContent === '19/11/2026–18/12/2026')!;
+    const { inside, outside } = renderBoth(
+      <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
+        <DateRangeFilter dateRange={range} onDateRangeChange={jest.fn()} />
+      </LocalizationProvider>
+    );
+    expect(field(inside)).toHaveStyle({ height: '44px', border: `1px solid ${brandColors.line}` });
+    expect(field(outside)).toHaveStyle({ height: '40px' });
+    expect(field(outside)).not.toHaveStyle({ border: `1px solid ${brandColors.line}` });
+  });
+
+  it('SummaryCard: slate title, 32px ink value and an iris-700 action inside the scope', () => {
+    render(
+      <BrandAppScope>
+        <SummaryCard title="Low Stock Items" value={5} actionText="View Items" onActionClick={jest.fn()} />
+      </BrandAppScope>
+    );
+    expect(screen.getByText('Low Stock Items')).toHaveStyle({ color: brandColors.slate });
+    expect(screen.getByText('5')).toHaveStyle({ fontSize: '32px', fontWeight: '700', color: brandColors.ink });
+    expect(screen.getByRole('button', { name: 'View Items' })).toHaveStyle({ color: brandColors.iris700 });
+  });
+
+  it('ChartsCard: one "Download Report" button inside the scope; the old icon button outside', () => {
+    const props = {
+      title: 'Revenue',
+      metric: '₹100.00',
+      chartData: { xAxis: ['2026-12-01', '2026-12-02'], series1: [1, 2], series2: [1, 2] },
+      colors: { main: '#000', area: '#ccc', percentBg: '#eee', percentText: '#111' },
+      yAxisConfig: { min: 0, max: 2, tickInterval: [0, 1, 2] },
+      csvData: [],
+      filename: 'r.csv',
+    };
+    const { inside, outside } = renderBoth(<ChartCard {...props} />);
+    expect(inside.querySelector('button')).toHaveTextContent('Download Report');
+    expect(inside.querySelector('[aria-label="download"]')).toBeNull();
+    expect(outside.querySelector('[aria-label="download"]')).not.toBeNull();
+  });
+});
