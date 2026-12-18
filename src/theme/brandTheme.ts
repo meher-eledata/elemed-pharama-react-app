@@ -1,35 +1,41 @@
-import { alpha, createTheme } from '@mui/material/styles';
+import { alpha, createTheme, ThemeOptions } from '@mui/material/styles';
 import { brandColors as c, brandFontFamily, brandRadius, brandShadow, brandSpacing, brandType } from './brandTokens';
 
 // Keyboard focus for buttons/links: a 2px iris-700 outline (7.6:1),
 // not the iris-200 glow, which is too faint (~1.5:1) to rely on alone.
 export const focusOutline = { outline: `2px solid ${c.iris700}`, outlineOffset: '2px', boxShadow: 'none' };
 
+// Palette and type shared by the auth theme and the app-sized theme (brandAppTheme).
+export const brandPalette: ThemeOptions['palette'] = {
+  primary: { main: c.iris300, dark: c.iris400, light: c.iris200, contrastText: c.ink },
+  secondary: { main: c.iris700, contrastText: c.white },
+  text: { primary: c.ink, secondary: c.slate },
+  divider: c.line,
+  background: { default: c.white, paper: c.white },
+  error: { main: c.danger700, contrastText: c.white },
+  success: { main: c.success700, contrastText: c.white },
+  warning: { main: c.warning700, contrastText: c.white },
+};
+
+export const brandTypography: ThemeOptions['typography'] = {
+  fontFamily: brandFontFamily,
+  h1: brandType.h1,
+  h2: brandType.h2,
+  h3: brandType.h3,
+  body1: brandType.body,
+  body2: brandType.bodySm,
+  caption: brandType.caption,
+  button: { fontWeight: 600, textTransform: 'none' },
+};
+
 // Elemed brand theme. Applied ONLY to the auth routes (nested ThemeProvider in
-// AuthLayout); the rest of the app still uses components/Theme/Theme.tsx.
+// AuthLayout). In-app brand pages use brandAppTheme; the rest of the app
+// still uses components/Theme/Theme.tsx.
 // Sizes follow the login-workflow handoff: 52px controls, 17px input text,
 // 15px labels and links.
 const brandTheme = createTheme({
-  palette: {
-    primary: { main: c.iris300, dark: c.iris400, light: c.iris200, contrastText: c.ink },
-    secondary: { main: c.iris700, contrastText: c.white },
-    text: { primary: c.ink, secondary: c.slate },
-    divider: c.line,
-    background: { default: c.white, paper: c.white },
-    error: { main: c.danger700, contrastText: c.white },
-    success: { main: c.success700, contrastText: c.white },
-    warning: { main: c.warning700, contrastText: c.white },
-  },
-  typography: {
-    fontFamily: brandFontFamily,
-    h1: brandType.h1,
-    h2: brandType.h2,
-    h3: brandType.h3,
-    body1: brandType.body,
-    body2: brandType.bodySm,
-    caption: brandType.caption,
-    button: { fontWeight: 600, textTransform: 'none' },
-  },
+  palette: brandPalette,
+  typography: brandTypography,
   shape: { borderRadius: brandRadius.md },
   components: {
     MuiButton: {

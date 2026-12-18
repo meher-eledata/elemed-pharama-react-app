@@ -1,5 +1,8 @@
 import React from 'react';
 import { Button, ButtonProps } from '@mui/material';
+import { useBrandUi } from '../../theme/brandAppTheme';
+import { focusOutline } from '../../theme/brandTheme';
+import { brandColors as c, brandFontFamily } from '../../theme/brandTokens';
 
 export interface StandardButtonProps extends Omit<ButtonProps, 'size' | 'variant'> {
   size?: 'small' | 'medium' | 'large';
@@ -121,6 +124,49 @@ const STANDARD_BUTTON_VARIANTS = {
   },
 };
 
+// Elemed brand styles, used only inside BrandAppScope (useBrandUi): 44px large
+// controls, iris-300 primary with ink text, iris-100 secondary with iris-700 text
+// and a visible iris-700 keyboard focus outline.
+const BRAND_BUTTON_SIZES = {
+  small: { ...STANDARD_BUTTON_SIZES.small, fontSize: '14px' },
+  medium: { ...STANDARD_BUTTON_SIZES.medium, fontSize: '15px' },
+  large: { ...STANDARD_BUTTON_SIZES.large, height: '44px', padding: '10px 20px', fontSize: '16px' },
+};
+
+const BRAND_DISABLED = { '&:disabled': { opacity: 0.5 } };
+
+const BRAND_BUTTON_VARIANTS = {
+  primary: {
+    backgroundColor: c.iris300,
+    color: c.ink,
+    border: 'none',
+    '& .MuiButton-startIcon, & .MuiButton-endIcon': { color: c.iris700 },
+    '&:hover, &:active': { backgroundColor: c.iris400 },
+    '&:disabled': { backgroundColor: c.iris300, color: c.ink, opacity: 0.5 },
+  },
+  secondary: {
+    backgroundColor: c.iris100,
+    color: c.iris700,
+    border: 'none',
+    '&:hover, &:active': { backgroundColor: c.iris200 },
+    '&:disabled': { backgroundColor: c.iris100, color: c.iris700, opacity: 0.5 },
+  },
+  outline: {
+    backgroundColor: c.white,
+    color: c.ink,
+    border: `1px solid ${c.line}`,
+    '&:hover, &:active': { backgroundColor: c.iris50, borderColor: c.line },
+    ...BRAND_DISABLED,
+  },
+  text: {
+    backgroundColor: 'transparent',
+    color: c.iris700,
+    border: 'none',
+    '&:hover, &:active': { backgroundColor: c.iris50 },
+    ...BRAND_DISABLED,
+  },
+};
+
 const StandardButton: React.FC<StandardButtonProps> = ({
   size = 'medium',
   variant = 'primary',
@@ -128,7 +174,8 @@ const StandardButton: React.FC<StandardButtonProps> = ({
   sx = {},
   ...props
 }) => {
-  const sizeStyles = STANDARD_BUTTON_SIZES[size];
+  const brand = useBrandUi();
+  const sizeStyles = (brand ? BRAND_BUTTON_SIZES : STANDARD_BUTTON_SIZES)[size];
   const variantStyles = STANDARD_BUTTON_VARIANTS[variant];
 
   return (
@@ -138,9 +185,9 @@ const StandardButton: React.FC<StandardButtonProps> = ({
       disableRipple
       sx={{
         ...sizeStyles,
-        ...variantStyles,
-        fontFamily: "'Lexend', sans-serif",
-        fontWeight: 500,
+        ...(brand ? BRAND_BUTTON_VARIANTS[variant] : variantStyles),
+        fontFamily: brand ? brandFontFamily : "'Lexend', sans-serif",
+        fontWeight: brand ? 600 : 500,
         textTransform: 'none',
         borderRadius: '12px',
         boxShadow: 'none',
@@ -148,9 +195,7 @@ const StandardButton: React.FC<StandardButtonProps> = ({
         overflow: 'hidden',
         textOverflow: 'ellipsis',
         lineHeight: 1.5,
-        '&.Mui-focusVisible': {
-          ...variantStyles['&:focus'],
-        },
+        '&.Mui-focusVisible': brand ? focusOutline : { ...variantStyles['&:focus'] },
         ...sx,
       }}
       {...props}

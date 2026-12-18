@@ -10,7 +10,11 @@ import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
 import { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import { DATE_RANGE_LABELS } from "../../../config/label/DateRange.labels";
-import { DATE_RANGE_CONSTANTS } from "../../../config/constants/DateRange.constants";
+import {
+  DATE_RANGE_BRAND_CONSTANTS,
+  DATE_RANGE_CONSTANTS,
+} from "../../../config/constants/DateRange.constants";
+import { useBrandUi } from "../../../theme/brandAppTheme";
 
 interface DateRangeFilterProps {
   dateRange: [Dayjs | null, Dayjs | null];
@@ -24,6 +28,7 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<"start" | "end">("start");
   const anchorRef = useRef<HTMLDivElement | null>(null);
+  const K = useBrandUi() ? DATE_RANGE_BRAND_CONSTANTS : DATE_RANGE_CONSTANTS;
 
   const handleSelect = (newDate: Dayjs | null) => {
     if (!newDate) return;
@@ -54,19 +59,19 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
     <Box
       sx={{
         backgroundColor: "transparent",
-        borderRadius: DATE_RANGE_CONSTANTS.CONTAINER_RADIUS,
+        borderRadius: K.CONTAINER_RADIUS,
         padding: 0,
         display: "flex",
         flexDirection: "column",
         gap: 1,
-        fontFamily: DATE_RANGE_CONSTANTS.FONT_FAMILY,
+        fontFamily: K.FONT_FAMILY,
       }}
     >
       <Typography
         sx={{
-          fontFamily: DATE_RANGE_CONSTANTS.FONT_FAMILY,
+          fontFamily: K.FONT_FAMILY,
           fontWeight: "500",
-          color: "#728197",
+          color: K.LABEL_COLOR,
           fontSize: "12px",
         }}
       >
@@ -75,22 +80,24 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
       <Box
         ref={anchorRef}
         sx={{
-          border: open ? "2px solid #728197" : DATE_RANGE_CONSTANTS.BOX_BORDER,
-          borderRadius: DATE_RANGE_CONSTANTS.BOX_RADIUS,
-          padding: DATE_RANGE_CONSTANTS.BOX_PADDING,
+          border: open ? K.BOX_BORDER_OPEN : K.BOX_BORDER,
+          boxShadow: open ? K.BOX_SHADOW_OPEN : "none",
+          borderRadius: K.BOX_RADIUS,
+          padding: K.BOX_PADDING,
           cursor: "pointer",
-          width: DATE_RANGE_CONSTANTS.BOX_WIDTH,
-          height: '40px',
+          width: K.BOX_WIDTH,
+          height: K.FIELD_HEIGHT,
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          backgroundColor: "#ffffff",
-          fontFamily: DATE_RANGE_CONSTANTS.FONT_FAMILY,
-          fontSize: DATE_RANGE_CONSTANTS.FONT_SIZE,
+          backgroundColor: K.BOX_BG,
+          color: K.BOX_TEXT_COLOR,
+          fontFamily: K.FONT_FAMILY,
+          fontSize: K.FONT_SIZE,
           boxSizing: "border-box",
           transition: "border-color 0.2s ease",
           "&:hover": {
-            border: open ? "2px solid #728197" : DATE_RANGE_CONSTANTS.BOX_BORDER,
+            border: open ? K.BOX_BORDER_OPEN : K.BOX_BORDER_HOVER,
           },
         }}
       >
@@ -106,7 +113,7 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
             ? dateRange[0].format("DD/MM/YYYY")
             : DATE_RANGE_LABELS.START_PLACEHOLDER}
         </Box>
-        <Typography sx={{ mx: 2, color: "#666", flex: 3, textAlign: "center" }}>
+        <Typography sx={{ mx: 2, color: K.SEPARATOR_COLOR, flex: 3, textAlign: "center" }}>
           –
         </Typography>
         <Box
@@ -148,8 +155,9 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
             sx={{
               mt: 1,
               p: 2,
-              boxShadow: 3,
-              borderRadius: DATE_RANGE_CONSTANTS.BOX_RADIUS,
+              boxShadow: K.POPPER_SHADOW,
+              border: K.POPPER_BORDER,
+              borderRadius: K.POPPER_RADIUS,
               overflow: "visible",
               overflowY: "visible",
               overflowX: "visible",
@@ -175,7 +183,7 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
             <Typography
               variant="body2"
               gutterBottom
-              sx={{ fontFamily: DATE_RANGE_CONSTANTS.FONT_FAMILY }}
+              sx={{ fontFamily: K.FONT_FAMILY }}
             >
               {editing === "start"
                 ? DATE_RANGE_LABELS.SELECT_START
@@ -210,16 +218,16 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
                     padding: "8px 16px",
                     fontSize: "14px !important",
                     "&.Mui-selected": {
-                      backgroundColor: `${DATE_RANGE_CONSTANTS.DATE_SELECTED_BG} !important`,
-                      color: `${DATE_RANGE_CONSTANTS.DATE_SELECTED_TEXT} !important`,
+                      backgroundColor: `${K.DATE_SELECTED_BG} !important`,
+                      color: `${K.DATE_SELECTED_TEXT} !important`,
                       borderRadius: "20px",
                       "&:hover": {
-                        backgroundColor: "#4A14C7 !important",
+                        backgroundColor: `${K.DATE_SELECTED_HOVER_BG} !important`,
                       },
                     },
                     "&:hover": {
-                      backgroundColor: "#F3E8FF",
-                      color: DATE_RANGE_CONSTANTS.DATE_SELECTED_BG,
+                      backgroundColor: K.DATE_HOVER_BG,
+                      color: K.DATE_HOVER_TEXT,
                       borderRadius: "20px",
                     },
                   },
@@ -232,25 +240,25 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
                   "& .MuiPickersMonth-root": {
                     fontSize: "14px !important",
                     "&.Mui-selected": {
-                      backgroundColor: `${DATE_RANGE_CONSTANTS.DATE_SELECTED_BG} !important`,
-                      color: `${DATE_RANGE_CONSTANTS.DATE_SELECTED_TEXT} !important`,
+                      backgroundColor: `${K.DATE_SELECTED_BG} !important`,
+                      color: `${K.DATE_SELECTED_TEXT} !important`,
                       "&:hover": {
-                        backgroundColor: "#4A14C7 !important",
+                        backgroundColor: `${K.DATE_SELECTED_HOVER_BG} !important`,
                       },
                     },
                     "&:hover": {
-                      backgroundColor: "#F3E8FF",
-                      color: DATE_RANGE_CONSTANTS.DATE_SELECTED_BG,
+                      backgroundColor: K.DATE_HOVER_BG,
+                      color: K.DATE_HOVER_TEXT,
                     },
                   },
                   "& .MuiMonthCalendar-button": {
                     fontSize: "14px !important",
                     "&.Mui-selected": {
-                      backgroundColor: `${DATE_RANGE_CONSTANTS.DATE_SELECTED_BG} !important`,
-                      color: `${DATE_RANGE_CONSTANTS.DATE_SELECTED_TEXT} !important`,
+                      backgroundColor: `${K.DATE_SELECTED_BG} !important`,
+                      color: `${K.DATE_SELECTED_TEXT} !important`,
                       borderRadius: "18px",
                       "&:hover": {
-                        backgroundColor: "#4A14C7 !important",
+                        backgroundColor: `${K.DATE_SELECTED_HOVER_BG} !important`,
                       },
                     },
                   },
@@ -279,18 +287,18 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
     
                     "& .MuiPickersCalendarHeader-labelContainer": {
                       "& .MuiPickersCalendarHeader-label": {
-                        fontFamily: "'Lexend', sans-serif",
+                        fontFamily: K.FONT_FAMILY,
                         fontSize: "14px",
-                        fontWeight: 400,
-                        color: "#202B3C",
+                        fontWeight: K.MONTH_LABEL_WEIGHT,
+                        color: K.MONTH_LABEL_COLOR,
                         width:"242px",
                         marginTop: "20px",
                       },
                     },
                     "& .MuiIconButton-root": {
-                      color: "#5C17E5",
+                      color: K.NAV_ICON_COLOR,
                       "&:hover": {
-                        backgroundColor: "#F3E8FF",
+                        backgroundColor: K.DATE_HOVER_BG,
                       },
                     },
                   },
@@ -314,9 +322,9 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
                     height: "auto !important",
                   },
                   "& .MuiDayCalendar-weekDayLabel": {
-                    color: DATE_RANGE_CONSTANTS.HEADER_COLOR,
+                    color: K.HEADER_COLOR,
                     fontWeight: 600,
-                    fontSize: DATE_RANGE_CONSTANTS.HEADER_FONT_SIZE,
+                    fontSize: K.HEADER_FONT_SIZE,
                   },
                   "& *": {
                     "&::-webkit-scrollbar": {
@@ -332,28 +340,28 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
                 day: {
                   sx: {
                     "&.Mui-selected": {
-                      backgroundColor: DATE_RANGE_CONSTANTS.DATE_SELECTED_BG,
-                      color: DATE_RANGE_CONSTANTS.DATE_SELECTED_TEXT,
-                      border: `1px solid ${DATE_RANGE_CONSTANTS.DATE_SELECTED_BORDER}`,
+                      backgroundColor: K.DATE_SELECTED_BG,
+                      color: K.DATE_SELECTED_TEXT,
+                      border: `1px solid ${K.DATE_SELECTED_BORDER}`,
                     },
                     "&.Mui-selected:hover, &.Mui-selected:focus, &.Mui-selected:active": {
-                      backgroundColor: DATE_RANGE_CONSTANTS.DATE_SELECTED_BG,
-                      border: `1px solid ${DATE_RANGE_CONSTANTS.DATE_SELECTED_BORDER}`,
+                      backgroundColor: K.DATE_SELECTED_BG,
+                      border: `1px solid ${K.DATE_SELECTED_BORDER}`,
                     },
                     "&.MuiPickersDay-today": {
-                      backgroundColor: `${DATE_RANGE_CONSTANTS.DATE_SELECTED_BG} !important`,
-                      color: `${DATE_RANGE_CONSTANTS.DATE_SELECTED_TEXT} !important`,
+                      backgroundColor: `${K.DATE_SELECTED_BG} !important`,
+                      color: `${K.DATE_SELECTED_TEXT} !important`,
                       border: "none",
                       "&:hover": {
-                        backgroundColor: "#4A14C7 !important",
-                        color: `${DATE_RANGE_CONSTANTS.DATE_SELECTED_TEXT} !important`,
+                        backgroundColor: `${K.DATE_SELECTED_HOVER_BG} !important`,
+                        color: `${K.DATE_SELECTED_TEXT} !important`,
                       },
                       "&.Mui-selected": {
-                        backgroundColor: `${DATE_RANGE_CONSTANTS.DATE_SELECTED_BG} !important`,
-                        color: `${DATE_RANGE_CONSTANTS.DATE_SELECTED_TEXT} !important`,
+                        backgroundColor: `${K.DATE_SELECTED_BG} !important`,
+                        color: `${K.DATE_SELECTED_TEXT} !important`,
                         border: "none",
                         "&:hover": {
-                          backgroundColor: "#4A14C7 !important",
+                          backgroundColor: `${K.DATE_SELECTED_HOVER_BG} !important`,
                         },
                       },
                     },
@@ -372,19 +380,19 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
                       fontSize: "12px !important",
                       width:"48px",
                       ...(isCurrentMonth && {
-                        backgroundColor: `${DATE_RANGE_CONSTANTS.DATE_SELECTED_BG} !important`,
-                        color: `${DATE_RANGE_CONSTANTS.DATE_SELECTED_TEXT} !important`,
+                        backgroundColor: `${K.DATE_SELECTED_BG} !important`,
+                        color: `${K.DATE_SELECTED_TEXT} !important`,
                       }),
                       "&.Mui-selected": {
-                        backgroundColor: `${DATE_RANGE_CONSTANTS.DATE_SELECTED_BG} !important`,
-                        color: `${DATE_RANGE_CONSTANTS.DATE_SELECTED_TEXT} !important`,
+                        backgroundColor: `${K.DATE_SELECTED_BG} !important`,
+                        color: `${K.DATE_SELECTED_TEXT} !important`,
                         "&:hover": {
-                          backgroundColor: "#4A14C7 !important",
+                          backgroundColor: `${K.DATE_SELECTED_HOVER_BG} !important`,
                         },
                       },
                       "&:hover": {
-                        backgroundColor: "#F3E8FF !important",
-                        color: `${DATE_RANGE_CONSTANTS.DATE_SELECTED_BG} !important`,
+                        backgroundColor: `${K.DATE_HOVER_BG} !important`,
+                        color: `${K.DATE_HOVER_TEXT} !important`,
                       },
                     },
                   };
@@ -393,10 +401,10 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
                   sx: {
                     fontSize: "14px !important",
                     "&.Mui-selected": {
-                      backgroundColor: `${DATE_RANGE_CONSTANTS.DATE_SELECTED_BG} !important`,
-                      color: `${DATE_RANGE_CONSTANTS.DATE_SELECTED_TEXT} !important`,
+                      backgroundColor: `${K.DATE_SELECTED_BG} !important`,
+                      color: `${K.DATE_SELECTED_TEXT} !important`,
                       "&:hover": {
-                        backgroundColor: "#4A14C7 !important",
+                        backgroundColor: `${K.DATE_SELECTED_HOVER_BG} !important`,
                       },
                     },
                   },
