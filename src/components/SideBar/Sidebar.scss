@@ -1,17 +1,13 @@
-$brand-primary: #5C17E5;
-$background-secondary: #F6F8FB;
-
+// Colours and item states live in SideBar.tsx (Elemed brand tokens).
 .sidebar {
   height: 100vh;
-  background-color: $brand-primary;
-  border-radius: 0 24px 24px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   overflow: hidden;
   box-sizing: border-box;
   padding-top: 14px;
-  
+
   pointer-events: auto;
   transition: width 0.08s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.08s cubic-bezier(0.4, 0, 0.2, 1), max-width 0.08s cubic-bezier(0.4, 0, 0.2, 1);
   will-change: width;
@@ -19,98 +15,9 @@ $background-secondary: #F6F8FB;
   @media (max-width: 768px) {
     position: fixed;
     z-index: 1000;
-    border-radius: 0;
   }
 }
 
 .sidebar-item {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 16px;
-  margin: 0;
-  padding: 0;
-  transition: background 0.2s, opacity 0.2s;
-  position: relative; 
-
-  .MuiIconButton-root {
-    padding: 0;
-    border-radius: 0;
-    color: white;
-  }
-
-  img {
-    display: block;
-    transition: transform 0.2s ease;
-  }
-
-  svg {
-    fill: white !important;
-    color: white !important;
-    filter: invert(100%) brightness(100%);
-    transition: transform 0.2s ease;
-    path, polygon, circle, rect {
-      fill: white !important;
-      stroke: white !important;
-    }
-  }
-
-  .MuiSvgIcon-root {
-    fill: white !important;
-    color: white !important;
-    filter: none !important;
-    path, polygon, circle, rect {
-      fill: white !important;
-      stroke: white !important;
-    }
-  }
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.08);
-  }
-}
-
-.sidebar-item-active {
-  position: relative;
-  background: rgba(74, 18, 196, 0.7) !important;
-  
-  &::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 4px;
-    height: 60%;
-    background: white;
-    border-radius: 0 4px 4px 0;
-    z-index: 1;
-  }
-
-  // Optional: Slight scale effect on icon
-  img, svg {
-    transform: scale(1.1);
-    transition: transform 0.2s ease;
-  }
-}
-
-.settings-icon-border {
-  border: 2px solid $background-secondary;
-  border-radius: 50%;
-  padding: 4px;
-  box-sizing: content-box;
-
-  .MuiIconButton-root {
-    color: white;
-  }
-
-  svg {
-    fill: white !important;
-    filter: invert(100%) brightness(100%);
-    path, polygon, circle, rect {
-      fill: white !important;
-    }
-  }
+  transition: background-color 0.15s, color 0.15s;
 }

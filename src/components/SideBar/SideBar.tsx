@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from 'react-redux';
 import { List, ListItem, ListItemIcon, ListItemText } from "@mui/material";
 import ArrowIcon from '../../assets/Arrow.svg';
-import ElemedLogo from '../../assets/ElemedLogo.svg';
+import ElemedLogo from '../../assets/brand/elemed-icon-tile-iris700.svg';
 import CheckBoxIcon from '../../assets/CheckBox.svg';
 import GearIcon from '../../assets/Gear.svg';
 import GroupIcon from '../../assets/Group.svg';
@@ -26,6 +26,26 @@ import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
 import { ADMIN_LABELS } from '../../config/label/Admin.labels';
 import { MODULES, ALL_MODULE_KEYS, ModuleKey } from '../../config/modules.config';
 import { selectOrganization, selectActiveModules, selectOrgLoaded } from '../../redux/slices/orgSlice';
+import { focusOutline } from '../../theme/brandTheme';
+import { brandColors as c, brandFontFamily } from '../../theme/brandTokens';
+
+// Single-colour SVG asset drawn in the current text colour, so it follows the
+// item's rest / hover / active colour like the MUI icons do.
+const MaskIcon: React.FC<{ src: string; width: string; height: string }> = ({ src, width, height }) => (
+  <Box
+    component="span"
+    aria-hidden="true"
+    sx={{
+      display: 'block',
+      width,
+      height,
+      flexShrink: 0,
+      backgroundColor: 'currentColor',
+      mask: `url("${src}") center / contain no-repeat`,
+      WebkitMask: `url("${src}") center / contain no-repeat`,
+    }}
+  />
+);
 interface SidebarItem {
   id: string;
   icon: string | React.ReactNode;
@@ -37,27 +57,6 @@ interface SidebarItem {
   route?: string;
   isComponent?: boolean;
 }
-
-const WhiteIcon: React.FC<{ children: React.ReactElement }> = ({ children }) => (
-  <Box
-    sx={{
-      color: 'white',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      '& svg': {
-        fill: 'white !important',
-        color: 'white !important',
-        '& path, & circle, & rect, & polygon': {
-          fill: 'white !important',
-          stroke: 'white !important'
-        }
-      }
-    }}
-  >
-    {children}
-  </Box>
-);
 
 // Home is always present regardless of active modules. The remaining non-admin
 // items are derived from the org's active modules (see MODULES registry).
@@ -115,18 +114,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
 
   // Order, labels and icons mirror the AdminDashboard tiles (tiles are canonical).
   const adminItems: SidebarItem[] = useMemo(() => [
-    { id: 'admin-home', icon: <WhiteIcon><LocalPharmacyOutlinedIcon sx={{ fontSize: 24 }} /></WhiteIcon>, alt: 'Pharmacist access', label: 'Pharmacist access', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/dashboard', isComponent: true },
-    { id: 'admin-users', icon: <WhiteIcon><PeopleAltIcon sx={{ fontSize: 24 }} /></WhiteIcon>, alt: 'User Account Management', label: 'User Account Management', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/users', isComponent: true },
-    { id: 'admin-reports', icon: <WhiteIcon><BarChartIcon sx={{ fontSize: 24 }} /></WhiteIcon>, alt: 'Reports', label: 'Reports', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/reports', isComponent: true },
-    { id: 'admin-master', icon: <WhiteIcon><StorageIcon sx={{ fontSize: 24 }} /></WhiteIcon>, alt: 'Master', label: 'Master', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/master', isComponent: true },
-    { id: 'admin-inventory-adjustment', icon: <WhiteIcon><InventoryIcon sx={{ fontSize: 24 }} /></WhiteIcon>, alt: 'Inventory Adjustment', label: 'Inventory Adjustment', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/inventory-adjustment', isComponent: true },
-    { id: 'admin-historical-data', icon: <WhiteIcon><FolderOpenOutlinedIcon sx={{ fontSize: 24 }} /></WhiteIcon>, alt: 'Historical Data', label: 'Historical Data', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/historical-data', isComponent: true },
-    { id: 'admin-credit', icon: <WhiteIcon><AccountBalanceWalletOutlinedIcon sx={{ fontSize: 24 }} /></WhiteIcon>, alt: ADMIN_LABELS.SECTIONS.SUPPLIER_CREDIT.TITLE, label: ADMIN_LABELS.SECTIONS.SUPPLIER_CREDIT.TITLE, iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/supplier-credit', isComponent: true },
+    { id: 'admin-home', icon: <LocalPharmacyOutlinedIcon sx={{ fontSize: 24 }} />, alt: 'Pharmacist access', label: 'Pharmacist access', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/dashboard', isComponent: true },
+    { id: 'admin-users', icon: <PeopleAltIcon sx={{ fontSize: 24 }} />, alt: 'User Account Management', label: 'User Account Management', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/users', isComponent: true },
+    { id: 'admin-reports', icon: <BarChartIcon sx={{ fontSize: 24 }} />, alt: 'Reports', label: 'Reports', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/reports', isComponent: true },
+    { id: 'admin-master', icon: <StorageIcon sx={{ fontSize: 24 }} />, alt: 'Master', label: 'Master', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/master', isComponent: true },
+    { id: 'admin-inventory-adjustment', icon: <InventoryIcon sx={{ fontSize: 24 }} />, alt: 'Inventory Adjustment', label: 'Inventory Adjustment', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/inventory-adjustment', isComponent: true },
+    { id: 'admin-historical-data', icon: <FolderOpenOutlinedIcon sx={{ fontSize: 24 }} />, alt: 'Historical Data', label: 'Historical Data', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/historical-data', isComponent: true },
+    { id: 'admin-credit', icon: <AccountBalanceWalletOutlinedIcon sx={{ fontSize: 24 }} />, alt: ADMIN_LABELS.SECTIONS.SUPPLIER_CREDIT.TITLE, label: ADMIN_LABELS.SECTIONS.SUPPLIER_CREDIT.TITLE, iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/supplier-credit', isComponent: true },
     ...(showCompliance
-      ? [{ id: 'admin-compliance', icon: <WhiteIcon><VerifiedUserOutlinedIcon sx={{ fontSize: 24 }} /></WhiteIcon>, alt: 'Compliance', label: 'Compliance', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/compliance', isComponent: true }]
+      ? [{ id: 'admin-compliance', icon: <VerifiedUserOutlinedIcon sx={{ fontSize: 24 }} />, alt: 'Compliance', label: 'Compliance', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/compliance', isComponent: true }]
       : []),
-    { id: 'admin-audit', icon: <WhiteIcon><DescriptionIcon sx={{ fontSize: 24 }} /></WhiteIcon>, alt: 'User Activity Log', label: 'User Activity Log', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/audit', isComponent: true },
-    { id: 'admin-settings', icon: <WhiteIcon><SettingsOutlinedIcon sx={{ fontSize: 24 }} /></WhiteIcon>, alt: 'System Settings', label: 'System Settings', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/settings', isComponent: true },
+    { id: 'admin-audit', icon: <DescriptionIcon sx={{ fontSize: 24 }} />, alt: 'User Activity Log', label: 'User Activity Log', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/audit', isComponent: true },
+    { id: 'admin-settings', icon: <SettingsOutlinedIcon sx={{ fontSize: 24 }} />, alt: 'System Settings', label: 'System Settings', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/settings', isComponent: true },
   ], [showCompliance]);
 
   const sidebarItems = useMemo(() => {
@@ -173,7 +172,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
           overflow: 'hidden',
           overflowX: 'hidden',
           flexShrink: 0,
-          backgroundColor: '#5C17E5',
+          backgroundColor: c.white,
+          borderRight: `1px solid ${c.line}`,
+          boxSizing: 'border-box',
+          fontFamily: brandFontFamily,
           paddingTop: '0.625rem', // 10px = 0.625rem
           zIndex: 100,
           position: 'fixed',
@@ -184,12 +186,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
           flexDirection: 'column',
           alignItems: 'flex-start',
           gap: 0,
-          color: 'white',
+          color: c.slate,
           transition: "width 0.08s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.08s cubic-bezier(0.4, 0, 0.2, 1), max-width 0.08s cubic-bezier(0.4, 0, 0.2, 1)",
           willChange: 'width',
           contain: 'layout style paint',
           pointerEvents: 'auto',
-          boxShadow: open ? '0.125rem 0 0.5rem rgba(0, 0, 0, 0.1)' : 'none', // 2px = 0.125rem, 8px = 0.5rem
+          boxShadow: 'none',
         }}
       >
         <Box
@@ -200,8 +202,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
             padding: '0.25rem',
             width: open ? 'calc(100% - 1rem)' : 'calc(100% - 0.5rem)',
             margin: '0 auto 0.75rem auto',
-            backgroundColor: 'white',
-            borderRadius: '8px',
+            borderRadius: '12px',
             cursor: 'pointer',
             justifyContent: open ? 'flex-start' : 'center',
           }}
@@ -230,12 +231,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
             <Typography
               variant="subtitle1"
               sx={{
-                fontSize: '0.75rem',
+                fontFamily: brandFontFamily,
+                fontSize: '0.8125rem',
                 fontWeight: 700,
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
+                textOverflow: 'ellipsis',
                 lineHeight: '1.2',
-                color: '#5C17E5'
+                color: c.ink
               }}
             >
               {organization.name}
@@ -248,6 +251,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
           <React.Fragment key={item.id}>
             <ListItem
               button
+              aria-label={item.label}
+              aria-current={activeItemId === item.id ? 'page' : undefined}
               onClick={() => {
                 setActiveItemId(item.id)
                 if (item.route) {
@@ -258,39 +263,30 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
               }}
               className={`sidebar-item ${activeItemId === item.id ? 'sidebar-item-active' : ''}`}
               sx={{
-                padding: "8px 16px",
-                color: "white",
-                display: "flex",
-                alignItems: "center",
-                '&:hover': {
-                  backgroundColor: activeItemId === item.id ? "rgba(74, 18, 196, 0.8)" : "rgba(255,255,255,0.1)",
-                },
-                marginBottom: 0,
+                // An 8px inset pill: 44px wide when collapsed, so the 24px icon sits centred.
+                width: 'calc(100% - 16px)',
+                mx: '8px',
+                mb: '2px',
+                minHeight: '44px',
+                padding: '8px 10px',
+                borderRadius: '12px',
+                display: 'flex',
+                alignItems: 'center',
                 position: 'relative',
+                color: activeItemId === item.id ? c.iris700 : c.slate,
+                backgroundColor: activeItemId === item.id ? c.iris100 : 'transparent',
+                '&:hover': {
+                  backgroundColor: activeItemId === item.id ? c.iris100 : c.iris50,
+                  color: activeItemId === item.id ? c.iris700 : c.ink,
+                },
+                '&.Mui-focusVisible': { ...focusOutline, outlineOffset: '-2px' },
               }}
             >
-              <ListItemIcon
-                sx={{
-                  minWidth: "40px",
-                  color: "white",
-                  '& svg': {
-                    color: 'white !important',
-                    fill: 'white !important',
-                    '& path, & circle, & rect, & polygon': {
-                      fill: 'white !important',
-                      stroke: 'white !important'
-                    }
-                  }
-                }}
-              >
+              <ListItemIcon sx={{ minWidth: '36px', color: 'inherit' }}>
                 {item.isComponent ? (
                   item.icon
                 ) : (
-                  <img
-                    src={item.icon as string}
-                    alt={item.alt}
-                    style={{ width: item.iconWidth, height: item.iconHeight }}
-                  />
+                  <MaskIcon src={item.icon as string} width={item.iconWidth} height={item.iconHeight} />
                 )}
               </ListItemIcon>
 
@@ -298,9 +294,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
                 <ListItemText
                   primary={item.label}
                   primaryTypographyProps={{
+                    fontFamily: brandFontFamily,
                     fontSize: "14px",
-                    fontWeight: 400,
-                    lineHeight: 1.25,
+                    fontWeight: activeItemId === item.id ? 600 : 500,
+                    lineHeight: 1.3,
                   }}
                   sx={{
                     my: 0,
@@ -315,8 +312,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
               <Divider
                 sx={{
                   width: "100%",
-                  backgroundColor: "#CBD4E166",
-                  margin: "4px 0",
+                  borderColor: c.line,
+                  margin: "6px 0",
                 }}
               />
             )}
@@ -338,12 +335,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
         >
           {open ? (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <img src={ThunderIcon} alt="Elemed" style={{ width: '16px', height: '16px', filter: 'brightness(0) invert(1)', opacity: 0.7 }} />
+              <MaskIcon src={ThunderIcon} width="16px" height="16px" />
               <Typography
                 sx={{
                   fontSize: '0.75rem',
                   fontWeight: 400,
-                  color: 'rgba(255, 255, 255, 0.7)',
+                  fontFamily: brandFontFamily,
+                  color: c.slate,
                   textAlign: 'center',
                   whiteSpace: 'nowrap',
                 }}
@@ -352,7 +350,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
               </Typography>
             </Box>
           ) : (
-            <img src={ThunderIcon} alt="Elemed" style={{ width: '20px', height: '20px', filter: 'brightness(0) invert(1)', opacity: 0.7 }} />
+            <MaskIcon src={ThunderIcon} width="20px" height="20px" />
           )}
         </Box>
       </Box>

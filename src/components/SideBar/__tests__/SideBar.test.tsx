@@ -8,6 +8,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { MemoryRouter } from 'react-router-dom';
 import { Sidebar } from '../SideBar';
+import { brandColors } from '../../../theme/brandTokens';
 
 const theme = createTheme();
 
@@ -101,6 +102,27 @@ describe('Sidebar', () => {
 
       // Pharmacist Master route is /master, NOT /admin/master.
       expect(navigateSpy).toHaveBeenCalledWith('/master');
+    });
+  });
+
+  describe('active item', () => {
+    it('marks only the current route as the page, in iris-700 on iris-100', () => {
+      renderSidebar('/inventory');
+
+      const active = screen.getByRole('button', { name: 'Inventory' });
+      expect(active).toHaveAttribute('aria-current', 'page');
+      expect(active).toHaveStyle({ backgroundColor: brandColors.iris100, color: brandColors.iris700 });
+
+      const rest = screen.getByRole('button', { name: 'Home' });
+      expect(rest).not.toHaveAttribute('aria-current');
+      expect(rest).toHaveStyle({ color: brandColors.slate });
+    });
+
+    it('marks the admin item for a nested admin route', () => {
+      renderSidebar('/admin/reports/sales-tax');
+
+      expect(screen.getByRole('button', { name: 'Reports' })).toHaveAttribute('aria-current', 'page');
+      expect(screen.getAllByRole('button').filter((el) => el.getAttribute('aria-current') === 'page')).toHaveLength(1);
     });
   });
 });

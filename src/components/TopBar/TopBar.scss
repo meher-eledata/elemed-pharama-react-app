@@ -1,14 +1,29 @@
+// Elemed brand tokens (src/theme/brandTokens.ts).
+$ink: #1E1B2E;
+$slate: #5E5B70;
+$line: #E7E5EF;
+$iris-50: #F5F4FE;
+$iris-700: #4A3FC0;
+$brand-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+@mixin focus-ring {
+    outline: 2px solid $iris-700;
+    outline-offset: 2px;
+}
+
 .topbar-container {
     height: 60px;
     background-color: #fff;
+    font-family: $brand-font;
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 0 20px;
-    border-radius: 8px;
     margin-bottom: 20px;
-    border-bottom: 1px solid #F6F8FB;
-    width: 100%;
+    border-bottom: 1px solid $line;
+    // Reach back over the layout's 0.5rem gutter so the bottom border meets the sidebar's.
+    margin-left: -0.5rem;
+    width: calc(100% + 0.5rem);
     box-sizing: border-box;
     flex-wrap: wrap;
     gap: 16px;
@@ -37,8 +52,8 @@
 .notification-icon-button {
     width: 40px;
     height: 40px;
-    border-radius: 16px;
-    border: 1px solid #E0E0E0;
+    border-radius: 12px;
+    border: 1px solid $line;
     background-color: #FFFFFF;
     display: flex;
     justify-content: center;
@@ -47,8 +62,16 @@
     box-sizing: border-box;
     min-width: 40px;
 
+    &:hover {
+        background-color: $iris-50;
+    }
+
+    &.Mui-focusVisible {
+        @include focus-ring;
+    }
+
     .notification-icon {
-        color: #555; 
+        color: $slate;
         font-size: 24px;
     }
 }
@@ -58,6 +81,17 @@
     align-items: center;
     cursor: pointer;
     gap: 8px;
+    padding: 4px;
+    border-radius: 12px;
+
+    &:hover {
+        background-color: $iris-50;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $iris-700;
+        outline-offset: 0;
+    }
 
     .user-avatar {
         width: 40px;
@@ -68,11 +102,11 @@
     }
 
     .user-name {
-        font-weight: 400; 
-        font-size: 16px;
+        font-family: $brand-font;
+        font-weight: 500;
+        font-size: 15px;
         line-height: 1.5;
-        letter-spacing: 0%; 
-        color: #303030; 
+        color: $ink;
         display: flex;
         align-items: center;
         padding: 0 10px;
@@ -80,12 +114,13 @@
     }
 
     .dropdown-arrow-button {
-        padding: 2px; 
+        padding: 2px;
+        color: $slate;
 
         .dropdown-arrow-icon {
             width: 8.89px;
             height: 12.4px;
-            color: #303030; 
+            color: $slate;
             margin-left: 0;
             padding: 0;
             margin-top: 2px;

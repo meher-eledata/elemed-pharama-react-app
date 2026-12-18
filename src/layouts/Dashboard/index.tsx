@@ -1,5 +1,6 @@
 
 import React, { useState } from "react";
+import '../../theme/fonts';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from '../../components/SideBar/SideBar';
 import { TopBar } from '../../components/TopBar/TopBar';

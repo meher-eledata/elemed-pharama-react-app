@@ -48,6 +48,7 @@ import {
   notificationTypeFilters,
 } from "../../config/constants/Notifications.constants";
 import { extractErrorMessage } from "../../utils/errorUtils";
+import { brandColors as c, brandFontFamily, brandShadow } from "../../theme/brandTokens";
 
 import "./TopBar.scss";
 
@@ -158,6 +159,14 @@ export const TopBar: React.FC<TopBarProps> = ({ name: propName, initials, onTogg
 
   const handleClose = () => {
     setAnchorEl(null);
+  };
+
+  // The profile trigger is a Box, so give it the keyboard behaviour of a button.
+  const handleProfileKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      setAnchorEl(event.currentTarget);
+    }
   };
 
   const handleAlertsOpen = (event: React.MouseEvent<HTMLElement>) => {
@@ -274,7 +283,12 @@ export const TopBar: React.FC<TopBarProps> = ({ name: propName, initials, onTogg
           {/* Capped at 9 (so never wider than "9+") and anchored to the icon's
               rectangular corner rather than a circular overlap — a "99+" badge
               overlapping circularly covered all but a sliver of the bell. */}
-          <Badge badgeContent={unreadCount} color="error" max={9}>
+          <Badge
+            badgeContent={unreadCount}
+            color="error"
+            max={9}
+            sx={{ "& .MuiBadge-badge": { bgcolor: c.danger700, fontFamily: brandFontFamily, fontWeight: 600 } }}
+          >
             <NotificationsNoneOutlinedIcon className="notification-icon" />
           </Badge>
         </IconButton>
@@ -579,16 +593,19 @@ export const TopBar: React.FC<TopBarProps> = ({ name: propName, initials, onTogg
           aria-controls={open ? "user-menu" : undefined}
           aria-haspopup="true"
           aria-expanded={open ? "true" : undefined}
+          tabIndex={0}
           onClick={handleClick}
+          onKeyDown={handleProfileKeyDown}
           sx={{ cursor: 'pointer' }}
         >
           <Avatar
             alt={displayName}
             className="user-avatar"
             sx={{
-              backgroundColor: '#5C17E5',
-              color: 'white',
-              fontWeight: 'bold',
+              backgroundColor: c.iris100,
+              color: c.iris700,
+              fontFamily: brandFontFamily,
+              fontWeight: 600,
               fontSize: '14px',
               borderRadius: '50%', // Ensures perfect circle
               width: 40,
@@ -620,12 +637,34 @@ export const TopBar: React.FC<TopBarProps> = ({ name: propName, initials, onTogg
           MenuListProps={{
             "aria-labelledby": "user-button",
           }}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+          transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+          slotProps={{
+            paper: {
+              sx: {
+                mt: 1,
+                minWidth: 180,
+                borderRadius: '12px',
+                border: `1px solid ${c.line}`,
+                boxShadow: brandShadow.card,
+                '& .MuiMenuItem-root': {
+                  fontFamily: brandFontFamily,
+                  fontSize: '14px',
+                  fontWeight: 500,
+                  color: c.ink,
+                  minHeight: 40,
+                  '&:hover': { backgroundColor: c.iris50 },
+                  '&.Mui-focusVisible': { backgroundColor: c.iris50 },
+                },
+              },
+            },
+          }}
         >
           {isAdmin && (
             <MenuItem onClick={handleAdminAccess}>Admin Access</MenuItem>
           )}
           <MenuItem onClick={() => { handleClose(); navigate('/profile'); }}>Profile</MenuItem>
-          <MenuItem onClick={handleLogout}>Logout</MenuItem>
+          <MenuItem onClick={handleLogout}>Log out</MenuItem>
         </Menu>
       </Box>
     </Box>

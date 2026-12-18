@@ -95,7 +95,7 @@ const renderTopBar = () =>
 
 const openMenuAndClickLogout = () => {
   fireEvent.click(screen.getByText('Pat Lee'));
-  fireEvent.click(screen.getByText('Logout'));
+  fireEvent.click(screen.getByText('Log out'));
 };
 
 beforeEach(() => {
@@ -132,6 +132,22 @@ describe('TopBar — logout calls the server endpoint', () => {
 });
 
 
+describe('TopBar — profile menu', () => {
+  it('labels the sign-out item "Log out" (brand copy)', () => {
+    renderTopBar();
+    fireEvent.click(screen.getByText('Pat Lee'));
+    expect(screen.getByRole('menuitem', { name: 'Log out' })).toBeInTheDocument();
+    expect(screen.queryByText('Logout')).not.toBeInTheDocument();
+  });
+
+  it('opens from the keyboard (Enter) on the focusable profile trigger', () => {
+    renderTopBar();
+    const trigger = screen.getByRole('button', { name: /Pat Lee/ });
+    expect(trigger).toHaveAttribute('tabindex', '0');
+    fireEvent.keyDown(trigger, { key: 'Enter' });
+    expect(screen.getByRole('menuitem', { name: 'Profile' })).toBeInTheDocument();
+  });
+});
 describe('TopBar — notification centre bell', () => {
   const notification = (over: Record<string, any>) => ({
     id: 1,

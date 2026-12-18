@@ -1,5 +1,4 @@
 import React from 'react';
-import { Box } from '@mui/material';
 import StorageIcon from '@mui/icons-material/Storage';
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
 import DollarIcon from '../assets/Dollor.svg';
@@ -24,31 +23,6 @@ export interface SidebarItem {
   isComponent?: boolean;
 }
 
-// Local copy of SideBar.tsx's WhiteIcon wrapper so the Master icon renders
-// pixel-identically when sourced from the registry.
-const WhiteIcon: React.FC<{ children: React.ReactElement }> = ({ children }) => (
-  React.createElement(
-    Box,
-    {
-      sx: {
-        color: 'white',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        '& svg': {
-          fill: 'white !important',
-          color: 'white !important',
-          '& path, & circle, & rect, & polygon': {
-            fill: 'white !important',
-            stroke: 'white !important',
-          },
-        },
-      },
-    },
-    children,
-  )
-);
-
 export interface ModuleDefinition {
   key: ModuleKey;
   label: string;
@@ -66,7 +40,7 @@ export const MODULES: Record<ModuleKey, ModuleDefinition> = {
       { id: 'dollar', icon: DollarIcon, alt: 'Dollar', label: 'Sales', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/sales' },
       { id: 'box', icon: BoxIcon, alt: 'Box', label: 'Inventory', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/inventory' },
       { id: 'mail', icon: MailIcon, alt: 'Mail', label: 'Receive Stock', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/receive' },
-      { id: 'master', icon: React.createElement(WhiteIcon, null, React.createElement(StorageIcon, { sx: { fontSize: 24 } })), alt: 'Master', label: 'Master', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/master', isComponent: true },
+      { id: 'master', icon: React.createElement(StorageIcon, { sx: { fontSize: 24 } }), alt: 'Master', label: 'Master', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/master', isComponent: true },
     ],
   },
   // Mirrors backend config/modules.js — `compliance` is in DEFAULT_MODULES, so
@@ -76,7 +50,7 @@ export const MODULES: Record<ModuleKey, ModuleDefinition> = {
     label: 'Compliance',
     description: 'Licences, renewals and expiry reminders',
     sidebarItems: [
-      { id: 'compliance', icon: React.createElement(WhiteIcon, null, React.createElement(VerifiedUserOutlinedIcon, { sx: { fontSize: 24 } })), alt: 'Compliance', label: 'Compliance', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/compliance', isComponent: true },
+      { id: 'compliance', icon: React.createElement(VerifiedUserOutlinedIcon, { sx: { fontSize: 24 } }), alt: 'Compliance', label: 'Compliance', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/compliance', isComponent: true },
     ],
   },
   inpatient: {
