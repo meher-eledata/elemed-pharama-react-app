@@ -76,23 +76,32 @@ $brand-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-ser
     }
 }
 
-.user-profile {
+// The profile trigger is a native button (MUI ButtonBase): `button.` outranks
+// ButtonBase's own single-class reset, and the button chrome is cleared.
+button.user-profile {
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     cursor: pointer;
     gap: 8px;
     padding: 4px;
+    border: 0;
     border-radius: 12px;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
 
     &:hover {
         background-color: $iris-50;
     }
 
-    &:focus-visible {
-        outline: 2px solid $iris-700;
-        outline-offset: 0;
+    &.Mui-focusVisible {
+        @include focus-ring;
     }
+}
 
+.user-profile {
     .user-avatar {
         width: 40px;
         height: 40px;
@@ -113,18 +122,10 @@ $brand-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-ser
         white-space: nowrap;
     }
 
-    .dropdown-arrow-button {
+    .dropdown-arrow-icon {
+        box-sizing: content-box;
         padding: 2px;
         color: $slate;
-
-        .dropdown-arrow-icon {
-            width: 8.89px;
-            height: 12.4px;
-            color: $slate;
-            margin-left: 0;
-            padding: 0;
-            margin-top: 2px;
-        }
     }
 }
 

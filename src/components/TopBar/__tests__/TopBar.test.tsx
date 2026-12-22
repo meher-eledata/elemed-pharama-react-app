@@ -2,6 +2,7 @@ global.structuredClone = (val: any) => JSON.parse(JSON.stringify(val));
 
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
@@ -70,6 +71,9 @@ jest.mock('../../../redux/slices/notificationsApi', () => ({
 
 import { TopBar } from '../TopBar';
 import { notificationTypeLabel } from '../../../config/label/Notifications.labels';
+import { TOPBAR_LABELS } from '../../../config/label/TopBar.labels';
+
+const { USER_MENU } = TOPBAR_LABELS;
 
 const createStore = () =>
   configureStore({
@@ -95,7 +99,7 @@ const renderTopBar = () =>
 
 const openMenuAndClickLogout = () => {
   fireEvent.click(screen.getByText('Pat Lee'));
-  fireEvent.click(screen.getByText('Log out'));
+  fireEvent.click(screen.getByText(USER_MENU.LOG_OUT));
 };
 
 beforeEach(() => {
@@ -136,16 +140,41 @@ describe('TopBar — profile menu', () => {
   it('labels the sign-out item "Log out" (brand copy)', () => {
     renderTopBar();
     fireEvent.click(screen.getByText('Pat Lee'));
-    expect(screen.getByRole('menuitem', { name: 'Log out' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: USER_MENU.LOG_OUT })).toBeInTheDocument();
     expect(screen.queryByText('Logout')).not.toBeInTheDocument();
   });
 
-  it('opens from the keyboard (Enter) on the focusable profile trigger', () => {
+  it('uses a native button trigger that reports the menu state', async () => {
+    const user = userEvent.setup();
     renderTopBar();
     const trigger = screen.getByRole('button', { name: /Pat Lee/ });
-    expect(trigger).toHaveAttribute('tabindex', '0');
-    fireEvent.keyDown(trigger, { key: 'Enter' });
-    expect(screen.getByRole('menuitem', { name: 'Profile' })).toBeInTheDocument();
+    expect(trigger.tagName).toBe('BUTTON');
+    expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('opens from the keyboard (Enter) on the profile trigger', async () => {
+    const user = userEvent.setup();
+    renderTopBar();
+    screen.getByRole('button', { name: /Pat Lee/ }).focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('menuitem', { name: USER_MENU.PROFILE })).toBeInTheDocument();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  // Space activates a button on keyup. user-event sends that keyup to whatever
+  // is focused by then, so if the menu opened on keydown the keyup would land on
+  // (and click) the auto-focused first item, navigating away.
+  it('opens from the keyboard (Space) without activating the first menu item', async () => {
+    const user = userEvent.setup();
+    renderTopBar();
+    screen.getByRole('button', { name: /Pat Lee/ }).focus();
+    await user.keyboard(' ');
+    expect(screen.getByRole('menuitem', { name: USER_MENU.PROFILE })).toBeInTheDocument();
+    expect(document.activeElement).toHaveTextContent(USER_MENU.PROFILE);
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });
 describe('TopBar — notification centre bell', () => {

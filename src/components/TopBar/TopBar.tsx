@@ -4,6 +4,7 @@ import {
   Typography,
   Avatar,
   Button,
+  ButtonBase,
   IconButton,
   Menu,
   MenuItem,
@@ -47,7 +48,9 @@ import {
   notificationMenuMaxHeight,
   notificationTypeFilters,
 } from "../../config/constants/Notifications.constants";
+import { TOPBAR_LABELS } from "../../config/label/TopBar.labels";
 import { extractErrorMessage } from "../../utils/errorUtils";
+import { focusOutline } from "../../theme/brandTheme";
 import { brandColors as c, brandFontFamily, brandShadow } from "../../theme/brandTokens";
 
 import "./TopBar.scss";
@@ -161,14 +164,6 @@ export const TopBar: React.FC<TopBarProps> = ({ name: propName, initials, onTogg
     setAnchorEl(null);
   };
 
-  // The profile trigger is a Box, so give it the keyboard behaviour of a button.
-  const handleProfileKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      setAnchorEl(event.currentTarget);
-    }
-  };
-
   const handleAlertsOpen = (event: React.MouseEvent<HTMLElement>) => {
     setAlertsAnchorEl(event.currentTarget);
     setNotificationsError(null);
@@ -268,7 +263,7 @@ export const TopBar: React.FC<TopBarProps> = ({ name: propName, initials, onTogg
   };
 
   return (
-    <Box className="topbar-container">
+    <Box component="header" className="topbar-container">
       <Box className="left-controls" sx={{ display: 'flex', alignItems: 'center' }}>
       </Box>
       <Box className="right-controls" sx={{ marginLeft: "auto" }}>
@@ -276,8 +271,9 @@ export const TopBar: React.FC<TopBarProps> = ({ name: propName, initials, onTogg
           className="notification-icon-button"
           aria-label={NOTIFICATION_LABELS.ARIA_LABEL}
           aria-controls={alertsOpen ? "notifications-menu" : undefined}
-          aria-haspopup="true"
-          aria-expanded={alertsOpen ? "true" : undefined}
+          aria-haspopup="menu"
+          aria-expanded={alertsOpen}
+          disableFocusRipple
           onClick={handleAlertsOpen}
         >
           {/* Capped at 9 (so never wider than "9+") and anchored to the icon's
@@ -586,19 +582,21 @@ export const TopBar: React.FC<TopBarProps> = ({ name: propName, initials, onTogg
           ) : null}
         </Menu>
 
-        <Box
+        {/* A native button: Enter/Space open the menu on the browser's own
+            activation, so the Space keyup can't land on (and click) the first item. */}
+        <ButtonBase
+          component="button"
+          type="button"
           className="user-profile"
           id="user-button"
-          role="button"
           aria-controls={open ? "user-menu" : undefined}
-          aria-haspopup="true"
-          aria-expanded={open ? "true" : undefined}
-          tabIndex={0}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          disableRipple
           onClick={handleClick}
-          onKeyDown={handleProfileKeyDown}
-          sx={{ cursor: 'pointer' }}
         >
           <Avatar
+            component="span"
             alt={displayName}
             className="user-avatar"
             sx={{
@@ -614,19 +612,12 @@ export const TopBar: React.FC<TopBarProps> = ({ name: propName, initials, onTogg
           >
             {initials || getInitials(displayName)}
           </Avatar>
-          <Typography variant="body1" className="user-name">
+          <Typography variant="body1" component="span" className="user-name">
             {displayName}
           </Typography>
-          <IconButton
-            size="small"
-            className="dropdown-arrow-button"
-            tabIndex={-1}
-            disableRipple
-          >
-            <KeyboardArrowDownIcon />
-          </IconButton>
-        </Box>
-        {/* Menu rendered as a sibling (not inside the clickable user-profile Box) so
+          <KeyboardArrowDownIcon className="dropdown-arrow-icon" aria-hidden />
+        </ButtonBase>
+        {/* Menu rendered as a sibling (not inside the user-profile trigger) so
             its portal click/backdrop events don't bubble back into handleClick and
             re-open the menu — this is what allows click-outside (and Escape) to close it. */}
         <Menu
@@ -654,17 +645,19 @@ export const TopBar: React.FC<TopBarProps> = ({ name: propName, initials, onTogg
                   color: c.ink,
                   minHeight: 40,
                   '&:hover': { backgroundColor: c.iris50 },
-                  '&.Mui-focusVisible': { backgroundColor: c.iris50 },
+                  '&.Mui-focusVisible': { backgroundColor: c.iris50, ...focusOutline, outlineOffset: '-2px' },
                 },
               },
             },
           }}
         >
           {isAdmin && (
-            <MenuItem onClick={handleAdminAccess}>Admin Access</MenuItem>
+            <MenuItem onClick={handleAdminAccess}>{TOPBAR_LABELS.USER_MENU.ADMIN_ACCESS}</MenuItem>
           )}
-          <MenuItem onClick={() => { handleClose(); navigate('/profile'); }}>Profile</MenuItem>
-          <MenuItem onClick={handleLogout}>Log out</MenuItem>
+          <MenuItem onClick={() => { handleClose(); navigate('/profile'); }}>
+            {TOPBAR_LABELS.USER_MENU.PROFILE}
+          </MenuItem>
+          <MenuItem onClick={handleLogout}>{TOPBAR_LABELS.USER_MENU.LOG_OUT}</MenuItem>
         </Menu>
       </Box>
     </Box>
