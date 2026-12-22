@@ -176,6 +176,12 @@ describe('next-action banner', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('1 expiring soon')).toBeInTheDocument();
     expect(screen.queryByText('Nothing needs your attention right now.')).not.toBeInTheDocument();
+    // `from` is left to the server's own today: the browser's can be a day ahead
+    // and would drop a row that expires today server-side.
+    const attentionCall = (global.fetch as jest.Mock).mock.calls
+      .map(([input]) => (typeof input === 'string' ? input : input.url))
+      .find(isAttentionWindow);
+    expect(new URL(attentionCall, 'http://x').searchParams.has('from')).toBe(false);
   });
 
   it('summarises overdue, expiring and unfiled items together', async () => {

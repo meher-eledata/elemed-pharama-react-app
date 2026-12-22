@@ -206,11 +206,12 @@ const ComplianceCalendar: React.FC = () => {
   });
 
   // The "needs attention" banner must not depend on the month on screen: it reads
-  // its own window from today far enough ahead to hold every EXPIRING row (see
-  // ATTENTION_HORIZON_DAYS). The date is fixed for the life of the page so the
-  // query key stays stable.
+  // its own window far enough ahead to hold every EXPIRING row (see
+  // ATTENTION_HORIZON_DAYS). `from` is left to the server, whose default is ITS
+  // today — the browser's today can be a day ahead and would drop a row expiring
+  // today server-side. The `to` is fixed for the life of the page so the query key
+  // stays stable.
   const [attentionWindow] = useState(() => ({
-    from: dayjs().format(C.API_DATE_FORMAT),
     to: dayjs().add(C.ATTENTION_HORIZON_DAYS, 'day').format(C.API_DATE_FORMAT),
   }));
   const { currentData: attention, isError: attentionError } =
