@@ -30,6 +30,11 @@ export const COMPLIANCE_CONSTANTS = {
   // DEFAULT_LEAD_DAYS). Only used to colour the "expiring" window on this page —
   // notification severity itself is always taken from the server.
   DEFAULT_LEAD_DAYS: [60, 30, 7],
+  // How far ahead the calendar's "needs attention" banner looks, independent of
+  // the month on screen. A document is EXPIRING once it is inside its largest lead
+  // day, and a lead day may be up to 3650 (the backend's cap), so this window
+  // catches every EXPIRING row whatever the org's reminder settings are.
+  ATTENTION_HORIZON_DAYS: 3650,
 } as const;
 
 // Full URL of the Documents page under either portal. Deep links (notification

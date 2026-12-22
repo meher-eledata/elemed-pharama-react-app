@@ -161,6 +161,14 @@ export const COMPLIANCE_LABELS = {
     NOTHING_OVERDUE: 'Nothing is overdue.',
     ALL_CLEAR: 'Nothing needs your attention right now.',
     NEXT_ACTION: 'Next action',
+    attentionSummary: (overdue: number, expiring: number, missing: number) =>
+      [
+        overdue ? `${overdue} overdue` : '',
+        expiring ? `${expiring} expiring soon` : '',
+        missing ? `${missing} not filed` : '',
+      ]
+        .filter(Boolean)
+        .join(' · '),
     FILE_IT: 'File this document',
     OPEN_DOCUMENT: 'Open document',
     NO_TYPES: 'No document types are set up yet, so there is nothing to track here.',

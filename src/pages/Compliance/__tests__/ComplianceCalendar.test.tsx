@@ -144,3 +144,64 @@ it('tells a pharmacy with no document types to set them up', async () => {
   ).toBeInTheDocument();
   expect(screen.queryByText('Nothing needs your attention right now.')).not.toBeInTheDocument();
 });
+
+// The banner used to count only overdue + missing rows of the MONTH ON SCREEN, so
+// a licence expiring next month read "Nothing needs your attention right now."
+describe('next-action banner', () => {
+  const respond = (body: unknown) => ({
+    ok: true, status: 200, headers: new Headers({ 'content-type': 'application/json' }),
+    json: async () => body, text: async () => JSON.stringify(body), clone() { return this; },
+  }) as any;
+  const empty = (url: string) => {
+    const params = new URL(url, 'http://x').searchParams;
+    return { from: params.get('from'), to: params.get('to'), items: [], missing: [], no_expiry: [] };
+  };
+  // The banner's own window reaches far past the visible month.
+  const isAttentionWindow = (url: string) =>
+    new URL(url, 'http://x').searchParams.get('to') ===
+    dayjs().add(3650, 'day').format('YYYY-MM-DD');
+
+  it('counts an expiring document outside the displayed month', async () => {
+    const nextMonth: ComplianceCalendarItem = {
+      ...base, valid_to: dayjs().add(45, 'day').format('YYYY-MM-DD'), daysUntilExpiry: 45,
+    };
+    global.fetch = jest.fn(async (input: any) => {
+      const url = typeof input === 'string' ? input : input.url;
+      if (url.includes('document-types')) return respond(catalogue);
+      return respond(isAttentionWindow(url) ? { ...empty(url), items: [nextMonth] } : empty(url));
+    }) as any;
+    renderPage();
+    expect(
+      await screen.findByText('Next action: Pharmacy Licence — Expires in 45 days'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('1 expiring soon')).toBeInTheDocument();
+    expect(screen.queryByText('Nothing needs your attention right now.')).not.toBeInTheDocument();
+  });
+
+  it('summarises overdue, expiring and unfiled items together', async () => {
+    renderPage();
+    expect(await screen.findByText('1 overdue · 1 expiring soon · 2 not filed')).toBeInTheDocument();
+    // Lapsed beats unfiled beats expiring.
+    expect(screen.getByText(/Next action: NDPS Licence — Expired 10 days ago/)).toBeInTheDocument();
+  });
+
+  it('never claims all clear while the banner window is still loading', async () => {
+    global.fetch = jest.fn((input: any) => {
+      const url = typeof input === 'string' ? input : input.url;
+      if (url.includes('document-types')) return Promise.resolve(respond(catalogue));
+      return isAttentionWindow(url) ? new Promise(() => {}) : Promise.resolve(respond(empty(url)));
+    }) as any;
+    renderPage();
+    expect(await screen.findByText('Nothing is overdue.')).toBeInTheDocument();
+    expect(screen.queryByText('Nothing needs your attention right now.')).not.toBeInTheDocument();
+  });
+
+  it('says all clear once nothing is overdue, expiring or unfiled', async () => {
+    global.fetch = jest.fn(async (input: any) => {
+      const url = typeof input === 'string' ? input : input.url;
+      return respond(url.includes('document-types') ? catalogue : empty(url));
+    }) as any;
+    renderPage();
+    expect(await screen.findByText('Nothing needs your attention right now.')).toBeInTheDocument();
+  });
+});
