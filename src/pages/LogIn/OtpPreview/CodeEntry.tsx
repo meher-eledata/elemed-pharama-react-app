@@ -2,10 +2,9 @@ import React, { useState } from 'react';
 import { Box, Button, Link } from '@mui/material';
 import AuthHeading from '../shared/AuthHeading';
 import AuthMessage from '../shared/AuthMessage';
-import OtpInput from '../shared/OtpInput';
+import OtpInput, { isOtpComplete } from '../shared/OtpInput';
 import ResendLink from '../shared/ResendLink';
 import { OTP_LABELS } from '../../../config/label/otp.labels';
-import { LOGIN_CONSTANTS } from '../../../config/constants/loginConstants';
 
 interface CodeEntryProps {
   target: string;
@@ -25,7 +24,7 @@ const CodeEntry: React.FC<CodeEntryProps> = ({ target, verifyLabel, changeLabel,
   const [error, setError] = useState('');
 
   const verify = () => {
-    if (onVerified && code.length === LOGIN_CONSTANTS.OTP_LENGTH) return onVerified();
+    if (onVerified && isOtpComplete(code)) return onVerified();
     return setError(onVerified ? OTP_LABELS.CODE_INCOMPLETE : OTP_LABELS.NOT_AVAILABLE);
   };
 
