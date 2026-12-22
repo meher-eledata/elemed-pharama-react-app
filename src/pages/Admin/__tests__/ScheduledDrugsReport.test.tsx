@@ -233,4 +233,63 @@ describe('ScheduledDrugsReport page', () => {
     renderPage();
     expect(screen.queryByText('No Schedule')).not.toBeInTheDocument();
   });
+
+  it('shows no stale rows while a new range or filter is fetching', () => {
+    mockedReports.useGetScheduledDrugsReportQuery.mockReturnValue({
+      data: FIXTURE,
+      currentData: undefined,
+      isError: false,
+      refetch: jest.fn(),
+    });
+    renderPage();
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    expect(screen.queryByText('INV-300')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeDisabled();
+  });
+
+  describe('register completeness warnings', () => {
+    const noAddress = { ...FIXTURE.dispensing[0], line_id: 7002, document_number: 'INV-301', party_address: null };
+    const blankAddress = { ...FIXTURE.dispensing[0], line_id: 7003, document_number: 'INV-302', party_address: '  ' };
+
+    it('counts dispensing rows without an address and marks each one', () => {
+      mockData({ ...FIXTURE, dispensing: [...FIXTURE.dispensing, noAddress, blankAddress] });
+      renderPage();
+      expect(
+        screen.getByText(/^2 of 4 dispensing entries have no patient address\./)
+      ).toBeInTheDocument();
+      expect(screen.getByText('INV-301').closest('tr')).toHaveTextContent('Address missing');
+      expect(screen.getByText('INV-302').closest('tr')).toHaveTextContent('Address missing');
+      expect(screen.getByText('INV-300').closest('tr')).not.toHaveTextContent('Address missing');
+    });
+
+    it('shows no address warning when every dispensing row has one', () => {
+      renderPage();
+      expect(screen.queryByText(/have no patient address/)).not.toBeInTheDocument();
+      expect(screen.queryByText('Address missing')).not.toBeInTheDocument();
+    });
+
+    it('warns about negative balances and styles the negative cells', () => {
+      mockData({
+        ...FIXTURE,
+        balances: [
+          ...FIXTURE.balances,
+          { ...FIXTURE.balances[0], product_id: 12, product_name: 'Cort-S', product_code: 'CORT-S', opening_qty: '-100.00', closing_qty: '-90.00' },
+        ],
+      });
+      renderPage();
+      expect(screen.queryByText(/negative opening or closing balance/)).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByText('Balances'));
+      expect(screen.getByText(/^1 product\(s\) show a negative opening or closing balance/)).toBeInTheDocument();
+      expect(screen.getByText('-100')).toHaveStyle({ color: '#DC2626' });
+      expect(screen.getByText('-90')).toHaveStyle({ color: '#DC2626' });
+      expect(screen.getByText('95')).not.toHaveStyle({ color: '#DC2626' });
+    });
+
+    it('shows no negative-balance warning when every balance is non-negative', () => {
+      renderPage();
+      fireEvent.click(screen.getByText('Balances'));
+      expect(screen.queryByText(/negative opening or closing balance/)).not.toBeInTheDocument();
+    });
+  });
 });

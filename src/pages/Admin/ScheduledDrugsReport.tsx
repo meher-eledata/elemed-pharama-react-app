@@ -64,6 +64,8 @@ const SCHEDULE_FILTER_OPTIONS: FilterSelectOption[] = [
   ...PRODUCT_SCHEDULE_OPTIONS.filter((o) => o.value !== 'NONE'),
 ];
 
+const hasAddress = (r: ScheduledDrugsDispensingRow) => !!r.party_address?.trim();
+
 const sortRows = <T,>(rows: T[], key: string, direction: 'asc' | 'desc'): T[] =>
   [...rows].sort((a, b) => {
     const av = (a as any)[key];
@@ -185,12 +187,40 @@ const ScheduledDrugsReport: React.FC = () => {
     </CellText>
   );
 
+  // Negative stock is impossible, so flag it rather than print it like a real balance.
+  const balanceCell = (qty: number, weight?: number) =>
+    qty < 0 ? (
+      <CellText color={C.COLORS.NEGATIVE} weight={700}>
+        {formatQty(qty)}
+      </CellText>
+    ) : (
+      <CellText weight={weight}>{formatQty(qty)}</CellText>
+    );
+
+  // The statutory register needs a patient address on every dispensing entry. Rows
+  // arrive unpaginated, so the count covers the whole range.
+  const missingAddressCount = dispensingRows.filter((r) => !hasAddress(r)).length;
+  const negativeBalanceCount = balanceRows.filter((r) => r.openingN < 0 || r.closingN < 0).length;
+
   const dispensingColumns: TableColumn<DispensingRow>[] = [
     { key: 'entry_date', header: L.TABLE.DATE, sortable: true, nowrap: true, render: (r) => <CellText>{formatReportDate(r.entry_date)}</CellText> },
     { key: 'typeDisplay', header: L.TABLE.TYPE, sortable: true, nowrap: true, render: (r) => <CellText>{r.typeDisplay}</CellText> },
     { key: 'document_number', header: L.TABLE.DOC_NUMBER, sortable: true, nowrap: true, render: (r) => <CellText>{r.document_number || '-'}</CellText> },
     { key: 'party_name', header: L.TABLE.PATIENT, sortable: true, columnWidth: '160px', render: (r) => <CellText>{r.party_name || '-'}</CellText> },
-    { key: 'party_address', header: L.TABLE.ADDRESS, sortable: true, columnWidth: '200px', render: (r) => <CellText>{r.party_address || '-'}</CellText> },
+    {
+      key: 'party_address',
+      header: L.TABLE.ADDRESS,
+      sortable: true,
+      columnWidth: '200px',
+      render: (r) =>
+        hasAddress(r) ? (
+          <CellText>{r.party_address}</CellText>
+        ) : (
+          <CellText color={C.COLORS.NEGATIVE} weight={600}>
+            {L.ADDRESS_MISSING}
+          </CellText>
+        ),
+    },
     { key: 'doctor_name', header: L.TABLE.DOCTOR, sortable: true, nowrap: true, render: (r) => <CellText>{r.doctor_name || '-'}</CellText> },
     { key: 'product_name', header: L.TABLE.DRUG, sortable: true, columnWidth: '160px', render: (r) => <CellText>{r.product_name || '-'}</CellText> },
     { key: 'schedule', header: L.TABLE.SCHEDULE, sortable: true, nowrap: true, render: (r) => <CellText>{formatSchedule(r.schedule) || '-'}</CellText> },
@@ -213,10 +243,10 @@ const ScheduledDrugsReport: React.FC = () => {
     { key: 'product_name', header: L.TABLE.DRUG, sortable: true, columnWidth: '160px', render: (r) => <CellText>{r.product_name || '-'}</CellText> },
     { key: 'product_code', header: L.TABLE.CODE, sortable: true, nowrap: true, render: (r) => <CellText>{r.product_code || '-'}</CellText> },
     { key: 'schedule', header: L.TABLE.SCHEDULE, sortable: true, nowrap: true, render: (r) => <CellText>{formatSchedule(r.schedule) || '-'}</CellText> },
-    { key: 'openingN', header: L.TABLE.OPENING, sortable: true, nowrap: true, render: (r) => <CellText>{formatQty(r.openingN)}</CellText> },
+    { key: 'openingN', header: L.TABLE.OPENING, sortable: true, nowrap: true, render: (r) => balanceCell(r.openingN) },
     { key: 'inN', header: L.TABLE.IN, sortable: true, nowrap: true, render: (r) => <CellText color={C.COLORS.POSITIVE}>{formatQty(r.inN)}</CellText> },
     { key: 'outN', header: L.TABLE.OUT, sortable: true, nowrap: true, render: (r) => <CellText color={C.COLORS.NEGATIVE}>{formatQty(r.outN)}</CellText> },
-    { key: 'closingN', header: L.TABLE.CLOSING, sortable: true, nowrap: true, render: (r) => <CellText weight={700}>{formatQty(r.closingN)}</CellText> },
+    { key: 'closingN', header: L.TABLE.CLOSING, sortable: true, nowrap: true, render: (r) => balanceCell(r.closingN, 700) },
   ];
 
   const summary = data?.summary;
@@ -375,6 +405,19 @@ const ScheduledDrugsReport: React.FC = () => {
             </Alert>
           )}
           <MetricCardGrid cards={summaryCards} />
+          {tab === 'dispensing' && missingAddressCount > 0 && (
+            <Alert severity="warning" sx={{ mb: 2 }}>
+              {L.ADDRESS_MISSING_WARNING.replace('{count}', formatCount(missingAddressCount)).replace(
+                '{total}',
+                formatCount(dispensingRows.length)
+              )}
+            </Alert>
+          )}
+          {tab === 'balances' && negativeBalanceCount > 0 && (
+            <Alert severity="warning" sx={{ mb: 2 }}>
+              {L.NEGATIVE_BALANCE_WARNING.replace('{count}', formatCount(negativeBalanceCount))}
+            </Alert>
+          )}
           <TableShell>
             {tab === 'dispensing' ? (
               <ReusableTable
