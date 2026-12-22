@@ -1,17 +1,11 @@
 import './Sidebar.scss';
-import { Box, IconButton, Typography, Divider } from '@mui/material';
+import { Box, Typography, Divider } from '@mui/material';
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from 'react-redux';
-import { List, ListItem, ListItemIcon, ListItemText } from "@mui/material";
-import ArrowIcon from '../../assets/Arrow.svg';
+import { ListItem, ListItemIcon, ListItemText } from "@mui/material";
 import ElemedLogo from '../../assets/brand/elemed-icon-tile-iris700.svg';
-import CheckBoxIcon from '../../assets/CheckBox.svg';
-import GearIcon from '../../assets/Gear.svg';
-import GroupIcon from '../../assets/Group.svg';
-import HumanIcon from '../../assets/Human.svg';
 import VectorIcon from '../../assets/Vector.svg';
-import SettingsIcon from '../../assets/Setting.svg';
 import ThunderIcon from '../../assets/Thunder.svg';
 import LocalPharmacyOutlinedIcon from '@mui/icons-material/LocalPharmacyOutlined';
 import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
@@ -24,6 +18,7 @@ import FolderOpenOutlinedIcon from '@mui/icons-material/FolderOpenOutlined';
 import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined';
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
 import { ADMIN_LABELS } from '../../config/label/Admin.labels';
+import { SIDEBAR_LABELS } from '../../config/label/SideBar.labels';
 import { MODULES, ALL_MODULE_KEYS, ModuleKey } from '../../config/modules.config';
 import { selectOrganization, selectActiveModules, selectOrgLoaded } from '../../redux/slices/orgSlice';
 import { focusOutline } from '../../theme/brandTheme';
@@ -49,7 +44,6 @@ const MaskIcon: React.FC<{ src: string; width: string; height: string }> = ({ sr
 interface SidebarItem {
   id: string;
   icon: string | React.ReactNode;
-  alt: string;
   iconWidth: string;
   iconHeight: string;
   marginTop: string;
@@ -60,7 +54,7 @@ interface SidebarItem {
 
 // Home is always present regardless of active modules. The remaining non-admin
 // items are derived from the org's active modules (see MODULES registry).
-const homeItem: SidebarItem = { id: 'vector', icon: VectorIcon, alt: 'Vector', label: "Home", iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/dashboard' };
+const homeItem: SidebarItem = { id: 'vector', icon: VectorIcon, label: "Home", iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/dashboard' };
 interface SidebarProps {
   onOpenChange?: (isOpen: boolean) => void;
   isOpen?: boolean;
@@ -72,14 +66,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
   const [isHovered, setIsHovered] = useState(false);
   const open = isHovered || (typeof isOpen === 'boolean' ? isOpen : uncontrolledOpen);
 
-  const handleMouseEnter = useCallback(() => {
+  // Expands on hover and while keyboard focus is inside the nav.
+  const handleExpand = useCallback(() => {
     setIsHovered(true);
     if (onOpenChange) {
       onOpenChange(true);
     }
   }, [onOpenChange]);
 
-  const handleMouseLeave = useCallback(() => {
+  const handleCollapse = useCallback(() => {
     setIsHovered(false);
     if (onOpenChange && !uncontrolledOpen && typeof isOpen !== 'boolean') {
       onOpenChange(false);
@@ -114,18 +109,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
 
   // Order, labels and icons mirror the AdminDashboard tiles (tiles are canonical).
   const adminItems: SidebarItem[] = useMemo(() => [
-    { id: 'admin-home', icon: <LocalPharmacyOutlinedIcon sx={{ fontSize: 24 }} />, alt: 'Pharmacist access', label: 'Pharmacist access', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/dashboard', isComponent: true },
-    { id: 'admin-users', icon: <PeopleAltIcon sx={{ fontSize: 24 }} />, alt: 'User Account Management', label: 'User Account Management', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/users', isComponent: true },
-    { id: 'admin-reports', icon: <BarChartIcon sx={{ fontSize: 24 }} />, alt: 'Reports', label: 'Reports', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/reports', isComponent: true },
-    { id: 'admin-master', icon: <StorageIcon sx={{ fontSize: 24 }} />, alt: 'Master', label: 'Master', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/master', isComponent: true },
-    { id: 'admin-inventory-adjustment', icon: <InventoryIcon sx={{ fontSize: 24 }} />, alt: 'Inventory Adjustment', label: 'Inventory Adjustment', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/inventory-adjustment', isComponent: true },
-    { id: 'admin-historical-data', icon: <FolderOpenOutlinedIcon sx={{ fontSize: 24 }} />, alt: 'Historical Data', label: 'Historical Data', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/historical-data', isComponent: true },
-    { id: 'admin-credit', icon: <AccountBalanceWalletOutlinedIcon sx={{ fontSize: 24 }} />, alt: ADMIN_LABELS.SECTIONS.SUPPLIER_CREDIT.TITLE, label: ADMIN_LABELS.SECTIONS.SUPPLIER_CREDIT.TITLE, iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/supplier-credit', isComponent: true },
+    { id: 'admin-home', icon: <LocalPharmacyOutlinedIcon sx={{ fontSize: 24 }} />, label: 'Pharmacist access', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/dashboard', isComponent: true },
+    { id: 'admin-users', icon: <PeopleAltIcon sx={{ fontSize: 24 }} />, label: 'User Account Management', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/users', isComponent: true },
+    { id: 'admin-reports', icon: <BarChartIcon sx={{ fontSize: 24 }} />, label: 'Reports', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/reports', isComponent: true },
+    { id: 'admin-master', icon: <StorageIcon sx={{ fontSize: 24 }} />, label: 'Master', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/master', isComponent: true },
+    { id: 'admin-inventory-adjustment', icon: <InventoryIcon sx={{ fontSize: 24 }} />, label: 'Inventory Adjustment', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/inventory-adjustment', isComponent: true },
+    { id: 'admin-historical-data', icon: <FolderOpenOutlinedIcon sx={{ fontSize: 24 }} />, label: 'Historical Data', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/historical-data', isComponent: true },
+    { id: 'admin-credit', icon: <AccountBalanceWalletOutlinedIcon sx={{ fontSize: 24 }} />, label: ADMIN_LABELS.SECTIONS.SUPPLIER_CREDIT.TITLE, iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/supplier-credit', isComponent: true },
     ...(showCompliance
-      ? [{ id: 'admin-compliance', icon: <VerifiedUserOutlinedIcon sx={{ fontSize: 24 }} />, alt: 'Compliance', label: 'Compliance', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/compliance', isComponent: true }]
+      ? [{ id: 'admin-compliance', icon: <VerifiedUserOutlinedIcon sx={{ fontSize: 24 }} />, label: 'Compliance', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/compliance', isComponent: true }]
       : []),
-    { id: 'admin-audit', icon: <DescriptionIcon sx={{ fontSize: 24 }} />, alt: 'User Activity Log', label: 'User Activity Log', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/audit', isComponent: true },
-    { id: 'admin-settings', icon: <SettingsOutlinedIcon sx={{ fontSize: 24 }} />, alt: 'System Settings', label: 'System Settings', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/settings', isComponent: true },
+    { id: 'admin-audit', icon: <DescriptionIcon sx={{ fontSize: 24 }} />, label: 'User Activity Log', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/audit', isComponent: true },
+    { id: 'admin-settings', icon: <SettingsOutlinedIcon sx={{ fontSize: 24 }} />, label: 'System Settings', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/admin/settings', isComponent: true },
   ], [showCompliance]);
 
   const sidebarItems = useMemo(() => {
@@ -162,9 +157,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
   return (
     <Box sx={{ display: 'flex', height: '100vh', }}>
       <Box
+        component="nav"
+        aria-label={SIDEBAR_LABELS.NAV_ARIA_LABEL}
         className="sidebar"
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
+        onMouseEnter={handleExpand}
+        onMouseLeave={handleCollapse}
+        // Keyboard focus only: a mouse click also focuses an item, and that must
+        // not keep the nav open (or reopen it when the window regains focus).
+        onFocus={(e: React.FocusEvent<HTMLElement>) => {
+          if (e.target.matches(':focus-visible')) handleExpand();
+        }}
+        onBlur={(e: React.FocusEvent<HTMLElement>) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) handleCollapse();
+        }}
         sx={{
           width: open ? '12.5rem' : '3.75rem', // 200px = 12.5rem, 60px = 3.75rem
           minWidth: open ? '12.5rem' : '3.75rem',
@@ -261,7 +266,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
                   navigate(targetRoute);
                 }
               }}
-              className={`sidebar-item ${activeItemId === item.id ? 'sidebar-item-active' : ''}`}
+              className="sidebar-item"
               sx={{
                 // An 8px inset pill: 44px wide when collapsed, so the 24px icon sits centred.
                 width: 'calc(100% - 16px)',
@@ -279,7 +284,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
                   backgroundColor: activeItemId === item.id ? c.iris100 : c.iris50,
                   color: activeItemId === item.id ? c.iris700 : c.ink,
                 },
-                '&.Mui-focusVisible': { ...focusOutline, outlineOffset: '-2px' },
+                '&.Mui-focusVisible': {
+                  ...focusOutline,
+                  outlineOffset: '-2px',
+                  backgroundColor: activeItemId === item.id ? c.iris100 : c.iris50,
+                },
               }}
             >
               <ListItemIcon sx={{ minWidth: '36px', color: 'inherit' }}>

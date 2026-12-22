@@ -14,7 +14,6 @@ export type ModuleKey = 'pharmacy' | 'compliance' | 'inpatient';
 export interface SidebarItem {
   id: string;
   icon: string | React.ReactNode;
-  alt: string;
   iconWidth: string;
   iconHeight: string;
   marginTop: string;
@@ -37,10 +36,10 @@ export const MODULES: Record<ModuleKey, ModuleDefinition> = {
     description: 'Pharmacy management: sales, inventory, order receive and master data.',
     // Exact non-Home baseItems from SideBar.tsx so the rendered sidebar is pixel-identical.
     sidebarItems: [
-      { id: 'dollar', icon: DollarIcon, alt: 'Dollar', label: 'Sales', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/sales' },
-      { id: 'box', icon: BoxIcon, alt: 'Box', label: 'Inventory', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/inventory' },
-      { id: 'mail', icon: MailIcon, alt: 'Mail', label: 'Receive Stock', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/receive' },
-      { id: 'master', icon: React.createElement(StorageIcon, { sx: { fontSize: 24 } }), alt: 'Master', label: 'Master', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/master', isComponent: true },
+      { id: 'dollar', icon: DollarIcon, label: 'Sales', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/sales' },
+      { id: 'box', icon: BoxIcon, label: 'Inventory', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/inventory' },
+      { id: 'mail', icon: MailIcon, label: 'Receive Stock', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/receive' },
+      { id: 'master', icon: React.createElement(StorageIcon, { sx: { fontSize: 24 } }), label: 'Master', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/master', isComponent: true },
     ],
   },
   // Mirrors backend config/modules.js — `compliance` is in DEFAULT_MODULES, so
@@ -50,7 +49,7 @@ export const MODULES: Record<ModuleKey, ModuleDefinition> = {
     label: 'Compliance',
     description: 'Licences, renewals and expiry reminders',
     sidebarItems: [
-      { id: 'compliance', icon: React.createElement(VerifiedUserOutlinedIcon, { sx: { fontSize: 24 } }), alt: 'Compliance', label: 'Compliance', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/compliance', isComponent: true },
+      { id: 'compliance', icon: React.createElement(VerifiedUserOutlinedIcon, { sx: { fontSize: 24 } }), label: 'Compliance', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/compliance', isComponent: true },
     ],
   },
   inpatient: {

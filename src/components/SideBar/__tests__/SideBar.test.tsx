@@ -1,7 +1,8 @@
 global.structuredClone = (val: any) => JSON.parse(JSON.stringify(val));
 
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
@@ -9,6 +10,7 @@ import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { MemoryRouter } from 'react-router-dom';
 import { Sidebar } from '../SideBar';
 import { brandColors } from '../../../theme/brandTokens';
+import { SIDEBAR_LABELS } from '../../../config/label/SideBar.labels';
 
 const theme = createTheme();
 
@@ -31,12 +33,13 @@ const createStore = (user: any = { id: 1, role: 0 }) =>
 
 // Render the Sidebar at a given path. isOpen={true} forces the expanded layout
 // so the ListItemText labels (which only render when open) are in the DOM.
-const renderSidebar = (initialPath: string) =>
+const renderSidebar = (initialPath: string, isOpen = true) =>
   render(
     <Provider store={createStore()}>
       <ThemeProvider theme={theme}>
         <MemoryRouter initialEntries={[initialPath]}>
-          <Sidebar isOpen={true} />
+          <Sidebar isOpen={isOpen} />
+          <button type="button">Outside</button>
         </MemoryRouter>
       </ThemeProvider>
     </Provider>
@@ -123,6 +126,26 @@ describe('Sidebar', () => {
 
       expect(screen.getByRole('button', { name: 'Reports' })).toHaveAttribute('aria-current', 'page');
       expect(screen.getAllByRole('button').filter((el) => el.getAttribute('aria-current') === 'page')).toHaveLength(1);
+    });
+  });
+
+  describe('landmark and keyboard', () => {
+    it('is a navigation landmark', () => {
+      renderSidebar('/dashboard');
+      expect(screen.getByRole('navigation', { name: SIDEBAR_LABELS.NAV_ARIA_LABEL })).toBeInTheDocument();
+    });
+
+    it('expands while keyboard focus is inside and collapses when it leaves', async () => {
+      const user = userEvent.setup();
+      renderSidebar('/dashboard', false);
+      expect(screen.queryByText('Inventory')).not.toBeInTheDocument();
+
+      await user.tab();
+      expect(screen.getByRole('button', { name: 'Home' })).toHaveFocus();
+      expect(screen.getByText('Inventory')).toBeInTheDocument();
+
+      act(() => screen.getByRole('button', { name: 'Outside' }).focus());
+      expect(screen.queryByText('Inventory')).not.toBeInTheDocument();
     });
   });
 });
