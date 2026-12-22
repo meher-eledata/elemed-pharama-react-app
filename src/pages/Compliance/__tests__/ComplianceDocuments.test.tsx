@@ -138,7 +138,7 @@ it('rejects a file over 4 MB before uploading it', async () => {
   Object.defineProperty(tooBig, 'size', { value: 4 * 1024 * 1024 + 1 });
   fireEvent.change(screen.getByTestId('compliance-file-input'), { target: { files: [tooBig] } });
   expect(
-    screen.getByText('This file is larger than 4 MB. Choose a smaller file or a lower-resolution scan.'),
+    screen.getByText('File too large, max 4 MB. Choose a smaller file or a lower-resolution scan.'),
   ).toBeInTheDocument();
   expect(screen.getByText('No file chosen')).toBeInTheDocument();
 });

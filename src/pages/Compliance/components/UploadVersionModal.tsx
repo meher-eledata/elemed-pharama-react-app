@@ -34,13 +34,23 @@ const labelSx = {
 
 const hintSx = { fontSize: '12px', color: '#6B7280', fontFamily: C.FONT, mt: 0.5 };
 
-// A 413 is either the backend's own JSON `{ error }` (shown as sent) or the API
-// gateway refusing the request before it reaches the app, whose body is not ours
-// to show — that one gets the module's own size message.
+// A 413 is either the backend's own JSON `{ error }` (shown as sent) or API
+// Gateway refusing the request before it reaches the app. The gateway's body is
+// NOT JSON, so RTK Query reports it as PARSING_ERROR with `originalStatus: 413`;
+// its text is not ours to show, so it gets the module's own size message.
 const uploadErrorMessage = (err: unknown): string => {
-  const { status, data } = (err ?? {}) as { status?: unknown; data?: { error?: unknown } | null };
-  if (status !== 413) return extractErrorMessage(err, L.TOAST.UPLOAD_ERROR);
-  return typeof data?.error === 'string' && data.error ? data.error : L.VALIDATION.FILE_TOO_LARGE;
+  const { status, originalStatus, data } = (err ?? {}) as {
+    status?: unknown;
+    originalStatus?: unknown;
+    data?: unknown;
+  };
+  if (status !== 413 && originalStatus !== 413) {
+    return extractErrorMessage(err, L.TOAST.UPLOAD_ERROR);
+  }
+  const backendError = (data as { error?: unknown } | null)?.error;
+  return status === 413 && typeof backendError === 'string' && backendError
+    ? backendError
+    : L.VALIDATION.FILE_TOO_LARGE;
 };
 
 const UploadVersionModal: React.FC<UploadVersionModalProps> = ({

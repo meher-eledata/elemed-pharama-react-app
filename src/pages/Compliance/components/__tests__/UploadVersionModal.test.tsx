@@ -23,9 +23,11 @@ jest.mock('../../../../components/Common', () => {
 });
 
 const respond413 = (body: unknown) => {
+  const text = typeof body === 'string' ? body : JSON.stringify(body);
+  const contentType = typeof body === 'string' ? 'text/html' : 'application/json';
   global.fetch = jest.fn(async () => ({
-    ok: false, status: 413, headers: new Headers({ 'content-type': 'application/json' }),
-    json: async () => body, text: async () => JSON.stringify(body), clone() { return this; },
+    ok: false, status: 413, headers: new Headers({ 'content-type': contentType }),
+    json: async () => JSON.parse(text), text: async () => text, clone() { return this; },
   })) as any;
 };
 
@@ -52,12 +54,25 @@ describe('UploadVersionModal — 413 Payload Too Large', () => {
     expect(await screen.findByText('File too large. Max 4MB.')).toBeInTheDocument();
   });
 
-  it("explains a gateway 413 in the module's words instead of the gateway's", async () => {
+  // API Gateway's own 413 is not JSON: RTK Query reports PARSING_ERROR with
+  // originalStatus 413, and its raw body must not reach the user.
+  it('explains a non-JSON gateway 413 instead of showing its body', async () => {
+    respond413('<html><body>HTTP content length exceeded 10485760 bytes.</body></html>');
+    await uploadSmallFile();
+    expect(
+      await screen.findByText(
+        'File too large, max 4 MB. Choose a smaller file or a lower-resolution scan.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/content length exceeded/)).not.toBeInTheDocument();
+  });
+
+  it("explains a JSON gateway 413 in the module's words instead of the gateway's", async () => {
     respond413({ message: 'Request Too Long' });
     await uploadSmallFile();
     expect(
       await screen.findByText(
-        'This file is larger than 4 MB. Choose a smaller file or a lower-resolution scan.',
+        'File too large, max 4 MB. Choose a smaller file or a lower-resolution scan.',
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText('Request Too Long')).not.toBeInTheDocument();
