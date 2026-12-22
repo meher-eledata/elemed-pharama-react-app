@@ -126,11 +126,12 @@ const STANDARD_BUTTON_VARIANTS = {
 
 // Elemed brand styles, used only inside BrandAppScope (useBrandUi): 44px large
 // controls, iris-300 primary with ink text, iris-100 secondary with iris-700 text
-// and a visible iris-700 keyboard focus outline.
+// and a visible iris-700 keyboard focus outline. minHeight matches each height
+// so the brand theme's 44px MuiButton floor doesn't stretch small/medium.
 const BRAND_BUTTON_SIZES = {
-  small: { ...STANDARD_BUTTON_SIZES.small, fontSize: '14px' },
-  medium: { ...STANDARD_BUTTON_SIZES.medium, fontSize: '15px' },
-  large: { ...STANDARD_BUTTON_SIZES.large, height: '44px', padding: '10px 20px', fontSize: '16px' },
+  small: { ...STANDARD_BUTTON_SIZES.small, minHeight: '32px', fontSize: '14px' },
+  medium: { ...STANDARD_BUTTON_SIZES.medium, minHeight: '40px', fontSize: '15px' },
+  large: { ...STANDARD_BUTTON_SIZES.large, height: '44px', minHeight: '44px', padding: '10px 20px', fontSize: '16px' },
 };
 
 const BRAND_DISABLED = { '&:disabled': { opacity: 0.5 } };

@@ -59,8 +59,21 @@ describe('BrandAppScope', () => {
   it('StandardButton: large is 44px inside the scope and 48px outside', () => {
     render(<BrandAppScope><StandardButton size="large">Brand large</StandardButton></BrandAppScope>);
     render(<StandardButton size="large">Old large</StandardButton>);
-    expect(screen.getByRole('button', { name: 'Brand large' })).toHaveStyle({ height: '44px' });
+    expect(screen.getByRole('button', { name: 'Brand large' })).toHaveStyle({ height: '44px', minHeight: '44px' });
     expect(screen.getByRole('button', { name: 'Old large' })).toHaveStyle({ height: '48px' });
+  });
+
+  // The brand theme gives every MuiButton a 44px floor; StandardButton's own
+  // minHeight must win so small and medium keep their heights.
+  it('StandardButton: small and medium keep 32px and 40px inside the scope', () => {
+    render(
+      <BrandAppScope>
+        <StandardButton size="small">Brand small</StandardButton>
+        <StandardButton size="medium">Brand medium</StandardButton>
+      </BrandAppScope>
+    );
+    expect(screen.getByRole('button', { name: 'Brand small' })).toHaveStyle({ height: '32px', minHeight: '32px' });
+    expect(screen.getByRole('button', { name: 'Brand medium' })).toHaveStyle({ height: '40px', minHeight: '40px' });
   });
 
   it('DateRangeFilter: 44px field with a line border inside; 40px field with the old border outside', () => {
@@ -83,7 +96,7 @@ describe('BrandAppScope', () => {
         <SummaryCard title="Low Stock Items" value={5} actionText="View Items" onActionClick={jest.fn()} />
       </BrandAppScope>
     );
-    expect(screen.getByText('Low Stock Items')).toHaveStyle({ color: brandColors.slate });
+    expect(screen.getByRole('heading', { level: 3, name: 'Low Stock Items' })).toHaveStyle({ color: brandColors.slate });
     expect(screen.getByText('5')).toHaveStyle({ fontSize: '32px', fontWeight: '700', color: brandColors.ink });
     expect(screen.getByRole('button', { name: 'View Items' })).toHaveStyle({ color: brandColors.iris700 });
   });

@@ -47,6 +47,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
         {/* Title */}
         <Typography
           variant="h6"
+          component={brand ? "h3" : "h6"}
           gutterBottom
           sx={
             brand
@@ -67,6 +68,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
             {(value !== undefined || content) && (
               <Typography
                 variant="h4"
+                component={brand ? "p" : "h4"}
                 sx={
                   brand
                     ? SUMMARY_CARD_BRAND.VALUE
