@@ -8,7 +8,7 @@ import dayjs, { Dayjs } from 'dayjs';
 import { ReusableTable, TableColumn } from '../../components/PharmaTable';
 import { DETAILED_SALES_TABLE_CONSTANTS } from '../../config/constants/DetailedSalesTable.constants';
 import { DETAILED_SALES_TABLE_LABELS } from '../../config/label/DetailedSalesTable.labels';
-import { StandardButton } from '../../components/Common';
+import { ReportError } from '../../components/AdminReports/ReportShared';
 import { useGetDailySalesTableQuery } from '../../redux/slices/reportsApi';
 import { useLogDownloadMutation } from '../../redux/slices/activityApi';
 import { getSalesHistoryFromStorage } from '../../utils/cartStorage';
@@ -55,7 +55,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
   // API returns it verbatim — so localStorage keys must NOT have the legacy "INV" stripped.
   const schemeEnabled = !!useSelector(selectOrganization)?.invoice_number_enabled;
 
-  const { data: apiData, isLoading, isError } = useGetDailySalesTableQuery(
+  const { data: apiData, isLoading, isError, error, refetch } = useGetDailySalesTableQuery(
     {
       start_date: (startDate ?? dayjs()).format('YYYY-MM-DD'),
       end_date: (endDate ?? dayjs()).format('YYYY-MM-DD'),
@@ -502,12 +502,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
   }
 
   if (isError) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '400px', flexDirection: 'column', gap: 2 }}>
-        <Typography color="error">Failed to load detailed sales data.</Typography>
-        <StandardButton variant="primary" onClick={() => window.location.reload()}>Retry</StandardButton>
-      </Box>
-    );
+    return <ReportError error={error} onRetry={refetch} />;
   }
 
   return (

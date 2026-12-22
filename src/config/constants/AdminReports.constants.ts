@@ -52,6 +52,8 @@ export const ADMIN_REPORTS_CONSTANTS = {
   DEFAULTS: {
     // Date range default = last 30 days (inclusive of today).
     RANGE_DAYS: 30,
+    // Sales and Scheduled Drugs endpoints answer 400 when end − start exceeds this.
+    MAX_RANGE_DAYS: 366,
     ROWS_PER_PAGE: 10,
   },
 

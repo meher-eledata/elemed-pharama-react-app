@@ -213,7 +213,7 @@ const DailySalesReport: React.FC<{ initialTab?: SalesReportTab }> = ({ initialTa
   const csvLinkRef = useRef<any>(null);
   const [logDownload] = useLogDownloadMutation();
 
-  const { data: apiData, isLoading, isError, refetch } = useGetDailySalesReportQuery(
+  const { data: apiData, isLoading, isError, error, refetch } = useGetDailySalesReportQuery(
     {
       start_date: (startDate ?? dayjs()).format('YYYY-MM-DD'),
       end_date: (endDate ?? dayjs()).format('YYYY-MM-DD'),
@@ -430,6 +430,7 @@ const DailySalesReport: React.FC<{ initialTab?: SalesReportTab }> = ({ initialTa
         downloadDisabled={tab === 'invoice' ? !invoiceCanDownload : !reportData}
         dateRange={dateRange}
         onDateRangeChange={setDateRange}
+        maxRangeDays={ADMIN_REPORTS_CONSTANTS.DEFAULTS.MAX_RANGE_DAYS}
       />
 
       <ReportSwitcher
@@ -451,11 +452,7 @@ const DailySalesReport: React.FC<{ initialTab?: SalesReportTab }> = ({ initialTa
       ) : isLoading ? (
         <ReportLoading />
       ) : isError || !reportData ? (
-        <ReportError
-          message={ADMIN_REPORTS_CONSTANTS.STATES.ERROR}
-          retryLabel={ADMIN_REPORTS_CONSTANTS.STATES.RETRY}
-          onRetry={refetch}
-        />
+        <ReportError error={error} onRetry={refetch} />
       ) : (
         <Box>
       {/* Key Metrics Cards */}

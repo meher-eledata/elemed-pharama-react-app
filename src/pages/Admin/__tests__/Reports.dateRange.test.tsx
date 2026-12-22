@@ -52,8 +52,12 @@ jest.mock('react-csv', () => {
 // Render the shared date-range filter as its formatted values so we can assert the default.
 jest.mock('../../../components/mainDashboard/DateRangeFilter/DateRangeFilter', () => ({
   __esModule: true,
-  default: ({ dateRange }: any) => (
-    <div data-testid="date-range-filter">
+  default: ({ dateRange, disableFuture, maxRangeDays }: any) => (
+    <div
+      data-testid="date-range-filter"
+      data-disable-future={String(!!disableFuture)}
+      data-max-range-days={String(maxRangeDays)}
+    >
       {dateRange.map((d: any) => (d ? d.format('YYYY-MM-DD') : 'none')).join('_')}
     </div>
   ),
@@ -163,5 +167,28 @@ describe('Reports — Sales Report header (rename + date-range defaults)', () =>
     );
     expect(csvRows.some((r: any) => r.Section === 'Summary' && r.Metric === 'Total Bills')).toBe(true);
     expect(csvRows.some((r: any) => r.Section === 'Tax Summary' && r.Metric === 'CGST (₹)')).toBe(true);
+  });
+
+  it('caps the filter at the API window: no future days, at most 366 days', async () => {
+    renderReports();
+    await screen.findByText('Sales Report');
+
+    const filter = screen.getByTestId('date-range-filter');
+    expect(filter).toHaveAttribute('data-disable-future', 'true');
+    expect(filter).toHaveAttribute('data-max-range-days', '366');
+  });
+
+  it("shows the backend's 400 reason instead of the generic error", async () => {
+    mockedReports.useGetDailySalesReportQuery.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      error: { status: 400, data: { error: 'date range must not exceed 366 days' } },
+      refetch: jest.fn(),
+    });
+    renderReports();
+
+    expect(await screen.findByText('date range must not exceed 366 days')).toBeInTheDocument();
+    expect(screen.queryByText(/Failed to load report data/)).not.toBeInTheDocument();
   });
 });

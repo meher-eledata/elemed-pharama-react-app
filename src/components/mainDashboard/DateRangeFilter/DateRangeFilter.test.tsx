@@ -508,4 +508,78 @@ describe('DateRangeFilter Component', () => {
       expect(end.format('YYYY-MM-DD')).toBe('2026-12-18');
     });
   });
+
+  // Opt-in report guards: the sales and scheduled-drugs APIs answer 400 when
+  // end − start exceeds 366 days, and report periods never lie in the future.
+  describe('Range guards (disableFuture / maxRangeDays)', () => {
+    const renderFilter = (
+      dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null],
+      props: { disableFuture?: boolean; maxRangeDays?: number }
+    ) =>
+      render(
+        <TestWrapper>
+          <DateRangeFilter dateRange={dateRange} onDateRangeChange={mockOnDateRangeChange} {...props} />
+        </TestWrapper>
+      );
+
+    it('disables end days past start + maxRangeDays and allows the boundary day', () => {
+      renderFilter([dayjs('2024-01-10'), dayjs('2024-01-12')], { maxRangeDays: 5 });
+      fireEvent.click(screen.getByText('12/01/2024'));
+
+      expect(screen.getByRole('gridcell', { name: '15' })).not.toBeDisabled();
+      expect(screen.getByRole('gridcell', { name: '16' })).toBeDisabled();
+      expect(screen.getByText('Up to 5 days after the start date')).toBeInTheDocument();
+    });
+
+    it('keeps the end when a new start is exactly maxRangeDays before it', () => {
+      const end = dayjs('2024-01-31');
+      renderFilter([dayjs('2024-01-10'), end], { maxRangeDays: 30 });
+      fireEvent.click(screen.getByText('10/01/2024'));
+      fireEvent.click(screen.getByRole('gridcell', { name: '1' }));
+
+      expect(mockOnDateRangeChange).toHaveBeenCalledWith([expect.any(Object), end]);
+    });
+
+    it('clears the end when a new start would put it more than maxRangeDays away', () => {
+      renderFilter([dayjs('2024-01-10'), dayjs('2024-01-31')], { maxRangeDays: 29 });
+      fireEvent.click(screen.getByText('10/01/2024'));
+      fireEvent.click(screen.getByRole('gridcell', { name: '1' }));
+
+      const [start, end] = mockOnDateRangeChange.mock.calls[0][0];
+      expect(start.format('YYYY-MM-DD')).toBe('2024-01-01');
+      expect(end).toBeNull();
+    });
+
+    it('applies no span cap or hint by default (non-report consumers)', () => {
+      renderFilter([dayjs('2024-01-10'), dayjs('2024-01-12')], {});
+      fireEvent.click(screen.getByText('12/01/2024'));
+
+      expect(screen.getByRole('gridcell', { name: '31' })).not.toBeDisabled();
+      expect(screen.queryByText(/days after the start date/)).not.toBeInTheDocument();
+    });
+
+    describe('with a fixed today', () => {
+      beforeEach(() => {
+        jest.useFakeTimers({ now: new Date('2024-01-15T10:00:00'), advanceTimers: true });
+      });
+      afterEach(() => {
+        jest.useRealTimers();
+      });
+
+      it('disables days after today when disableFuture is set', () => {
+        renderFilter([dayjs('2024-01-10'), dayjs('2024-01-12')], { disableFuture: true });
+        fireEvent.click(screen.getByText('12/01/2024'));
+
+        expect(screen.getByRole('gridcell', { name: '15' })).not.toBeDisabled();
+        expect(screen.getByRole('gridcell', { name: '16' })).toBeDisabled();
+      });
+
+      it('leaves future days enabled by default', () => {
+        renderFilter([dayjs('2024-01-10'), dayjs('2024-01-12')], {});
+        fireEvent.click(screen.getByText('12/01/2024'));
+
+        expect(screen.getByRole('gridcell', { name: '16' })).not.toBeDisabled();
+      });
+    });
+  });
 });

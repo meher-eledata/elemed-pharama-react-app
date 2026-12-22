@@ -94,7 +94,7 @@ const ScheduledDrugsReport: React.FC = () => {
 
   const [start, end] = dateRange;
   const { data: products } = useGetProductsQuery();
-  const { data, isLoading, isError, refetch } = useGetScheduledDrugsReportQuery(
+  const { data, isLoading, isError, error, refetch } = useGetScheduledDrugsReportQuery(
     {
       start_date: start ? start.format('YYYY-MM-DD') : '',
       end_date: end ? end.format('YYYY-MM-DD') : '',
@@ -313,6 +313,7 @@ const ScheduledDrugsReport: React.FC = () => {
         onDownloadCsv={handleDownloadCsv}
         downloadDisabled={!csvData.length}
         dateRange={dateRange}
+        maxRangeDays={C.DEFAULTS.MAX_RANGE_DAYS}
         onDateRangeChange={(r) => {
           setDateRange(r);
           resetPage();
@@ -360,7 +361,7 @@ const ScheduledDrugsReport: React.FC = () => {
       {isLoading ? (
         <ReportLoading />
       ) : isError ? (
-        <ReportError message={C.STATES.ERROR} retryLabel={C.STATES.RETRY} onRetry={refetch} />
+        <ReportError error={error} onRetry={refetch} />
       ) : (
         <>
           {unattributedCount > 0 && (

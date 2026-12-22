@@ -121,7 +121,7 @@ const SalesTaxReport: React.FC = () => {
     [start, end, productId, patientType]
   );
 
-  const { data, isLoading, isError, refetch } = useGetSalesTaxReportQuery(
+  const { data, isLoading, isError, error, refetch } = useGetSalesTaxReportQuery(
     {
       ...sharedFilters,
       level,
@@ -555,7 +555,7 @@ const SalesTaxReport: React.FC = () => {
       {isLoading ? (
         <ReportLoading />
       ) : isError ? (
-        <ReportError message={C.STATES.ERROR} retryLabel={C.STATES.RETRY} onRetry={refetch} />
+        <ReportError error={error} onRetry={refetch} />
       ) : tab === 'overview' ? (
         hasRows ? (
           <Box>

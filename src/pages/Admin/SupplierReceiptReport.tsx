@@ -77,7 +77,7 @@ const SupplierReceiptReport: React.FC = () => {
   const [start, end] = dateRange;
   const { data: suppliers } = useGetSuppliersQuery();
 
-  const { data, isLoading, isError, refetch } = useGetSupplierReceiptReportQuery(
+  const { data, isLoading, isError, error, refetch } = useGetSupplierReceiptReportQuery(
     {
       start_date: start ? start.format('YYYY-MM-DD') : '',
       end_date: end ? end.format('YYYY-MM-DD') : '',
@@ -321,7 +321,7 @@ const SupplierReceiptReport: React.FC = () => {
       {isLoading ? (
         <ReportLoading />
       ) : isError ? (
-        <ReportError message={C.STATES.ERROR} retryLabel={C.STATES.RETRY} onRetry={refetch} />
+        <ReportError error={error} onRetry={refetch} />
       ) : tab === 'overview' ? (
         <Box>
           <Grid container spacing={2} sx={{ mb: 4 }}>

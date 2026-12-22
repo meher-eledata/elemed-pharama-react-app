@@ -203,6 +203,32 @@ describe('ScheduledDrugsReport page', () => {
     expect(screen.getByText('95')).toBeInTheDocument();
   });
 
+  it("shows the backend's 400 reason instead of the generic error", () => {
+    mockedReports.useGetScheduledDrugsReportQuery.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      error: { status: 400, data: { error: 'date range must not exceed 366 days' } },
+      refetch: jest.fn(),
+    });
+    renderPage();
+    expect(screen.getByText('date range must not exceed 366 days')).toBeInTheDocument();
+    expect(screen.queryByText(/Failed to load report data/)).not.toBeInTheDocument();
+  });
+
+  it('keeps the generic error text for a 500 so server internals stay hidden', () => {
+    mockedReports.useGetScheduledDrugsReportQuery.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      error: { status: 500, data: { error: 'relation "x" does not exist' } },
+      refetch: jest.fn(),
+    });
+    renderPage();
+    expect(screen.getByText('Failed to load report data. Please try again later.')).toBeInTheDocument();
+    expect(screen.queryByText(/relation/)).not.toBeInTheDocument();
+  });
+
   it('excludes NONE from the schedule filter options', () => {
     renderPage();
     expect(screen.queryByText('No Schedule')).not.toBeInTheDocument();

@@ -74,7 +74,7 @@ const ProductSalesReport: React.FC = () => {
   const [start, end] = dateRange;
   const { data: products } = useGetProductsQuery();
 
-  const { data, isLoading, isError, refetch } = useGetProductSalesReportQuery(
+  const { data, isLoading, isError, error, refetch } = useGetProductSalesReportQuery(
     {
       start_date: start ? start.format('YYYY-MM-DD') : '',
       end_date: end ? end.format('YYYY-MM-DD') : '',
@@ -360,7 +360,7 @@ const ProductSalesReport: React.FC = () => {
       {isLoading ? (
         <ReportLoading />
       ) : isError ? (
-        <ReportError message={C.STATES.ERROR} retryLabel={C.STATES.RETRY} onRetry={refetch} />
+        <ReportError error={error} onRetry={refetch} />
       ) : tab === 'overview' ? (
         rows.length > 0 ? (
           <Box>
