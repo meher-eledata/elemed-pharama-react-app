@@ -17,7 +17,7 @@ describe('CreditNoteUpload size limit', () => {
     fireEvent.change(screen.getByTestId('credit-note-file-input'), {
       target: { files: [scan(4 * 1024 * 1024 + 1)] },
     });
-    expect(screen.getByText('File must be 4 MB or smaller.')).toBeInTheDocument();
+    expect(screen.getByText('File too large, max 4 MB.')).toBeInTheDocument();
     expect(onFileSelect).not.toHaveBeenCalled();
   });
 

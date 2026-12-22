@@ -4,6 +4,8 @@ import UploadIcon from '@mui/icons-material/Upload';
 import CloseIcon from '@mui/icons-material/Close';
 import { PURCHASE_RETURN_LABELS } from '../../../config/label/PurchaseReturn.labels';
 import { PURCHASE_RETURN_CONSTANTS } from '../../../config/constants/PurchaseReturn.constants';
+import { UPLOAD_MAX_BYTES } from '../../../config/constants/Upload.constants';
+import { UPLOAD_LABELS } from '../../../config/label/Upload.labels';
 
 const L = PURCHASE_RETURN_LABELS.UPLOAD;
 const FILE_RULES = PURCHASE_RETURN_CONSTANTS.CREDIT_NOTE_FILE;
@@ -45,8 +47,8 @@ const CreditNoteUpload: React.FC<CreditNoteUploadProps> = ({ label, file, onFile
       setFileError(L.INVALID_TYPE);
       return;
     }
-    if (selected.size > FILE_RULES.MAX_MB * 1024 * 1024) {
-      setFileError(L.FILE_TOO_LARGE(FILE_RULES.MAX_MB));
+    if (selected.size > UPLOAD_MAX_BYTES) {
+      setFileError(UPLOAD_LABELS.FILE_TOO_LARGE);
       return;
     }
     setFileError('');

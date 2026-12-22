@@ -28,10 +28,20 @@ import { UPLOAD_LABELS } from '../../../config/label/Upload.labels';
 import { RootState } from '../../../redux/store';
 
 // File rules mirror the server (POST /api/admin/create-user): PNG/JPEG/PDF, within
-// the app-wide upload limit.
+// the app-wide upload limit. Both files travel in ONE multipart request, so the
+// limit applies to them together as well as to each (see validateForm).
 const ACCEPTED_FILE_TYPES = '.png,.jpg,.jpeg,.pdf';
 const ALLOWED_MIME = ['image/png', 'image/jpeg', 'application/pdf'];
 const UNSUPPORTED_FILE_MSG = 'Unsupported file type. Allowed: PNG, JPEG, PDF.';
+
+// Changing either file can fix a combined-size error, so it is cleared from both.
+const withoutCombinedSizeErrors = (errors: Record<string, string>): Record<string, string> => {
+  const next = { ...errors };
+  (['idDocumentFile', 'pharmacistCertFile'] as const).forEach((key) => {
+    if (next[key] === UPLOAD_LABELS.FILES_TOO_LARGE_COMBINED) delete next[key];
+  });
+  return next;
+};
 
 // Returns an error message string when the file is invalid, otherwise null.
 const validateFile = (file: File): string | null => {
@@ -339,7 +349,7 @@ const FileUploadField: React.FC<FileUploadFieldProps> = ({
         fontFamily: "'Lexend', sans-serif",
       }}
     >
-      {error || `PNG, JPEG or PDF. Max ${UPLOAD_MAX_MB} MB.`}
+      {error || `PNG, JPEG or PDF. Max ${UPLOAD_MAX_MB} MB for all files together.`}
     </Typography>
   </Box>
 );
@@ -474,7 +484,7 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ open, onClose, onSuccess })
       setFieldErrors(prev => {
         const next = { ...prev };
         delete next[errorKey];
-        return next;
+        return withoutCombinedSizeErrors(next);
       });
       if (which === 'idDocument') setIdDocumentFile(file);
       else setPharmacistCertFile(file);
@@ -498,6 +508,13 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ open, onClose, onSuccess })
     if (formData.role === 'Pharmacist' && !pharmacistCertFile) {
       errors.pharmacistCertFile =
         'pharmacist_certificate file is required for a pharmacist account.';
+    }
+    // Each file passed on its own, but they are sent together: two 3 MB files make a
+    // body the gateway refuses, which would then read as "max 4 MB" to the user.
+    const certToSend = formData.role === 'Pharmacist' ? pharmacistCertFile : null;
+    if ((idDocumentFile?.size ?? 0) + (certToSend?.size ?? 0) > UPLOAD_MAX_BYTES) {
+      errors.idDocumentFile = UPLOAD_LABELS.FILES_TOO_LARGE_COMBINED;
+      if (certToSend) errors.pharmacistCertFile = UPLOAD_LABELS.FILES_TOO_LARGE_COMBINED;
     }
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
@@ -1109,7 +1126,10 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ open, onClose, onSuccess })
                   file={idDocumentFile}
                   error={fieldErrors.idDocumentFile}
                   onSelect={handleFileChange('idDocument')}
-                  onRemove={() => setIdDocumentFile(null)}
+                  onRemove={() => {
+                    setIdDocumentFile(null);
+                    setFieldErrors(withoutCombinedSizeErrors);
+                  }}
                 />
               </Grid>
 
@@ -1122,7 +1142,10 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ open, onClose, onSuccess })
                     file={pharmacistCertFile}
                     error={fieldErrors.pharmacistCertFile}
                     onSelect={handleFileChange('pharmacistCert')}
-                    onRemove={() => setPharmacistCertFile(null)}
+                    onRemove={() => {
+                      setPharmacistCertFile(null);
+                      setFieldErrors(withoutCombinedSizeErrors);
+                    }}
                   />
                 </Grid>
               )}

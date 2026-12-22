@@ -5,7 +5,6 @@ import type {
   ReturnStatus,
   ExpiryStatus,
 } from '../../redux/slices/supplierReturnsApi';
-import { UPLOAD_MAX_MB } from './Upload.constants';
 
 export const PURCHASE_RETURN_ROUTES = {
   LANDING: '/receive/purchase-return',
@@ -68,7 +67,6 @@ export const RETURN_STATUS_FILTER_OPTIONS: ReturnStatus[] = [
 export const PURCHASE_RETURN_CONSTANTS = {
   ROWS_PER_PAGE: 10,
   CREDIT_NOTE_FILE: {
-    MAX_MB: UPLOAD_MAX_MB,
     ACCEPT: 'image/*,.pdf',
     ALLOWED_TYPES: ['image/png', 'image/jpeg', 'application/pdf'],
   },

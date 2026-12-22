@@ -75,3 +75,64 @@ describe('AddUserModal — confirm dialog on create-user error', () => {
     expect(screen.getByPlaceholderText('Enter email ID')).toHaveValue('jane@example.com');
   });
 });
+
+// Both files go to POST /admin/create-user in ONE multipart request, so the 4 MB
+// limit is on their sum. Two 3 MB files each pass the per-file check but make a
+// body the gateway refuses — which would then read as "max 4 MB" to the user.
+describe('AddUserModal — combined upload size', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  const fileOf = (name: string, bytes: number) => {
+    const file = new File(['%PDF'], name, { type: 'application/pdf' });
+    Object.defineProperty(file, 'size', { value: bytes });
+    return file;
+  };
+  const MB = 1024 * 1024;
+
+  const fillPharmacist = async () => {
+    await fillValidForm();
+    fireEvent.mouseDown(screen.getAllByRole('combobox')[1]);
+    fireEvent.click(await screen.findByRole('option', { name: 'Pharmacist' }));
+  };
+  // An attached field swaps its input for the file name, so the first remaining
+  // input is always the next empty field (ID document, then certificate).
+  const attach = (file: File) => {
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [file] } });
+  };
+
+  it('refuses two files that are each allowed but too large together, and sends nothing', async () => {
+    renderModal();
+    await fillPharmacist();
+    expect(screen.getAllByText('PNG, JPEG or PDF. Max 4 MB for all files together.')).toHaveLength(2);
+    attach(fileOf('id.pdf', 3 * MB));
+    attach(fileOf('cert.pdf', 3 * MB));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findAllByText('Together the files must be 4 MB or less.')).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: 'Ok' })).not.toBeInTheDocument();
+    expect(createUserMock).not.toHaveBeenCalled();
+
+    // Replacing either file with a smaller one clears the combined error.
+    fireEvent.click(screen.getAllByRole('button', { name: 'remove file' })[1]);
+    await waitFor(() =>
+      expect(screen.queryByText('Together the files must be 4 MB or less.')).not.toBeInTheDocument(),
+    );
+    attach(fileOf('cert.pdf', MB));
+    await waitFor(() =>
+      expect(screen.queryByText('Together the files must be 4 MB or less.')).not.toBeInTheDocument(),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByRole('button', { name: 'Ok' })).toBeInTheDocument();
+  });
+
+  it('accepts files that fit together', async () => {
+    renderModal();
+    await fillPharmacist();
+    attach(fileOf('id.pdf', 2 * MB));
+    attach(fileOf('cert.pdf', 2 * MB));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByRole('button', { name: 'Ok' })).toBeInTheDocument();
+  });
+});
