@@ -111,18 +111,32 @@ const ComplianceDocuments: React.FC = () => {
   } = useGetComplianceDocumentsQuery({
     status: statusFilter,
     type_id: typeFilter || undefined,
+    // "Active only" means active TYPES too, filtered server-side so the counts hold.
+    type_status: statusFilter === 'ACTIVE' ? 'ACTIVE' : undefined,
     limit,
   });
   // `data` keeps the PREVIOUS filters' rows while new ones load, which would paint
   // e.g. every non-matching type as "nothing filed" — so the page renders from
-  // `currentData`. The one exception is "Load more": filters reset the limit, so a
-  // grown limit means the previous page has the same filters and stays on screen.
+  // `currentData`. The one exception is "Load more": every filter change goes
+  // through applyFilters, which resets the limit, so a grown limit means the
+  // previous page has the same filters and can stay on screen.
   const documentsPage =
     currentDocumentsPage ?? (limit > COMPLIANCE_PAGE_SIZE ? lastDocumentsPage : undefined);
   // The response is an ENVELOPE: rows plus the unpaged `total` for these filters
   // and a server-derived `has_more`.
-  const documents = documentsPage?.documents ?? [];
-  const totalDocuments = documentsPage?.total ?? documents.length;
+  const pageDocuments = useMemo(() => documentsPage?.documents ?? [], [documentsPage]);
+  // Guard for a backend that predates `type_status` and ignores it: archived-type
+  // rows still arrive under "Active only". They stay hidden, and the server's
+  // `total` (which counted them) is not claimed.
+  const documents = useMemo(
+    () =>
+      statusFilter === 'ACTIVE'
+        ? pageDocuments.filter((document) => document.document_type.status === 'ACTIVE')
+        : pageDocuments,
+    [pageDocuments, statusFilter],
+  );
+  const totalDocuments =
+    documents.length === pageDocuments.length ? (documentsPage?.total ?? documents.length) : null;
   // Read-only for every member; used only to colour the "expiring" window the same
   // way the reminders do.
   const { data: settings } = useGetComplianceNotificationSettingsQuery();
@@ -142,6 +156,28 @@ const ComplianceDocuments: React.FC = () => {
     [settings],
   );
 
+  // EVERY filter change goes through here: it resets the page size (the
+  // `lastDocumentsPage` fallback above depends on that) and drops a pending upload
+  // deep link, which belonged to the previous view.
+  const applyFilters = useCallback(
+    (next: { status?: ComplianceStatusFilter; type?: number | '' }) => {
+      if (next.status !== undefined) setStatusFilter(next.status);
+      if (next.type !== undefined) setTypeFilter(next.type);
+      setLimit(COMPLIANCE_PAGE_SIZE);
+      setPendingUploadId(null);
+    },
+    [],
+  );
+
+  // A type filter must name a type the filter can offer — e.g. not one deleted,
+  // or archived elsewhere while "Active only" is on. Otherwise the closed select
+  // renders blank and the page can claim every type is archived.
+  useEffect(() => {
+    if (allTypes && typeFilter && !types.some((type) => type.id === typeFilter)) {
+      applyFilters({ type: '' });
+    }
+  }, [allTypes, types, typeFilter, applyFilters]);
+
   // Group by type, keeping the server's type ordering (category ASC, name ASC) and
   // surfacing types with NOTHING filed as their own actionable card.
   const groups: TypeGroup[] = useMemo(() => {
@@ -159,11 +195,10 @@ const ComplianceDocuments: React.FC = () => {
       type,
       documents: byType.get(type.id) ?? [],
     }));
-    // "Active only" means active TYPES too: a document filed against an archived
-    // type is only listed under "Including archived" (the calendar and the bell
-    // stop tracking it the same way). Otherwise a document whose type is missing
-    // from the list must still be reachable — append it by its embedded type.
-    if (statusFilter === 'ACTIVE') return ordered;
+    // A document whose type is missing from the list (e.g. an archived type under
+    // "Including archived" before the catalogue refreshes) must still be reachable
+    // — append it by its embedded type. Under "Active only" `documents` holds active
+    // types only, so nothing archived can come through here.
     const seen = new Set(shownTypes.map((type) => type.id));
     documents.forEach((document) => {
       if (seen.has(document.document_type.id)) return;
@@ -174,7 +209,7 @@ const ComplianceDocuments: React.FC = () => {
       });
     });
     return ordered;
-  }, [types, documents, typeFilter, statusFilter]);
+  }, [types, documents, typeFilter]);
 
   // Deep link from a compliance bell notification or a calendar row (see
   // getNotificationRoute / ComplianceCalendar.openItem): a document id expands that
@@ -199,7 +234,7 @@ const ComplianceDocuments: React.FC = () => {
       return;
     }
     // The link names one document or type — a type filter must not hide it.
-    setTypeFilter('');
+    applyFilters({ type: '' });
     if (complianceDocumentId != null) {
       setExpandedDocumentId(complianceDocumentId);
       setEditingVersionId(null);
@@ -209,16 +244,24 @@ const ComplianceDocuments: React.FC = () => {
       setCreateOpen(true);
     }
     if (complianceUploadDocumentId != null) setPendingUploadId(complianceUploadDocumentId);
-    navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
-  }, [location.state, location.pathname, location.search, navigate]);
+    navigate(`${location.pathname}${location.search}${location.hash}`, {
+      replace: true,
+      state: null,
+    });
+  }, [location.state, location.pathname, location.search, location.hash, navigate, applyFilters]);
 
   useEffect(() => {
     if (pendingUploadId == null) return;
     const target = documents.find((document) => document.id === pendingUploadId);
-    if (!target) return;
-    setPendingUploadId(null);
-    setUploadTarget({ id: target.id, title: target.title });
-  }, [pendingUploadId, documents]);
+    if (target) {
+      setPendingUploadId(null);
+      setUploadTarget({ id: target.id, title: target.title });
+    } else if (currentDocumentsPage && !currentDocumentsPage.has_more) {
+      // The whole list is here and the document is not in it (retired, or the
+      // link is stale) — stop waiting rather than pop a modal much later.
+      setPendingUploadId(null);
+    }
+  }, [pendingUploadId, documents, currentDocumentsPage]);
 
   const handleDownload = async (documentId: number, version: ComplianceVersion) => {
     setDownloadingVersionId(version.id);
@@ -275,16 +318,15 @@ const ComplianceDocuments: React.FC = () => {
 
       <ComplianceNav />
 
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', columnGap: 2, rowGap: 1, flexWrap: 'wrap' }}>
         <Box sx={{ flex: 1, minWidth: '120px' }} />
         <TextField
           select
           label={L.PAGING.TYPE_FILTER}
           value={typeFilter}
-          onChange={(e) => {
-            setTypeFilter(e.target.value === '' ? '' : Number(e.target.value));
-            setLimit(COMPLIANCE_PAGE_SIZE);
-          }}
+          onChange={(e) =>
+            applyFilters({ type: e.target.value === '' ? '' : Number(e.target.value) })
+          }
           size="small"
           // "All types" is the empty value: without displayEmpty the closed select
           // renders blank for it.
@@ -307,13 +349,11 @@ const ComplianceDocuments: React.FC = () => {
           value={statusFilter}
           onChange={(e) => {
             const next = e.target.value as ComplianceStatusFilter;
-            setStatusFilter(next);
-            setLimit(COMPLIANCE_PAGE_SIZE);
-            // An archived type is not an option under "Active only" — drop it rather
-            // than leave the filter holding a value it cannot display.
-            if (next === 'ACTIVE' && typeFilter && !activeTypes.some((t) => t.id === typeFilter)) {
-              setTypeFilter('');
-            }
+            // An archived type is not an option under "Active only" — drop it in the
+            // same update rather than fetch once with a value it cannot display.
+            const dropType =
+              next === 'ACTIVE' && typeFilter && !activeTypes.some((t) => t.id === typeFilter);
+            applyFilters({ status: next, ...(dropType ? { type: '' as const } : {}) });
           }}
           size="small"
           sx={{ ...COMPLIANCE_FIELD_SX, minWidth: '190px' }}
@@ -338,16 +378,23 @@ const ComplianceDocuments: React.FC = () => {
             </StandardButton>
           </span>
         </Tooltip>
+        {/* A hover-only reason is invisible on touch, so it is also stated in place
+            (its own full-width line of the toolbar) — unless the empty-state alert
+            below already says it. */}
+        {addBlockedReason && groups.length > 0 && (
+          <Typography
+            sx={{
+              flexBasis: '100%',
+              fontSize: '12px',
+              color: '#6B7280',
+              fontFamily: C.FONT,
+              textAlign: 'right',
+            }}
+          >
+            {addBlockedReason}
+          </Typography>
+        )}
       </Box>
-      {/* A hover-only reason is invisible on touch, so it is also stated in place —
-          unless the empty-state alert below already says it. */}
-      {addBlockedReason && groups.length > 0 && (
-        <Typography
-          sx={{ fontSize: '12px', color: '#6B7280', fontFamily: C.FONT, textAlign: 'right', mt: -2 }}
-        >
-          {addBlockedReason}
-        </Typography>
-      )}
 
       {isLoading && (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
@@ -631,13 +678,17 @@ const ComplianceDocuments: React.FC = () => {
               >
                 {L.PAGING.LOAD_MORE}
               </StandardButton>
-              <Typography sx={{ fontSize: '12px', color: '#6B7280', fontFamily: C.FONT }}>
-                {L.PAGING.showing(documents.length, totalDocuments)}
-              </Typography>
+              {totalDocuments !== null && (
+                <Typography sx={{ fontSize: '12px', color: '#6B7280', fontFamily: C.FONT }}>
+                  {L.PAGING.showing(documents.length, totalDocuments)}
+                </Typography>
+              )}
             </>
           ) : (
             <Alert severity="info" sx={{ fontFamily: C.FONT, width: '100%' }}>
-              {L.PAGING.documentsCapped(documents.length, totalDocuments)}
+              {totalDocuments === null
+                ? L.PAGING.documentsCappedUncounted(documents.length)
+                : L.PAGING.documentsCapped(documents.length, totalDocuments)}
             </Alert>
           )}
         </Box>

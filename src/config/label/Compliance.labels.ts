@@ -142,6 +142,10 @@ export const COMPLIANCE_LABELS = {
     // than letting a compliance list look complete when it is not.
     documentsCapped: (shown: number, total: number) =>
       `Showing ${shown} of ${total}. Filter by document type or status to see the remaining ${total - shown}.`,
+    // When the server's `total` cannot be trusted for this view (see
+    // ComplianceDocuments), no count is claimed at all.
+    documentsCappedUncounted: (shown: number) =>
+      `Showing the first ${shown}. Filter by document type or status to see the rest.`,
     versionsCapped: (shown: number, total: number) =>
       `Showing the first ${shown} of ${total} versions.`,
     TYPE_FILTER: 'Document type',
