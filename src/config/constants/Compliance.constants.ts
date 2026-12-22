@@ -42,7 +42,9 @@ export const COMPLIANCE_CONSTANTS = {
 // the endpoints are identical and the ROLE decides capability, not the route. The
 // portal the user is in is read from the current pathname.
 export const complianceBasePath = (pathname: string): string =>
-  pathname.startsWith('/admin') ? COMPLIANCE_CONSTANTS.ADMIN_ROUTE_BASE : COMPLIANCE_CONSTANTS.ROUTE_BASE;
+  pathname === '/admin' || pathname.startsWith('/admin/')
+    ? COMPLIANCE_CONSTANTS.ADMIN_ROUTE_BASE
+    : COMPLIANCE_CONSTANTS.ROUTE_BASE;
 
 // Full URL of the Documents page under either portal. Deep links (notification
 // rows, calendar items) target the DOCUMENTS page specifically, never the base —
