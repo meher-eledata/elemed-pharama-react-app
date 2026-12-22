@@ -169,6 +169,7 @@ export const ADMIN_REPORTS_CONSTANTS = {
     ERROR: 'Failed to load report data. Please try again later.',
     RETRY: 'Retry',
     EMPTY: 'No data for the selected period.',
+    INCOMPLETE_RANGE: 'Select an end date to load the report.',
   },
 
   ROUTES: {

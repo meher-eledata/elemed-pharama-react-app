@@ -177,7 +177,7 @@ beforeEach(() => {
   // The page issues two queries: the main one (current level) and a level:"hsn"
   // lookup for the HSN dropdown — resolve each by the requested level.
   mockedReports.useGetSalesTaxReportQuery.mockImplementation((args: { level?: string }) => ({
-    data:
+    currentData:
       args?.level === 'hsn'
         ? HSN_FIXTURE
         : args?.level === 'invoice'

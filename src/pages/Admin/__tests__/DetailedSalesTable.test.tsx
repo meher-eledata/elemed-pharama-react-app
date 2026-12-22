@@ -114,7 +114,7 @@ const renderPage = () =>
 beforeEach(() => {
   jest.clearAllMocks();
   mockedReports.useGetDailySalesTableQuery.mockReturnValue({
-    data: FIXTURE,
+    currentData: FIXTURE,
     isLoading: false,
     isError: false,
   });

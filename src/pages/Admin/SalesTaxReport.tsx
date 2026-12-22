@@ -121,7 +121,9 @@ const SalesTaxReport: React.FC = () => {
     [start, end, productId, patientType]
   );
 
-  const { data, isLoading, isError, error, refetch } = useGetSalesTaxReportQuery(
+  // currentData (not data) is undefined until THESE args resolve, so a new range or
+  // filter never shows or exports the previous one\'s rows.
+  const { currentData: data, isError, error, refetch } = useGetSalesTaxReportQuery(
     {
       ...sharedFilters,
       level,
@@ -552,10 +554,12 @@ const SalesTaxReport: React.FC = () => {
         ]}
       />
 
-      {isLoading ? (
-        <ReportLoading />
+      {!start || !end ? (
+        <ReportEmpty message={C.STATES.INCOMPLETE_RANGE} />
       ) : isError ? (
         <ReportError error={error} onRetry={refetch} />
+      ) : !data ? (
+        <ReportLoading />
       ) : tab === 'overview' ? (
         hasRows ? (
           <Box>

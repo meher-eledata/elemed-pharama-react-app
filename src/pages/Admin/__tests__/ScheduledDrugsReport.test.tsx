@@ -147,7 +147,7 @@ const renderPage = () =>
 
 const mockData = (data: reportsApi.ScheduledDrugsReportResponse) =>
   mockedReports.useGetScheduledDrugsReportQuery.mockReturnValue({
-    data,
+    currentData: data,
     isLoading: false,
     isError: false,
     refetch: jest.fn(),
@@ -205,7 +205,7 @@ describe('ScheduledDrugsReport page', () => {
 
   it("shows the backend's 400 reason instead of the generic error", () => {
     mockedReports.useGetScheduledDrugsReportQuery.mockReturnValue({
-      data: undefined,
+      currentData: undefined,
       isLoading: false,
       isError: true,
       error: { status: 400, data: { error: 'date range must not exceed 366 days' } },
@@ -218,7 +218,7 @@ describe('ScheduledDrugsReport page', () => {
 
   it('keeps the generic error text for a 500 so server internals stay hidden', () => {
     mockedReports.useGetScheduledDrugsReportQuery.mockReturnValue({
-      data: undefined,
+      currentData: undefined,
       isLoading: false,
       isError: true,
       error: { status: 500, data: { error: 'relation "x" does not exist' } },

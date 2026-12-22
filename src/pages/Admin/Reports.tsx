@@ -19,6 +19,7 @@ import {
   ReportSwitcher,
   ReportLoading,
   ReportError,
+  ReportEmpty,
   PieLegend,
 } from '../../components/AdminReports/ReportShared';
 import ReportBarChart from '../../components/AdminReports/ReportBarChart';
@@ -213,7 +214,9 @@ const DailySalesReport: React.FC<{ initialTab?: SalesReportTab }> = ({ initialTa
   const csvLinkRef = useRef<any>(null);
   const [logDownload] = useLogDownloadMutation();
 
-  const { data: apiData, isLoading, isError, error, refetch } = useGetDailySalesReportQuery(
+  // currentData (not data): undefined until THIS range resolves, so the KPIs, charts and
+  // CSV never show the previous range's figures.
+  const { currentData: apiData, isError, error, refetch } = useGetDailySalesReportQuery(
     {
       start_date: (startDate ?? dayjs()).format('YYYY-MM-DD'),
       end_date: (endDate ?? dayjs()).format('YYYY-MM-DD'),
@@ -225,7 +228,7 @@ const DailySalesReport: React.FC<{ initialTab?: SalesReportTab }> = ({ initialTa
   );
 
   // Same args as the Invoice-wise child's query — RTK Query dedupes the fetch.
-  const { data: tableData } = useGetDailySalesTableQuery(
+  const { currentData: tableData } = useGetDailySalesTableQuery(
     {
       start_date: (startDate ?? dayjs()).format('YYYY-MM-DD'),
       end_date: (endDate ?? dayjs()).format('YYYY-MM-DD'),
@@ -442,17 +445,19 @@ const DailySalesReport: React.FC<{ initialTab?: SalesReportTab }> = ({ initialTa
         ]}
       />
 
-      {tab === 'invoice' ? (
+      {!startDate || !endDate ? (
+        <ReportEmpty message={ADMIN_REPORTS_CONSTANTS.STATES.INCOMPLETE_RANGE} />
+      ) : tab === 'invoice' ? (
         <DetailedSalesTable
           ref={tableRef}
           startDate={startDate}
           endDate={endDate}
           onCanDownloadChange={setInvoiceCanDownload}
         />
-      ) : isLoading ? (
-        <ReportLoading />
-      ) : isError || !reportData ? (
+      ) : isError ? (
         <ReportError error={error} onRetry={refetch} />
+      ) : !reportData ? (
+        <ReportLoading />
       ) : (
         <Box>
       {/* Key Metrics Cards */}

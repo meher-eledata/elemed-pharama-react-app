@@ -2,7 +2,7 @@
 global.structuredClone = (val: any) => JSON.parse(JSON.stringify(val));
 
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
@@ -52,9 +52,11 @@ jest.mock('react-csv', () => {
 // Render the shared date-range filter as its formatted values so we can assert the default.
 jest.mock('../../../components/mainDashboard/DateRangeFilter/DateRangeFilter', () => ({
   __esModule: true,
-  default: ({ dateRange, disableFuture, maxRangeDays }: any) => (
+  // Clicking the stub half-picks a range (a new start with no end yet).
+  default: ({ dateRange, onDateRangeChange, disableFuture, maxRangeDays }: any) => (
     <div
       data-testid="date-range-filter"
+      onClick={() => onDateRangeChange([require('dayjs')('2026-10-10'), null])}
       data-disable-future={String(!!disableFuture)}
       data-max-range-days={String(maxRangeDays)}
     >
@@ -90,6 +92,8 @@ const createStore = () =>
   configureStore({
     reducer: {
       auth: (state = { token: 'JWT123', user: null }) => state,
+      // selectOrganization (Invoice-wise table) reads state.org.organization.
+      org: (state = { organization: null, activeModules: [], loaded: false }) => state,
       [reportsApi.reportsApi.reducerPath]: reportsApi.reportsApi.reducer,
     },
     middleware: (gDM) => gDM().concat(reportsApi.reportsApi.middleware),
@@ -116,11 +120,11 @@ beforeEach(() => {
   // Minimal successful payload: reportData only needs payment_method_breakdown to be
   // an array; every numeric field is COALESCEd to 0 by the component.
   mockedReports.useGetDailySalesReportQuery.mockReturnValue({
-    data: { payment_method_breakdown: [] },
+    currentData: { payment_method_breakdown: [] },
     isLoading: false,
     isError: false,
   });
-  mockedReports.useGetDailySalesTableQuery.mockReturnValue({ data: [], isLoading: false, isError: false });
+  mockedReports.useGetDailySalesTableQuery.mockReturnValue({ currentData: [], isLoading: false, isError: false });
 });
 
 describe('Reports — Sales Report header (rename + date-range defaults)', () => {
@@ -180,7 +184,7 @@ describe('Reports — Sales Report header (rename + date-range defaults)', () =>
 
   it("shows the backend's 400 reason instead of the generic error", async () => {
     mockedReports.useGetDailySalesReportQuery.mockReturnValue({
-      data: undefined,
+      currentData: undefined,
       isLoading: false,
       isError: true,
       error: { status: 400, data: { error: 'date range must not exceed 366 days' } },
@@ -190,5 +194,54 @@ describe('Reports — Sales Report header (rename + date-range defaults)', () =>
 
     expect(await screen.findByText('date range must not exceed 366 days')).toBeInTheDocument();
     expect(screen.queryByText(/Failed to load report data/)).not.toBeInTheDocument();
+  });
+
+  it('drops the previous KPIs and disables CSV while the range is half-picked', async () => {
+    const overview = { payment_method_breakdown: [], total_bills: 7 };
+    mockedReports.useGetDailySalesReportQuery.mockImplementation((_args: unknown, opts: { skip?: boolean }) => ({
+      data: overview,
+      currentData: opts?.skip ? undefined : overview,
+      isError: false,
+      refetch: jest.fn(),
+    }));
+    renderReports();
+    expect(await screen.findByText(REPORTS_LABELS.DAILY_SALES_REPORT.METRICS.TOTAL_BILLS)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeEnabled();
+
+    fireEvent.click(screen.getByTestId('date-range-filter'));
+
+    expect(screen.queryByText(REPORTS_LABELS.DAILY_SALES_REPORT.METRICS.TOTAL_BILLS)).not.toBeInTheDocument();
+    expect(screen.getByText('Select an end date to load the report.')).toBeInTheDocument();
+    expect(screen.queryByText(/Failed to load/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeDisabled();
+
+    // The Invoice-wise tab shows the same prompt and keeps its CSV disabled.
+    fireEvent.click(screen.getByText('Invoice-wise'));
+    expect(screen.getByText('Select an end date to load the report.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeDisabled();
+  });
+
+  it('disables the Invoice-wise CSV once a loaded table is replaced by a half-picked range', async () => {
+    const row = {
+      transaction_date: '2026-07-16', transaction_type: 'Sale', invoice_number: '42',
+      customer_name: 'John Patient', doctor_name: 'Dr. Smith', payment_type: 'CASH',
+      sales_amount: '1000.00', discount_amount: '0.00', cgst: '45.00', sgst: '45.00', igst: '0.00',
+      total_amount: '1090.00', patient_type: 'OUTPATIENT', customer_details: null,
+    };
+    mockedReports.useGetDailySalesTableQuery.mockImplementation((_args: unknown, opts: { skip?: boolean }) => ({
+      data: [row],
+      currentData: opts?.skip ? undefined : [row],
+      isError: false,
+      refetch: jest.fn(),
+    }));
+    renderReports();
+    fireEvent.click(await screen.findByText('Invoice-wise'));
+    expect(screen.getByText('John Patient')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeEnabled();
+
+    fireEvent.click(screen.getByTestId('date-range-filter'));
+
+    expect(screen.queryByText('John Patient')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeDisabled();
   });
 });
