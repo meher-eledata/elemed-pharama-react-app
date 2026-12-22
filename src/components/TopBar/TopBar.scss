@@ -98,6 +98,9 @@ button.user-profile {
 
     &.Mui-focusVisible {
         @include focus-ring;
+        // The trigger nearly fills the bar's height: a 2px offset would clip
+        // the ring at the viewport top and cover the bar's bottom border.
+        outline-offset: 0;
     }
 }
 
