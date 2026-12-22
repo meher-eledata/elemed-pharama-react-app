@@ -78,16 +78,9 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
   onDateRangeChange,
   maxRangeDays,
 }) => (
-  <Box
-    sx={{
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'flex-end',
-      mb: 3,
-      flexWrap: 'wrap',
-      gap: 2,
-    }}
-  >
+  // Filters always sit on their own row under the subtitle, whatever their count, so
+  // every report has the same header layout.
+  <Box sx={{ mb: 3 }}>
     <Box>
       <Typography
         variant={C.HEADER.TITLE_VARIANT}
@@ -108,7 +101,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
         {subtitle}
       </Typography>
     </Box>
-    <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 2, flexWrap: 'wrap' }}>
+    <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 2, flexWrap: 'wrap', mt: 2 }}>
       {children}
       <DateRangeFilter
         dateRange={dateRange}

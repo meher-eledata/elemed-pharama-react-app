@@ -26,7 +26,7 @@ import ReportBarChart from '../../components/AdminReports/ReportBarChart';
 import DashboardMain from '../DashboardMain/DashboardMain';
 import DetailedSalesTable, { DetailedSalesTableHandle } from './DetailedSalesTable';
 import { useGetDailySalesReportQuery, useGetDailySalesTableQuery } from '../../redux/slices/reportsApi';
-import { formatWholeCurrency, defaultDateRange, toNum, seriesByDate, isReturnRow } from '../../utils/reportFormat';
+import { defaultDateRange, toNum, seriesByDate, isReturnRow } from '../../utils/reportFormat';
 import { useLogDownloadMutation } from '../../redux/slices/activityApi';
 
 // Lazy-loaded Pie Chart Component
@@ -52,7 +52,8 @@ const Reports: React.FC = () => {
   // A report is open — hide the landing tab pair, show only a back link + the report.
   if (selectedReport === 'daily-sales') {
     return (
-      <Box sx={{ paddingBottom: REPORTS_CONSTANTS.PAGE.PADDING_BOTTOM }}>
+      // Same page padding as the other report routes, so content lines up across reports.
+      <Box sx={{ padding: ADMIN_REPORTS_CONSTANTS.PAGE.PADDING, pb: ADMIN_REPORTS_CONSTANTS.PAGE.PADDING_BOTTOM }}>
         <BackLink onClick={() => setSelectedReport(null)} />
         <DailySalesReport initialTab={salesInitialTab} />
       </Box>
@@ -546,8 +547,7 @@ const DailySalesReport: React.FC<{ initialTab?: SalesReportTab }> = ({ initialTa
                 fontFamily: "'Lexend', sans-serif",
               }}
             >
-              {/* Whole-rupee: backend ROUND-then-SUMs invoice grand totals */}
-              {formatWholeCurrency(reportData.totalSales)}
+              {formatCurrency(reportData.totalSales)}
             </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, mt: 1 }}>
               <Typography
@@ -557,7 +557,7 @@ const DailySalesReport: React.FC<{ initialTab?: SalesReportTab }> = ({ initialTa
                   color: '#3B82F6',
                 }}
               >
-                In Patient: {formatWholeCurrency(reportData.totalSalesBreakdown.inpatient)}
+                In Patient: {formatCurrency(reportData.totalSalesBreakdown.inpatient)}
               </Typography>
               <Typography
                 sx={{
@@ -566,7 +566,7 @@ const DailySalesReport: React.FC<{ initialTab?: SalesReportTab }> = ({ initialTa
                   color: '#10B981',
                 }}
               >
-                Out Patient: {formatWholeCurrency(reportData.totalSalesBreakdown.outpatient)}
+                Out Patient: {formatCurrency(reportData.totalSalesBreakdown.outpatient)}
               </Typography>
             </Box>
           </Card>
