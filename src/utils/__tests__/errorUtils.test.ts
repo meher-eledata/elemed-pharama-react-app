@@ -242,6 +242,15 @@ describe('extractUploadErrorMessage', () => {
     );
   });
 
+  // A gateway 413 sent WITHOUT CORS headers is unreadable to the browser: RTK Query
+  // reports FETCH_ERROR with no status at all. It cannot be told apart from a
+  // dropped connection, so it gets the caller's fallback, never a size claim.
+  it('gives a FETCH_ERROR the fallback message, not a size message', () => {
+    const fetchError = { status: 'FETCH_ERROR', error: 'TypeError: Failed to fetch' };
+    expect(isPayloadTooLarge(fetchError)).toBe(false);
+    expect(extractUploadErrorMessage(fetchError, 'Upload failed.')).toBe('Upload failed.');
+  });
+
   it('defers to extractErrorMessage for every other error', () => {
     expect(
       extractUploadErrorMessage({ status: 400, data: { error: 'Unsupported file type.' } }, 'Upload failed.'),

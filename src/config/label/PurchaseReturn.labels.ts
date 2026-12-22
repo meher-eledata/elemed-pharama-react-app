@@ -131,7 +131,6 @@ export const PURCHASE_RETURN_LABELS = {
   },
   UPLOAD: {
     PROMPT: 'Upload credit note',
-    FILE_TOO_LARGE: (maxMb: number) => `File must be ${maxMb} MB or smaller.`,
     INVALID_TYPE: 'Only PNG, JPEG or PDF files are allowed.',
     REMOVE: 'Remove file',
   },
