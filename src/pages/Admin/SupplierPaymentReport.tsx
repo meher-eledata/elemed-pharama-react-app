@@ -66,7 +66,7 @@ const SupplierPaymentReport: React.FC = () => {
   const { data: suppliers } = useGetSuppliersQuery();
 
   // currentData (not data) is undefined until THESE args resolve, so a new range or
-  // filter never shows or exports the previous one\'s rows.
+  // filter never shows or exports the previous one's rows.
   const { currentData: data, isError, error, refetch } = useGetSupplierPaymentReportQuery(
     {
       start_date: start ? start.format('YYYY-MM-DD') : '',
@@ -207,7 +207,7 @@ const SupplierPaymentReport: React.FC = () => {
         subtitle={L.PAGE.SUBTITLE}
         downloadLabel={L.PAGE.DOWNLOAD_CSV}
         onDownloadCsv={tab === 'detailed' ? handleDownloadCsv : undefined}
-        downloadDisabled={!rows.length}
+        downloadDisabled={!rows.length || isError}
         dateRange={dateRange}
         onDateRangeChange={(r) => {
           setDateRange(r);

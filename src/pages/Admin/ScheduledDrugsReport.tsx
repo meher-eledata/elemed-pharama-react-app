@@ -98,7 +98,7 @@ const ScheduledDrugsReport: React.FC = () => {
   const [start, end] = dateRange;
   const { data: products } = useGetProductsQuery();
   // currentData (not data) is undefined until THESE args resolve, so a new range or
-  // filter never shows or exports the previous one\'s rows.
+  // filter never shows or exports the previous one's rows.
   const { currentData: data, isError, error, refetch } = useGetScheduledDrugsReportQuery(
     {
       start_date: start ? start.format('YYYY-MM-DD') : '',
@@ -344,7 +344,7 @@ const ScheduledDrugsReport: React.FC = () => {
         subtitle={L.PAGE.SUBTITLE}
         downloadLabel={L.PAGE.DOWNLOAD_CSV}
         onDownloadCsv={handleDownloadCsv}
-        downloadDisabled={!csvData.length}
+        downloadDisabled={!csvData.length || isError}
         dateRange={dateRange}
         maxRangeDays={C.DEFAULTS.MAX_RANGE_DAYS}
         onDateRangeChange={(r) => {

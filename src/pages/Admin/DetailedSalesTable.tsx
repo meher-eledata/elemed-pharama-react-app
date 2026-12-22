@@ -479,7 +479,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
 
   useImperativeHandle(ref, () => ({ downloadCsv: handleDownloadCSV }));
 
-  const canDownload = !!apiData && sortedData.length > 0;
+  const canDownload = !!apiData && !isError && sortedData.length > 0;
   useEffect(() => {
     onCanDownloadChange?.(canDownload);
     // Unmounted (tab switch / half-picked range): the parent's button must not stay enabled.

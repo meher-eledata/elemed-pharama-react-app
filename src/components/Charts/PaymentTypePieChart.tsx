@@ -1,9 +1,6 @@
 import React from 'react';
 import { PieChart, Pie, Cell, Tooltip } from 'recharts';
-
-// Slices under this share are too thin for an in-ring label (0.5% and 0.1% overlapped);
-// their share stays readable in the legend and the hover tooltip.
-const MIN_LABEL_PERCENT = 0.05;
+import { ADMIN_REPORTS_CONSTANTS } from '../../config/constants/AdminReports.constants';
 
 interface PaymentTypePieChartProps {
   data: Array<{ id: number; value: number; label: string; color: string }>;
@@ -19,7 +16,7 @@ const PaymentTypePieChart: React.FC<PaymentTypePieChartProps> = ({ data }) => {
       innerRadius === undefined ||
       outerRadius === undefined ||
       percent === undefined ||
-      percent < MIN_LABEL_PERCENT
+      percent < ADMIN_REPORTS_CONSTANTS.CHART.PIE_MIN_LABEL_PERCENT
     ) {
       return null;
     }

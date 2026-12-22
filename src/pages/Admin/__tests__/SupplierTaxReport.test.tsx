@@ -121,6 +121,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockedMaster.useGetSuppliersQuery.mockReturnValue({ data: [], isLoading: false, error: undefined });
   mockedReports.useGetSupplierTaxReportQuery.mockReturnValue({
+    data: RECEIPT_FIXTURE,
     currentData: RECEIPT_FIXTURE,
     isLoading: false,
     isError: false,
@@ -193,11 +194,13 @@ describe('SupplierTaxReport page', () => {
   });
 
   it('renders a custom-template receipt number verbatim', () => {
+    const custom = {
+      ...RECEIPT_FIXTURE,
+      rows: [{ ...RECEIPT_FIXTURE.rows[0], receipt_number: 'GRN/26-27/000042' }],
+    };
     mockedReports.useGetSupplierTaxReportQuery.mockReturnValue({
-      currentData: {
-        ...RECEIPT_FIXTURE,
-        rows: [{ ...RECEIPT_FIXTURE.rows[0], receipt_number: 'GRN/26-27/000042' }],
-      },
+      data: custom,
+      currentData: custom,
       isLoading: false,
       isError: false,
       refetch: jest.fn(),
@@ -244,6 +247,22 @@ describe('SupplierTaxReport page', () => {
 
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
     expect(screen.queryByText(SUPPLIER_TAX_REPORT_LABELS.EMPTY_TABLE)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeDisabled();
+  });
+
+  // A failed refetch keeps the cached rows in currentData, but the page shows the
+  // error panel, so the CSV must be off too.
+  it('disables CSV while the error panel shows', () => {
+    mockedReports.useGetSupplierTaxReportQuery.mockReturnValue({
+      data: RECEIPT_FIXTURE,
+      currentData: RECEIPT_FIXTURE,
+      isError: true,
+      error: { status: 500 },
+      refetch: jest.fn(),
+    });
+    renderPage();
+    fireEvent.click(screen.getByText('Receipt-wise'));
+    expect(screen.getByText('Failed to load report data. Please try again later.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Download CSV' })).toBeDisabled();
   });
 });

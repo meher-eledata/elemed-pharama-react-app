@@ -176,17 +176,12 @@ beforeEach(() => {
   mockedMaster.useGetProductsQuery.mockReturnValue({ data: [], isLoading: false, error: undefined });
   // The page issues two queries: the main one (current level) and a level:"hsn"
   // lookup for the HSN dropdown — resolve each by the requested level.
-  mockedReports.useGetSalesTaxReportQuery.mockImplementation((args: { level?: string }) => ({
-    currentData:
-      args?.level === 'hsn'
-        ? HSN_FIXTURE
-        : args?.level === 'invoice'
-          ? INVOICE_FIXTURE
-          : FIXTURE,
-    isLoading: false,
-    isError: false,
-    refetch: jest.fn(),
-  }));
+  // Both data and currentData, as real RTK Query returns; the page reads currentData.
+  mockedReports.useGetSalesTaxReportQuery.mockImplementation((args: { level?: string }) => {
+    const res =
+      args?.level === 'hsn' ? HSN_FIXTURE : args?.level === 'invoice' ? INVOICE_FIXTURE : FIXTURE;
+    return { data: res, currentData: res, isLoading: false, isError: false, refetch: jest.fn() };
+  });
 });
 
 describe('SalesTaxReport page', () => {
@@ -295,5 +290,23 @@ describe('SalesTaxReport page', () => {
     // line_total "1234.50" -> ₹1,234.50 (table cell).
     expect(screen.getAllByText('₹1,234.50').length).toBeGreaterThan(0);
     expect(screen.queryByText(/NaN/)).not.toBeInTheDocument();
+  });
+
+  it('fills the HSN dropdown from the current range only', () => {
+    renderPage();
+    fireEvent.mouseDown(screen.getByText('All HSN Codes'));
+    expect(screen.getByRole('option', { name: '3004' })).toBeInTheDocument();
+  });
+
+  it('lists no stale HSN codes while the HSN lookup for a new range is loading', () => {
+    mockedReports.useGetSalesTaxReportQuery.mockImplementation((args: { level?: string }) => ({
+      data: args?.level === 'hsn' ? HSN_FIXTURE : FIXTURE,
+      currentData: args?.level === 'hsn' ? undefined : FIXTURE,
+      isError: false,
+      refetch: jest.fn(),
+    }));
+    renderPage();
+    fireEvent.mouseDown(screen.getByText('All HSN Codes'));
+    expect(screen.queryByRole('option', { name: '3004' })).not.toBeInTheDocument();
   });
 });

@@ -75,7 +75,7 @@ const ProductSalesReport: React.FC = () => {
   const { data: products } = useGetProductsQuery();
 
   // currentData (not data) is undefined until THESE args resolve, so a new range or
-  // filter never shows or exports the previous one\'s rows.
+  // filter never shows or exports the previous one's rows.
   const { currentData: data, isError, error, refetch } = useGetProductSalesReportQuery(
     {
       start_date: start ? start.format('YYYY-MM-DD') : '',
@@ -318,7 +318,7 @@ const ProductSalesReport: React.FC = () => {
         subtitle={L.PAGE.SUBTITLE}
         downloadLabel={L.PAGE.DOWNLOAD_CSV}
         onDownloadCsv={tab !== 'overview' ? handleDownloadCsv : undefined}
-        downloadDisabled={!rows.length}
+        downloadDisabled={!rows.length || isError}
         dateRange={dateRange}
         onDateRangeChange={(r) => {
           setDateRange(r);

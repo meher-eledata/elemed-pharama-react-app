@@ -26,7 +26,7 @@ import ReportBarChart from '../../components/AdminReports/ReportBarChart';
 import DashboardMain from '../DashboardMain/DashboardMain';
 import DetailedSalesTable, { DetailedSalesTableHandle } from './DetailedSalesTable';
 import { useGetDailySalesReportQuery, useGetDailySalesTableQuery } from '../../redux/slices/reportsApi';
-import { defaultDateRange, toNum, seriesByDate, isReturnRow } from '../../utils/reportFormat';
+import { formatCurrency, formatWholeCurrency, defaultDateRange, toNum, seriesByDate, isReturnRow } from '../../utils/reportFormat';
 import { useLogDownloadMutation } from '../../redux/slices/activityApi';
 
 // Lazy-loaded Pie Chart Component
@@ -353,10 +353,6 @@ const DailySalesReport: React.FC<{ initialTab?: SalesReportTab }> = ({ initialTa
     return seriesByDate(rows, (r) => r.date, (r) => r.value);
   }, [tableData]);
 
-  const formatCurrency = (amount: number) => {
-    return `₹${amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
-
   // Calculate total for percentage calculation
   const totalPaymentValue = useMemo(() =>
     reportData?.paymentTypeData.reduce((sum, item) => sum + item.value, 0) || 0
@@ -431,7 +427,7 @@ const DailySalesReport: React.FC<{ initialTab?: SalesReportTab }> = ({ initialTa
         onDownloadCsv={
           tab === 'invoice' ? () => tableRef.current?.downloadCsv() : handleOverviewDownloadCSV
         }
-        downloadDisabled={tab === 'invoice' ? !invoiceCanDownload : !reportData}
+        downloadDisabled={tab === 'invoice' ? !invoiceCanDownload : !reportData || isError}
         dateRange={dateRange}
         onDateRangeChange={setDateRange}
         maxRangeDays={ADMIN_REPORTS_CONSTANTS.DEFAULTS.MAX_RANGE_DAYS}
@@ -547,7 +543,8 @@ const DailySalesReport: React.FC<{ initialTab?: SalesReportTab }> = ({ initialTa
                 fontFamily: "'Lexend', sans-serif",
               }}
             >
-              {formatCurrency(reportData.totalSales)}
+              {/* Whole-rupee: backend ROUND-then-SUMs invoice grand totals */}
+              {formatWholeCurrency(reportData.totalSales)}
             </Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, mt: 1 }}>
               <Typography
@@ -557,7 +554,7 @@ const DailySalesReport: React.FC<{ initialTab?: SalesReportTab }> = ({ initialTa
                   color: '#3B82F6',
                 }}
               >
-                In Patient: {formatCurrency(reportData.totalSalesBreakdown.inpatient)}
+                In Patient: {formatWholeCurrency(reportData.totalSalesBreakdown.inpatient)}
               </Typography>
               <Typography
                 sx={{
@@ -566,7 +563,7 @@ const DailySalesReport: React.FC<{ initialTab?: SalesReportTab }> = ({ initialTa
                   color: '#10B981',
                 }}
               >
-                Out Patient: {formatCurrency(reportData.totalSalesBreakdown.outpatient)}
+                Out Patient: {formatWholeCurrency(reportData.totalSalesBreakdown.outpatient)}
               </Typography>
             </Box>
           </Card>

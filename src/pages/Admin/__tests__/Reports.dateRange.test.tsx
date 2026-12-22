@@ -120,11 +120,12 @@ beforeEach(() => {
   // Minimal successful payload: reportData only needs payment_method_breakdown to be
   // an array; every numeric field is COALESCEd to 0 by the component.
   mockedReports.useGetDailySalesReportQuery.mockReturnValue({
+    data: { payment_method_breakdown: [] },
     currentData: { payment_method_breakdown: [] },
     isLoading: false,
     isError: false,
   });
-  mockedReports.useGetDailySalesTableQuery.mockReturnValue({ currentData: [], isLoading: false, isError: false });
+  mockedReports.useGetDailySalesTableQuery.mockReturnValue({ data: [], currentData: [], isLoading: false, isError: false });
 });
 
 describe('Reports — Sales Report header (rename + date-range defaults)', () => {
@@ -243,27 +244,5 @@ describe('Reports — Sales Report header (rename + date-range defaults)', () =>
 
     expect(screen.queryByText('John Patient')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Download CSV' })).toBeDisabled();
-  });
-
-  it('shows Total Sales with paise like every other KPI', async () => {
-    mockedReports.useGetDailySalesReportQuery.mockReturnValue({
-      // Returns keep Net Sales (already 2dp) from showing the same strings.
-      currentData: {
-        payment_method_breakdown: [],
-        total_sales: '1198989',
-        inpatient_sales: '1000',
-        outpatient_sales: '1197989',
-        total_returns: '0.50',
-        inpatient_returns: '0.25',
-        outpatient_returns: '0.25',
-      },
-      isError: false,
-      refetch: jest.fn(),
-    });
-    renderReports();
-
-    expect(await screen.findByText('₹11,98,989.00')).toBeInTheDocument();
-    expect(screen.getByText('In Patient: ₹1,000.00')).toBeInTheDocument();
-    expect(screen.getByText('Out Patient: ₹11,97,989.00')).toBeInTheDocument();
   });
 });

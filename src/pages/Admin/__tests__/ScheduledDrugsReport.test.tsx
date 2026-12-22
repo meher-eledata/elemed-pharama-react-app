@@ -147,6 +147,7 @@ const renderPage = () =>
 
 const mockData = (data: reportsApi.ScheduledDrugsReportResponse) =>
   mockedReports.useGetScheduledDrugsReportQuery.mockReturnValue({
+    data,
     currentData: data,
     isLoading: false,
     isError: false,

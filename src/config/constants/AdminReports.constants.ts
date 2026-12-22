@@ -147,6 +147,9 @@ export const ADMIN_REPORTS_CONSTANTS = {
     // "Top N" bar-chart truncation — matches the backend LIMIT on the Supplier
     // Receipt overview's top-suppliers/top-products chart queries.
     TOP_N: 10,
+    // Donut slices under this share get no in-ring label (0.5% and 0.1% overlapped);
+    // their share stays in the legend and the hover tooltip.
+    PIE_MIN_LABEL_PERCENT: 0.05,
   },
 
   TABLE: {
