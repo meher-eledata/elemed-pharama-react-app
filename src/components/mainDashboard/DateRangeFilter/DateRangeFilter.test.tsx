@@ -497,6 +497,9 @@ describe('DateRangeFilter Component', () => {
       fireEvent.click(await screen.findByRole('radio', { name: /^mar/i }));
       expect(mockOnDateRangeChange).not.toHaveBeenCalled();
       expect(screen.getByText(DATE_RANGE_LABELS.SELECT_START)).toBeInTheDocument();
+      // March 2025 is shown with no day selected: the user hasn't picked one yet.
+      expect(await screen.findByText('March 2025')).toBeInTheDocument();
+      expect(screen.getAllByRole('gridcell').filter((cell) => cell.getAttribute('aria-selected') === 'true')).toHaveLength(0);
 
       fireEvent.click(await screen.findByRole('gridcell', { name: '10' }));
       expect(mockOnDateRangeChange).toHaveBeenCalledTimes(1);

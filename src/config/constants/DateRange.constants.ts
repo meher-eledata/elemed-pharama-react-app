@@ -12,7 +12,6 @@ export const DATE_RANGE_CONSTANTS = {
     BOX_BORDER_OPEN: "2px solid #728197",
     BOX_SHADOW_OPEN: "none",
     BOX_PADDING: "0.625rem 0.875rem", // 10px = 0.625rem, 14px = 0.875rem
-    BOX_HEIGHT: "2.75rem", // 44px = 2.75rem
     FIELD_HEIGHT: "40px",
     BOX_BG: "#ffffff",
     BOX_TEXT_COLOR: "inherit",
@@ -67,7 +66,7 @@ export const DATE_RANGE_BRAND_CONSTANTS: typeof DATE_RANGE_CONSTANTS = {
     POPPER_SHADOW: brandShadow.card,
 
     DATE_SELECTED_BG: brandColors.iris300,
-    DATE_SELECTED_BORDER: brandColors.iris300,
+    DATE_SELECTED_BORDER: brandColors.iris700,
     DATE_SELECTED_TEXT: brandColors.ink,
     DATE_SELECTED_HOVER_BG: brandColors.iris400,
     DATE_HOVER_BG: brandColors.iris50,

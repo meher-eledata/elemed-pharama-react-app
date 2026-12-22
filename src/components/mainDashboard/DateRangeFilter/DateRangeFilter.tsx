@@ -27,10 +27,13 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<"start" | "end">("start");
-  // Year/month picked in the shortcut views while drilling down to a day.
-  const [draft, setDraft] = useState<Dayjs | null>(null);
+  // Calendar value while drilling down through the year/month shortcuts (null
+  // once it lands on a day view); undefined = not drilling, so the calendar
+  // shows the range end being edited.
+  const [draft, setDraft] = useState<Dayjs | null>();
   const anchorRef = useRef<HTMLDivElement | null>(null);
   const K = useBrandUi() ? DATE_RANGE_BRAND_CONSTANTS : DATE_RANGE_CONSTANTS;
+  const current = editing === "start" ? dateRange[0] : dateRange[1] || dateRange[0];
 
   const handleSelect = (newDate: Dayjs | null, selectionState?: string) => {
     if (!newDate) return;
@@ -40,7 +43,7 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
       setDraft(newDate);
       return;
     }
-    setDraft(null);
+    setDraft(undefined);
     const [start, end] = dateRange;
 
     if (editing === "start") {
@@ -61,6 +64,14 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
         onDateRangeChange([start, newDate]);
         setOpen(false);
       }
+    }
+  };
+
+  // A drill-down that lands on the day view selects no day (unless it is the
+  // edited date's month): the shortcut picks carry a day the user never chose.
+  const handleViewChange = (view: string) => {
+    if (view === "day") {
+      setDraft((d) => (d && !d.isSame(current, "month") ? null : d));
     }
   };
 
@@ -113,7 +124,7 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
         <Box
           onClick={(e) => {
             setEditing("start");
-            setDraft(null);
+            setDraft(undefined);
             setOpen(true);
             e.stopPropagation();
           }}
@@ -129,7 +140,7 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
         <Box
           onClick={(e) => {
             setEditing("end");
-            setDraft(null);
+            setDraft(undefined);
             setOpen(true);
             e.stopPropagation();
           }}
@@ -201,8 +212,9 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
                 : DATE_RANGE_LABELS.SELECT_END}
             </Typography>
             <DateCalendar
-              value={draft ?? (editing === "start" ? dateRange[0] : dateRange[1] || dateRange[0])}
+              value={draft === undefined ? current : draft}
               onChange={handleSelect}
+              onViewChange={handleViewChange}
               views={["year", "month", "day"]}
               sx={
                 {
