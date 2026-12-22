@@ -13,6 +13,7 @@ import {
   COMPLIANCE_CHIP_BASE_SX,
   COMPLIANCE_CONSTANTS,
   COMPLIANCE_STATE_CHIP,
+  complianceBasePath,
   complianceDocumentsRoute,
 } from '../../config/constants/Compliance.constants';
 import { COMPLIANCE_LABELS } from '../../config/label/Compliance.labels';
@@ -21,7 +22,7 @@ import {
   useGetComplianceDocumentTypesQuery,
   type ComplianceCalendarItem,
 } from '../../redux/slices/complianceApi';
-import ComplianceNav, { complianceBasePath } from './components/ComplianceNav';
+import ComplianceNav from './components/ComplianceNav';
 import {
   calendarItemTitle,
   calendarStateChipKey,

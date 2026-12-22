@@ -193,6 +193,23 @@ describe('notificationMenuMaxHeight', () => {
 });
 
 describe('getNotificationRoute — compliance deep links', () => {
+  // The pages exist under both portals; an admin working in /admin/* must land on
+  // /admin/compliance (where Settings lives), not be bounced to the staff portal.
+  it('targets the portal base it is given', () => {
+    expect(
+      getNotificationRoute(
+        item({ type: 'COMPLIANCE_EXPIRED', payload: { document_id: 5 } }),
+        '/admin/compliance',
+      ),
+    ).toEqual({ path: '/admin/compliance/documents', state: { complianceDocumentId: 5 } });
+    expect(
+      getNotificationRoute(
+        item({ type: 'COMPLIANCE_MISSING', payload: { document_id: null, document_type_id: 7 } }),
+        '/admin/compliance',
+      ),
+    ).toEqual({ path: '/admin/compliance/documents', state: { complianceDocumentTypeId: 7 } });
+  });
+
   it('COMPLIANCE_EXPIRING / COMPLIANCE_EXPIRED -> the document, by id', () => {
     ['COMPLIANCE_EXPIRING', 'COMPLIANCE_EXPIRED'].forEach((type) => {
       expect(getNotificationRoute(item({ type, payload: { document_id: 5 } }))).toEqual({

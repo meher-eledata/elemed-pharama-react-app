@@ -101,8 +101,12 @@ export interface NotificationRoute {
 // src/components/mainDashboard/InventoryMetrics/InventoryMetricsCard.tsx, and the
 // state keys are what src/pages/Inventory/InventoryModule.tsx reads
 // (`location.state.tab` / `location.state.nearExpiryMonths`).
+// Compliance pages exist under both portals, so the caller passes the base of the
+// portal the user is in (complianceBasePath(location.pathname)); an admin in
+// /admin/* lands on /admin/compliance, where the Settings tab is.
 export const getNotificationRoute = (
   notification: NotificationItem,
+  complianceBase: string = COMPLIANCE_CONSTANTS.ROUTE_BASE,
 ): NotificationRoute | null => {
   switch (notification.type) {
     case 'LOW_STOCK':
@@ -122,7 +126,7 @@ export const getNotificationRoute = (
     case 'COMPLIANCE_EXPIRING':
     case 'COMPLIANCE_EXPIRED':
       return {
-        path: complianceDocumentsRoute(COMPLIANCE_CONSTANTS.ROUTE_BASE),
+        path: complianceDocumentsRoute(complianceBase),
         state: { complianceDocumentId: notification.payload?.document_id ?? undefined },
       };
     case 'COMPLIANCE_MISSING':
@@ -133,7 +137,7 @@ export const getNotificationRoute = (
       // The calendar routes the identical fact to the identical key
       // (ComplianceCalendar.openItem) — the two surfaces must never diverge here.
       return {
-        path: complianceDocumentsRoute(COMPLIANCE_CONSTANTS.ROUTE_BASE),
+        path: complianceDocumentsRoute(complianceBase),
         state:
           notification.payload?.document_id == null
             ? { complianceDocumentTypeId: notification.payload?.document_type_id }

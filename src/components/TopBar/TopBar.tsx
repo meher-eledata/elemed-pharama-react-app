@@ -33,7 +33,7 @@ import {
   type NotificationItem,
 } from "../../redux/slices/notificationsApi";
 import { RootState } from "../../redux/store";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { getInitials } from "../../config/helpers/initials";
 import {
   NOTIFICATION_LABELS,
@@ -48,6 +48,7 @@ import {
   notificationMenuMaxHeight,
   notificationTypeFilters,
 } from "../../config/constants/Notifications.constants";
+import { complianceBasePath } from "../../config/constants/Compliance.constants";
 import { TOPBAR_LABELS } from "../../config/label/TopBar.labels";
 import { extractErrorMessage } from "../../utils/errorUtils";
 import { focusOutline } from "../../theme/brandTheme";
@@ -78,6 +79,7 @@ export const TopBar: React.FC<TopBarProps> = ({ name: propName, initials, onTogg
   const [notificationsError, setNotificationsError] = React.useState<string | null>(null);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const [logoutRequest] = useLogoutMutation();
 
   // Notification centre. BOTH GETs regenerate the org's notifications as a side
@@ -203,7 +205,7 @@ export const TopBar: React.FC<TopBarProps> = ({ name: propName, initials, onTogg
   // Clicking a row always marks it read; it navigates only for a type this
   // frontend knows how to route (an unknown type still renders, just inert).
   const handleNotificationClick = async (notification: NotificationItem) => {
-    const route = getNotificationRoute(notification);
+    const route = getNotificationRoute(notification, complianceBasePath(location.pathname));
     if (route) {
       setAlertsAnchorEl(null);
       navigate(route.path, { state: route.state });

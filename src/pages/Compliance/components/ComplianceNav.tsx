@@ -1,16 +1,14 @@
 import React from 'react';
 import { Tab, Tabs } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { COMPLIANCE_CONSTANTS } from '../../../config/constants/Compliance.constants';
+import {
+  COMPLIANCE_CONSTANTS,
+  complianceBasePath,
+} from '../../../config/constants/Compliance.constants';
 import { COMPLIANCE_LABELS } from '../../../config/label/Compliance.labels';
 
 const L = COMPLIANCE_LABELS;
 const C = COMPLIANCE_CONSTANTS;
-
-// The same pages are mounted under both portals (like /master and /admin/master):
-// the endpoints are identical and the ROLE decides capability, not the route.
-export const complianceBasePath = (pathname: string): string =>
-  pathname.startsWith('/admin') ? C.ADMIN_ROUTE_BASE : C.ROUTE_BASE;
 
 // Tab styling mirrors the Sales history tabs so the app has one tab language.
 const tabsSx = {

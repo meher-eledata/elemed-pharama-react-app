@@ -88,10 +88,10 @@ const createStore = () =>
     },
   });
 
-const renderTopBar = () =>
+const renderTopBar = (path = '/') =>
   render(
     <Provider store={createStore()}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>
         <TopBar />
       </MemoryRouter>
     </Provider>,
@@ -304,6 +304,27 @@ describe('TopBar — notification centre bell', () => {
     fireEvent.click(screen.getByText(item.title));
 
     expect(mockNavigate).toHaveBeenCalledWith('/inventory', { state });
+  });
+
+  // Compliance pages exist under both portals: the link follows the one in use.
+  it.each([
+    ['/dashboard', '/compliance/documents'],
+    ['/admin/users', '/admin/compliance/documents'],
+  ])('deep-links a compliance notification from %s to %s', (from, path) => {
+    const compliance = notification({
+      id: 7,
+      module: 'compliance',
+      type: 'COMPLIANCE_EXPIRED',
+      title: 'Drug Licence has expired',
+      payload: { document_id: 5 },
+    });
+    seed([compliance]);
+    renderTopBar(from);
+    openBell();
+
+    fireEvent.click(screen.getByText(compliance.title));
+
+    expect(mockNavigate).toHaveBeenCalledWith(path, { state: { complianceDocumentId: 5 } });
   });
 
   it('marks an unread notification read on click', async () => {

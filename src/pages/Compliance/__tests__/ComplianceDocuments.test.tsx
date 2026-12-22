@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer from '../../../redux/slices/authSlice';
 import { complianceApi } from '../../../redux/slices/complianceApi';
@@ -225,4 +225,70 @@ it('handles a catalogue where every type is archived consistently', async () => 
   expect(
     screen.getByText('Every document type is archived. Restore a type before filing a document.'),
   ).toBeInTheDocument();
+});
+
+// Bell deep links. They used to be read once, on first mount: a bell click while
+// already on this page did nothing, and the router state outlived its use, so a
+// reload re-opened the same modal.
+describe('deep links', () => {
+  const LocationState: React.FC = () => (
+    <div data-testid="location-state">{JSON.stringify(useLocation().state)}</div>
+  );
+  const BellLink: React.FC<{ state: unknown }> = ({ state }) => {
+    const navigate = useNavigate();
+    return <button onClick={() => navigate('/compliance/documents', { state })}>bell</button>;
+  };
+  const renderAt = (initialState: unknown, bellState: unknown = null) => {
+    const store = configureStore({
+      reducer: { auth: authReducer, [complianceApi.reducerPath]: complianceApi.reducer },
+      middleware: (gdm) => gdm().concat(complianceApi.middleware),
+    });
+    return render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={[{ pathname: '/compliance/documents', state: initialState }]}>
+          <Routes>
+            <Route
+              path="/compliance/documents"
+              element={
+                <>
+                  <ComplianceDocuments />
+                  <LocationState />
+                  <BellLink state={bellState} />
+                </>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
+      </Provider>,
+    );
+  };
+
+  it('opens the upload step on arrival and clears the router state', async () => {
+    renderAt({ complianceUploadDocumentId: 5 });
+    expect(await screen.findByText('Upload a new version')).toBeInTheDocument();
+    expect(screen.getByTestId('location-state')).toHaveTextContent('null');
+  });
+
+  it('follows a link while the page is already open, every time', async () => {
+    renderAt(null, { complianceDocumentId: 5 });
+    await screen.findByTestId('compliance-document-5');
+    expect(screen.queryByText('Hide version history')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('bell'));
+    expect(await screen.findByText('Hide version history')).toBeInTheDocument();
+    expect(screen.getByTestId('location-state')).toHaveTextContent('null');
+
+    // Collapse it, then follow the same link again.
+    fireEvent.click(screen.getByText('Hide version history'));
+    await waitFor(() => expect(screen.queryByText('Hide version history')).not.toBeInTheDocument());
+    fireEvent.click(screen.getByText('bell'));
+    expect(await screen.findByText('Hide version history')).toBeInTheDocument();
+  });
+
+  it('opens the create flow on the linked type', async () => {
+    renderAt(null, { complianceDocumentTypeId: 2 });
+    await screen.findByTestId('compliance-document-5');
+    fireEvent.click(screen.getByText('bell'));
+    expect(await screen.findByText('Add a compliance document')).toBeInTheDocument();
+  });
 });

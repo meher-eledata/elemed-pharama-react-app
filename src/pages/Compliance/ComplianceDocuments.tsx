@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Alert,
@@ -22,6 +22,7 @@ import {
   COMPLIANCE_CONSTANTS,
   COMPLIANCE_FIELD_SX,
   COMPLIANCE_STATE_CHIP,
+  complianceBasePath,
 } from '../../config/constants/Compliance.constants';
 import { COMPLIANCE_LABELS } from '../../config/label/Compliance.labels';
 import {
@@ -39,7 +40,7 @@ import {
   type ComplianceVersion,
 } from '../../redux/slices/complianceApi';
 import { extractErrorMessage, logError } from '../../utils/errorUtils';
-import ComplianceNav, { complianceBasePath } from './components/ComplianceNav';
+import ComplianceNav from './components/ComplianceNav';
 import CreateDocumentModal from './components/CreateDocumentModal';
 import DocumentRowMenu from './components/DocumentRowMenu';
 import EditDocumentModal from './components/EditDocumentModal';
@@ -71,32 +72,19 @@ const ComplianceDocuments: React.FC = () => {
     complianceBasePath(location.pathname) === C.ADMIN_ROUTE_BASE
       ? `${C.ADMIN_ROUTE_BASE}/${C.SETTINGS_PATH}`
       : null;
-  // Deep link from a compliance bell notification (see getNotificationRoute): a
-  // document id expands that document's history; a bare TYPE id means nothing has
-  // been filed for it at all, so the create flow opens pre-selected on that type.
-  const deepLink = location.state as {
-    complianceDocumentId?: number;
-    complianceDocumentTypeId?: number;
-    complianceUploadDocumentId?: number;
-  } | null;
-  const focusedDocumentId = deepLink?.complianceDocumentId;
-  const focusedTypeId = deepLink?.complianceDocumentTypeId;
-  // A calendar "nothing filed" row for an EXISTING document jumps straight to its
-  // upload step (the title is only known once the list resolves).
-  const uploadDocumentId = deepLink?.complianceUploadDocumentId;
-
   const [statusFilter, setStatusFilter] = useState<ComplianceStatusFilter>('ACTIVE');
   const [typeFilter, setTypeFilter] = useState<number | ''>('');
   // The list is PAGED server-side (default 50, hard cap 200). "Load more" grows the
   // page exactly like the notification panel; a compliance list is never allowed to
   // look complete when it is truncated.
   const [limit, setLimit] = useState(COMPLIANCE_PAGE_SIZE);
-  const [expandedDocumentId, setExpandedDocumentId] = useState<number | null>(
-    focusedDocumentId ?? null,
-  );
+  const [expandedDocumentId, setExpandedDocumentId] = useState<number | null>(null);
   const [editingVersionId, setEditingVersionId] = useState<number | null>(null);
-  const [createTypeId, setCreateTypeId] = useState<number | null>(focusedTypeId ?? null);
-  const [createOpen, setCreateOpen] = useState(focusedTypeId != null);
+  const [createTypeId, setCreateTypeId] = useState<number | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  // A deep link to an existing document's upload step waits here until the list
+  // resolves (the modal needs the document's title).
+  const [pendingUploadId, setPendingUploadId] = useState<number | null>(null);
   const [uploadTarget, setUploadTarget] = useState<{ id: number; title: string } | null>(null);
   const [editTarget, setEditTarget] = useState<ComplianceDocument | null>(null);
   const [downloadingVersionId, setDownloadingVersionId] = useState<number | null>(null);
@@ -188,14 +176,49 @@ const ComplianceDocuments: React.FC = () => {
     return ordered;
   }, [types, documents, typeFilter, statusFilter]);
 
-  const handledUploadDeepLink = useRef(false);
+  // Deep link from a compliance bell notification or a calendar row (see
+  // getNotificationRoute / ComplianceCalendar.openItem): a document id expands that
+  // document's history; a bare TYPE id means nothing has been filed for it at all,
+  // so the create flow opens pre-selected on that type; an upload id opens that
+  // document's upload step. Handled on EVERY navigation — the bell can link here
+  // while this page is already mounted — and the state is cleared once consumed so
+  // a reload or Back does not replay it.
   useEffect(() => {
-    if (!uploadDocumentId || handledUploadDeepLink.current) return;
-    const target = documents.find((document) => document.id === uploadDocumentId);
+    const link = location.state as {
+      complianceDocumentId?: number;
+      complianceDocumentTypeId?: number;
+      complianceUploadDocumentId?: number;
+    } | null;
+    if (!link) return;
+    const { complianceDocumentId, complianceDocumentTypeId, complianceUploadDocumentId } = link;
+    if (
+      complianceDocumentId == null &&
+      complianceDocumentTypeId == null &&
+      complianceUploadDocumentId == null
+    ) {
+      return;
+    }
+    // The link names one document or type — a type filter must not hide it.
+    setTypeFilter('');
+    if (complianceDocumentId != null) {
+      setExpandedDocumentId(complianceDocumentId);
+      setEditingVersionId(null);
+    }
+    if (complianceDocumentTypeId != null) {
+      setCreateTypeId(complianceDocumentTypeId);
+      setCreateOpen(true);
+    }
+    if (complianceUploadDocumentId != null) setPendingUploadId(complianceUploadDocumentId);
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+  }, [location.state, location.pathname, location.search, navigate]);
+
+  useEffect(() => {
+    if (pendingUploadId == null) return;
+    const target = documents.find((document) => document.id === pendingUploadId);
     if (!target) return;
-    handledUploadDeepLink.current = true;
+    setPendingUploadId(null);
     setUploadTarget({ id: target.id, title: target.title });
-  }, [uploadDocumentId, documents]);
+  }, [pendingUploadId, documents]);
 
   const handleDownload = async (documentId: number, version: ComplianceVersion) => {
     setDownloadingVersionId(version.id);
