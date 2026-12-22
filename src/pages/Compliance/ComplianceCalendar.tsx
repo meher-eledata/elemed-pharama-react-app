@@ -13,6 +13,7 @@ import {
   COMPLIANCE_CHIP_BASE_SX,
   COMPLIANCE_CONSTANTS,
   COMPLIANCE_STATE_CHIP,
+  complianceBasePath,
   complianceDocumentsRoute,
 } from '../../config/constants/Compliance.constants';
 import { COMPLIANCE_LABELS } from '../../config/label/Compliance.labels';
@@ -21,7 +22,7 @@ import {
   useGetComplianceDocumentTypesQuery,
   type ComplianceCalendarItem,
 } from '../../redux/slices/complianceApi';
-import ComplianceNav, { complianceBasePath } from './components/ComplianceNav';
+import ComplianceNav from './components/ComplianceNav';
 import {
   calendarItemTitle,
   calendarStateChipKey,
@@ -193,17 +194,38 @@ const ComplianceCalendar: React.FC = () => {
   const [selectedDate, setSelectedDate] = useState<Dayjs | null>(null);
 
   // The window follows the month on screen; already-expired rows come back
-  // regardless of `from`, so a lapsed licence is never hidden by it.
-  const { data, isFetching, isError } = useGetComplianceCalendarQuery({
+  // regardless of `from`, so a lapsed licence is never hidden by it. Rendered from
+  // `currentData` so a month change never shows the previous month's rows.
+  const {
+    currentData: data,
+    isFetching,
+    isError: monthError,
+  } = useGetComplianceCalendarQuery({
     from: month.startOf('month').format(C.API_DATE_FORMAT),
     to: month.endOf('month').format(C.API_DATE_FORMAT),
   });
 
-  // A pharmacy that has added no document types has nothing to track, which is a
-  // setup step rather than the "all clear" the empty calendar would otherwise show.
-  // Same cached query the Documents page uses.
-  const { data: types } = useGetComplianceDocumentTypesQuery({ status: 'ACTIVE' });
+  // The "needs attention" banner must not depend on the month on screen: it reads
+  // its own window far enough ahead to hold every EXPIRING row (see
+  // ATTENTION_HORIZON_DAYS). `from` is left to the server, whose default is ITS
+  // today — the browser's today can be a day ahead and would drop a row expiring
+  // today server-side. The `to` is fixed for the life of the page so the query key
+  // stays stable.
+  const [attentionWindow] = useState(() => ({
+    to: dayjs().add(C.ATTENTION_HORIZON_DAYS, 'day').format(C.API_DATE_FORMAT),
+  }));
+  const { currentData: attention, isError: attentionError } =
+    useGetComplianceCalendarQuery(attentionWindow);
+  const isError = monthError || attentionError;
+
+  // A pharmacy with no LIVE document types has nothing to track, which is a setup
+  // step rather than the "all clear" the empty calendar would otherwise show. The
+  // whole catalogue is read (same cached query as Documents and Settings) so "none
+  // set up" and "all archived" get their own, true, copy.
+  const { data: types } = useGetComplianceDocumentTypesQuery({ status: 'all' });
   const hasNoTypes = Array.isArray(types) && types.length === 0;
+  const allArchived =
+    Array.isArray(types) && types.length > 0 && types.every((type) => type.status === 'ARCHIVED');
 
   // Server order is meaningful (expired first, most overdue first, then valid_to)
   // — split by state without re-sorting.
@@ -215,12 +237,19 @@ const ComplianceCalendar: React.FC = () => {
     () => (data?.items ?? []).filter((item) => item.state !== 'EXPIRED'),
     [data],
   );
+  // The banner's three kinds of attention, all from the month-independent window.
   // `missing` carries BOTH shapes: type-only rows (document_id null) and documents
-  // that exist but have no file yet (state NO_VERSION, document_id set). It no
-  // longer has a section of its own, but it still counts towards the "next action"
-  // banner — an unfiled required licence is the loudest thing this page can say.
-  // (`no_expiry` is fetched but deliberately not rendered here.)
-  const missing = data?.missing ?? [];
+  // that exist but have no file yet (state NO_VERSION, document_id set). It has no
+  // section of its own, but an unfiled required licence is the loudest thing this
+  // page can say. (`no_expiry` is fetched but deliberately not rendered here.)
+  const needsAttention = useMemo(() => {
+    const items = attention?.items ?? [];
+    return {
+      overdue: items.filter((item) => item.state === 'EXPIRED'),
+      expiring: items.filter((item) => item.state === 'EXPIRING'),
+      missing: attention?.missing ?? [],
+    };
+  }, [attention]);
   const eventsByDate = useMemo(() => groupByValidTo(data?.items ?? []), [data]);
 
   // Window length for the section heading — inclusive of both endpoints, matching
@@ -251,7 +280,13 @@ const ComplianceCalendar: React.FC = () => {
     });
   };
 
-  const actionCount = overdue.length + missing.length;
+  // Most urgent first: lapsed, then unfiled, then the soonest expiry (the server
+  // already orders items by valid_to).
+  const nextAction =
+    needsAttention.overdue[0] ?? needsAttention.missing[0] ?? needsAttention.expiring[0];
+  // Nothing is claimed until both the banner window and the catalogue resolve — an
+  // "all clear" flashed while loading is a false statement.
+  const bannerReady = attention !== undefined && types !== undefined;
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, p: 3, maxWidth: '1100px' }}>
@@ -269,7 +304,7 @@ const ComplianceCalendar: React.FC = () => {
       {isError && <Alert severity="error">{L.CALENDAR.LOAD_ERROR}</Alert>}
 
       {/* What needs doing next, before any scrolling or thinking. */}
-      {!isError && hasNoTypes && (
+      {!isError && (hasNoTypes || allArchived) && (
         <Alert
           severity="info"
           sx={{ fontFamily: C.FONT }}
@@ -280,21 +315,32 @@ const ComplianceCalendar: React.FC = () => {
                 size="small"
                 onClick={() => navigate(settingsPath)}
               >
-                {L.EMPTY.SET_UP_TYPES}
+                {hasNoTypes ? L.EMPTY.SET_UP_TYPES : L.EMPTY.MANAGE_TYPES}
               </StandardButton>
             ) : undefined
           }
         >
-          {L.CALENDAR.NO_TYPES}
+          {hasNoTypes ? L.CALENDAR.NO_TYPES : L.CALENDAR.ALL_ARCHIVED}
         </Alert>
       )}
-      {!isError && !hasNoTypes && (
-        <Alert severity={actionCount > 0 ? 'warning' : 'success'} sx={{ fontFamily: C.FONT }}>
-          {actionCount === 0
-            ? L.CALENDAR.ALL_CLEAR
-            : `${L.CALENDAR.NEXT_ACTION}: ${calendarItemTitle(
-                overdue[0] ?? missing[0],
-              )} — ${calendarStateLabel(overdue[0] ?? missing[0])}`}
+      {!isError && bannerReady && !hasNoTypes && !allArchived && (
+        <Alert severity={nextAction ? 'warning' : 'success'} sx={{ fontFamily: C.FONT }}>
+          {nextAction ? (
+            <>
+              {`${L.CALENDAR.NEXT_ACTION}: ${calendarItemTitle(nextAction)} — ${calendarStateLabel(
+                nextAction,
+              )}`}
+              <Typography component="span" sx={{ display: 'block', fontSize: '13px', fontFamily: C.FONT }}>
+                {L.CALENDAR.attentionSummary(
+                  needsAttention.overdue.length,
+                  needsAttention.expiring.length,
+                  needsAttention.missing.length,
+                )}
+              </Typography>
+            </>
+          ) : (
+            L.CALENDAR.ALL_CLEAR
+          )}
         </Alert>
       )}
 
@@ -362,19 +408,31 @@ const ComplianceCalendar: React.FC = () => {
             </Box>
           )}
 
-          <AgendaSection
-            title={L.CALENDAR.OVERDUE}
-            emptyText={L.CALENDAR.NOTHING_OVERDUE}
-            items={overdue}
-            onOpen={openItem}
-            accent={COMPLIANCE_STATE_CHIP.EXPIRED.color}
-          />
-          <AgendaSection
-            title={L.CALENDAR.UPCOMING(windowDays)}
-            emptyText={L.CALENDAR.NOTHING_DUE}
-            items={upcoming}
-            onOpen={openItem}
-          />
+          {/* Empty sections are a claim ("Nothing is overdue"), so they wait for
+              the month's data rather than asserting it while it loads. */}
+          {data ? (
+            <>
+              <AgendaSection
+                title={L.CALENDAR.OVERDUE}
+                emptyText={L.CALENDAR.NOTHING_OVERDUE}
+                items={overdue}
+                onOpen={openItem}
+                accent={COMPLIANCE_STATE_CHIP.EXPIRED.color}
+              />
+              <AgendaSection
+                title={L.CALENDAR.UPCOMING(windowDays)}
+                emptyText={L.CALENDAR.NOTHING_DUE}
+                items={upcoming}
+                onOpen={openItem}
+              />
+            </>
+          ) : (
+            !isError && (
+              <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
+                <CircularProgress />
+              </Box>
+            )
+          )}
         </Box>
       </Box>
     </Box>

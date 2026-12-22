@@ -1,4 +1,5 @@
 // Per-page constants for the Compliance module (see Compliance.labels.ts for copy).
+import { UPLOAD_MAX_BYTES } from './Upload.constants';
 
 export const COMPLIANCE_CONSTANTS = {
   ROUTE_BASE: '/compliance',
@@ -16,7 +17,7 @@ export const COMPLIANCE_CONSTANTS = {
   // Client-side pre-checks mirroring POST /compliance/documents/:id/versions
   // (the server stays authoritative and checks BOTH mime type and extension).
   UPLOAD: {
-    MAX_BYTES: 20 * 1024 * 1024,
+    MAX_BYTES: UPLOAD_MAX_BYTES,
     ACCEPT: '.pdf,.jpg,.jpeg,.png',
     EXTENSIONS: ['pdf', 'jpg', 'jpeg', 'png'],
     MIME_TYPES: ['application/pdf', 'image/jpeg', 'image/png'],
@@ -30,7 +31,20 @@ export const COMPLIANCE_CONSTANTS = {
   // DEFAULT_LEAD_DAYS). Only used to colour the "expiring" window on this page —
   // notification severity itself is always taken from the server.
   DEFAULT_LEAD_DAYS: [60, 30, 7],
+  // How far ahead the calendar's "needs attention" banner looks, independent of
+  // the month on screen. A document is EXPIRING once it is inside its largest lead
+  // day, and a lead day may be up to 3650 (the backend's cap), so this window
+  // catches every EXPIRING row whatever the org's reminder settings are.
+  ATTENTION_HORIZON_DAYS: 3650,
 } as const;
+
+// The same pages are mounted under both portals (like /master and /admin/master):
+// the endpoints are identical and the ROLE decides capability, not the route. The
+// portal the user is in is read from the current pathname.
+export const complianceBasePath = (pathname: string): string =>
+  pathname === '/admin' || pathname.startsWith('/admin/')
+    ? COMPLIANCE_CONSTANTS.ADMIN_ROUTE_BASE
+    : COMPLIANCE_CONSTANTS.ROUTE_BASE;
 
 // Full URL of the Documents page under either portal. Deep links (notification
 // rows, calendar items) target the DOCUMENTS page specifically, never the base —

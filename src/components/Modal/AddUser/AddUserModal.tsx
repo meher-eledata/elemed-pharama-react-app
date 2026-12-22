@@ -22,22 +22,23 @@ import { StandardButton } from '../../Common';
 import styled from '@mui/system/styled';
 import PasswordLinkConfirmationDialog from './PasswordLinkConfirmationDialog';
 import { useCreateUserMutation, CreateUserRequest, CreateUserFiles, IdentityDocumentType, UserRole } from '../../../redux/slices/adminSlice';
-import { extractErrorMessage, logError } from '../../../utils/errorUtils';
+import { extractUploadErrorMessage, logError } from '../../../utils/errorUtils';
+import { UPLOAD_MAX_BYTES, UPLOAD_MAX_MB } from '../../../config/constants/Upload.constants';
+import { UPLOAD_LABELS } from '../../../config/label/Upload.labels';
 import { RootState } from '../../../redux/store';
 
-// File rules mirror the server (POST /api/admin/create-user): PNG/JPEG/PDF, max 50MB.
+// File rules mirror the server (POST /api/admin/create-user): PNG/JPEG/PDF, within
+// the app-wide upload limit.
 const ACCEPTED_FILE_TYPES = '.png,.jpg,.jpeg,.pdf';
 const ALLOWED_MIME = ['image/png', 'image/jpeg', 'application/pdf'];
-const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const UNSUPPORTED_FILE_MSG = 'Unsupported file type. Allowed: PNG, JPEG, PDF.';
-const FILE_TOO_LARGE_MSG = 'File too large. Max 50MB.';
 
 // Returns an error message string when the file is invalid, otherwise null.
 const validateFile = (file: File): string | null => {
   const name = file.name.toLowerCase();
   const extOk = ['.png', '.jpg', '.jpeg', '.pdf'].some((ext) => name.endsWith(ext));
   if (!ALLOWED_MIME.includes(file.type) || !extOk) return UNSUPPORTED_FILE_MSG;
-  if (file.size > MAX_FILE_BYTES) return FILE_TOO_LARGE_MSG;
+  if (file.size > UPLOAD_MAX_BYTES) return UPLOAD_LABELS.FILE_TOO_LARGE;
   return null;
 };
 
@@ -338,7 +339,7 @@ const FileUploadField: React.FC<FileUploadFieldProps> = ({
         fontFamily: "'Lexend', sans-serif",
       }}
     >
-      {error || 'PNG, JPEG or PDF. Max 50MB.'}
+      {error || `PNG, JPEG or PDF. Max ${UPLOAD_MAX_MB} MB.`}
     </Typography>
   </Box>
 );
@@ -560,7 +561,8 @@ const AddUserModal: React.FC<AddUserModalProps> = ({ open, onClose, onSuccess })
     } catch (error: unknown) {
       logError(error, 'AddUserModal.createUser');
 
-      const errorMessage = extractErrorMessage(error, 'Failed to create user. Please try again.');
+      // The ID/certificate files travel with the form, so a 413 is an upload error.
+      const errorMessage = extractUploadErrorMessage(error, 'Failed to create user. Please try again.');
 
       // Close only the confirmation sub-dialog (not the whole form) so the user
       // returns to the still-populated Add User form and can correct and resubmit.

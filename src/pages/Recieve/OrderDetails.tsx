@@ -26,6 +26,8 @@ import DeleteDocumentDialog from "../../components/DeleteDialogue/DeleteDocument
 import DeleteDocumentTrigger from "../../components/DeleteDialogue/DeleteDocumentTrigger";
 import { ORDER_RECEIVE_DELETED_BADGE, ORDER_RECEIVE_DELETE_DIALOG } from "../../config/label/OrderReceive.labels";
 import { StandardButton } from "../../components/Common";
+import { UPLOAD_MAX_BYTES } from "../../config/constants/Upload.constants";
+import { UPLOAD_LABELS } from "../../config/label/Upload.labels";
 import { orderLabels } from "../../config/label/OrderDetail.labels";
 import { themeColors, typography } from "../../config/constants/OrderDetail.constants";
 
@@ -103,8 +105,17 @@ const OrderDetails: React.FC<OrderDetailsProps> = ({ labels }) => {
   });
 
   // Combined handler: keep the existing attach behaviour, then kick off extraction.
+  // An over-limit file is refused up front: both extraction and the post-save
+  // receipt upload would get a 413, the latter only after the receipt is saved.
   const handleInvoiceFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    if (file && file.size > UPLOAD_MAX_BYTES) {
+      event.target.value = "";
+      setSnackbarMessage(UPLOAD_LABELS.FILE_TOO_LARGE);
+      setSnackbarSeverity('error');
+      setSnackbarOpen(true);
+      return;
+    }
     form.handleFileChange(event);
     if (file) extraction.runExtraction(file);
   };

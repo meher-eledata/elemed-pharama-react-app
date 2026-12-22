@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import OtpInput from '../OtpInput';
+import OtpInput, { isOtpComplete } from '../OtpInput';
 import ResendLink from '../ResendLink';
 
 const Harness: React.FC<{ onValue?: (v: string) => void }> = ({ onValue }) => {
@@ -63,14 +63,58 @@ describe('OtpInput', () => {
     expect(onValue).toHaveBeenLastCalledWith('482913');
   });
 
-  it('typing into a later empty box fills the first empty box instead of leaving a gap', () => {
+  it('typing into a later box edits that box only', () => {
     render(<Harness />);
     fireEvent.change(digit(4), { target: { value: '7' } });
-    expect(values()).toBe('7|||||');
+    expect(values()).toBe('|||7||');
+    expect(digit(5)).toHaveFocus();
+  });
+
+  // Regression: the value used to be a contiguous string, so clearing box 3 shifted
+  // boxes 4-6 left and the next keystroke overwrote one of them.
+  it('Backspace in a middle box clears that box without shifting the others', () => {
+    const onValue = jest.fn();
+    render(<Harness onValue={onValue} />);
+    fireEvent.paste(digit(1), { clipboardData: { getData: () => '482913' } });
+    fireEvent.change(digit(3), { target: { value: '' } });
+    expect(values()).toBe('4|8||9|1|3');
+    expect(isOtpComplete(onValue.mock.calls.at(-1)[0])).toBe(false);
+
+    fireEvent.change(digit(3), { target: { value: '5' } });
+    expect(values()).toBe('4|8|5|9|1|3');
+    expect(onValue).toHaveBeenLastCalledWith('485913');
+    expect(isOtpComplete('485913')).toBe(true);
+  });
+
+  it('Backspace on an empty middle box clears the previous box only', () => {
+    render(<Harness />);
+    fireEvent.paste(digit(1), { clipboardData: { getData: () => '482913' } });
+    fireEvent.change(digit(3), { target: { value: '' } });
+    fireEvent.keyDown(digit(3), { key: 'Backspace' });
+    expect(values()).toBe('4|||9|1|3');
     expect(digit(2)).toHaveFocus();
-    fireEvent.paste(digit(5), { clipboardData: { getData: () => '12' } });
-    expect(values()).toBe('7|1|2|||');
-    expect(digit(4)).toHaveFocus();
+  });
+
+  // Seen live: a full code pasted into box 3 lost its last digits.
+  it('fills every box from the first when a whole code is pasted into a later box', () => {
+    const onValue = jest.fn();
+    render(<Harness onValue={onValue} />);
+    fireEvent.change(digit(1), { target: { value: '1' } });
+    fireEvent.change(digit(2), { target: { value: '2' } });
+    fireEvent.paste(digit(3), { clipboardData: { getData: () => '482913' } });
+    expect(values()).toBe('4|8|2|9|1|3');
+    expect(onValue).toHaveBeenLastCalledWith('482913');
+    expect(digit(6)).toHaveFocus();
+  });
+
+  it('distributes a partial paste from the box pasted into', () => {
+    render(<Harness />);
+    fireEvent.paste(digit(4), { clipboardData: { getData: () => '12' } });
+    expect(values()).toBe('|||1|2|');
+    expect(digit(6)).toHaveFocus();
+    // More digits than boxes left: the remainder is dropped, nothing wraps.
+    fireEvent.paste(digit(5), { clipboardData: { getData: () => '987' } });
+    expect(values()).toBe('|||1|9|8');
   });
 
   it('moves with the arrow keys', () => {

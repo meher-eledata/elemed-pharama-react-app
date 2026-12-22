@@ -159,6 +159,10 @@ export interface CompliancePagingArgs {
 export interface GetComplianceDocumentsArgs extends CompliancePagingArgs {
   status?: ComplianceStatusFilter;
   type_id?: number;
+  // Filters on the document TYPE's status (combines with `status` and `type_id`),
+  // so "Active only" can exclude archived types server-side and `total`/`has_more`
+  // stay true. An older backend ignores it — see the guard in ComplianceDocuments.
+  type_status?: ComplianceStatus;
 }
 
 export interface GetComplianceDocumentArgs extends CompliancePagingArgs {
@@ -391,6 +395,7 @@ export const complianceApi = createApi({
         params: {
           ...(args?.status ? { status: args.status } : {}),
           ...(args?.type_id ? { type_id: args.type_id } : {}),
+          ...(args?.type_status ? { type_status: args.type_status } : {}),
           limit: args?.limit ?? COMPLIANCE_PAGE_SIZE,
           offset: args?.offset ?? 0,
         },

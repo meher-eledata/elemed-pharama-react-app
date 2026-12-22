@@ -289,7 +289,7 @@ export const supplierReturnsApi = createApi({
       ],
     }),
 
-    // Optional credit-note photo/scan (png/jpeg/pdf, 15 MB); replace allowed.
+    // Optional credit-note photo/scan (png/jpeg/pdf, 4 MB — UPLOAD_MAX_MB); replace allowed.
     // 409 when the return is not CREDIT_NOTE.
     uploadCreditNoteFile: builder.mutation<
       UploadCreditNoteFileResponse,

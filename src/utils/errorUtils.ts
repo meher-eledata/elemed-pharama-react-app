@@ -1,3 +1,5 @@
+import { UPLOAD_LABELS } from '../config/label/Upload.labels';
+
 interface ApiError {
   data?: {
     message?: string;
@@ -86,6 +88,33 @@ export const extractErrorMessage = (
   }
 
   return defaultMessage;
+};
+
+/**
+ * True for a 413 Payload Too Large from either side of the gateway: the backend's
+ * JSON 413 arrives as `status: 413`, while API Gateway's own NON-JSON 413 cannot be
+ * parsed, so RTK Query reports it as `PARSING_ERROR` with `originalStatus: 413`.
+ */
+export const isPayloadTooLarge = (error: unknown): boolean => {
+  const { status, originalStatus } = (error ?? {}) as { status?: unknown; originalStatus?: unknown };
+  return status === 413 || originalStatus === 413;
+};
+
+/**
+ * extractErrorMessage for file uploads. A backend 413 shows its own `{ error }` as
+ * sent; a gateway 413's body is not ours to show, so it gets `tooLargeMessage`.
+ */
+export const extractUploadErrorMessage = (
+  error: unknown,
+  defaultMessage: string,
+  tooLargeMessage: string = UPLOAD_LABELS.FILE_TOO_LARGE,
+): string => {
+  if (!isPayloadTooLarge(error)) return extractErrorMessage(error, defaultMessage);
+  const { status, data } = error as { status?: unknown; data?: unknown };
+  const backendError = (data as { error?: unknown } | null)?.error;
+  return status === 413 && typeof backendError === 'string' && backendError
+    ? backendError
+    : tooLargeMessage;
 };
 
 export const logError = (error: unknown, context?: string): void => {

@@ -258,6 +258,25 @@ describe('OrderDetails', () => {
     } as any);
   });
 
+  // The receipt upload and invoice extraction routes are capped at 4 MB. An
+  // over-limit file used to be attached silently, then fail extraction and fail the
+  // post-save upload (logged to the console only).
+  describe('Invoice file size limit', () => {
+    it('refuses an invoice over 4 MB before extracting or attaching it', async () => {
+      const extract = jest.fn();
+      mockUseExtractInvoiceMutation.mockReturnValue(createMockMutation(extract));
+      renderWithProviders(<OrderDetails labels={orderLabels} />);
+      const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+      const big = new File(['x'], 'invoice.pdf', { type: 'application/pdf' });
+      Object.defineProperty(big, 'size', { value: 4 * 1024 * 1024 + 1 });
+      fireEvent.change(input, { target: { files: [big] } });
+
+      expect(await screen.findByText('File too large, max 4 MB.')).toBeInTheDocument();
+      expect(extract).not.toHaveBeenCalled();
+      expect(screen.queryByText('invoice.pdf')).not.toBeInTheDocument();
+    });
+  });
+
   describe('Component Rendering', () => {
     it('should render the component with title', () => {
       renderWithProviders(<OrderDetails labels={orderLabels} />);

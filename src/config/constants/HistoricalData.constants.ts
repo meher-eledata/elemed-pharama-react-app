@@ -1,8 +1,10 @@
+import { UPLOAD_MAX_BYTES } from './Upload.constants';
+
 export const HISTORICAL_DATA_CONSTANTS = {
   ROUTE: '/admin/historical-data',
-  // Max upload size enforced by the backend (50MB). Mirrored client-side for a
-  // friendly pre-check; the server remains the source of truth (400 on >50MB).
-  MAX_FILE_BYTES: 50 * 1024 * 1024,
+  // The app-wide upload limit, mirrored client-side for a friendly pre-check; the
+  // server remains the source of truth (413 above it).
+  MAX_FILE_BYTES: UPLOAD_MAX_BYTES,
   // Accepted extensions / MIME hint for the file picker. Server canonicalizes
   // file_type from the extension; this only constrains the native dialog.
   ACCEPT:

@@ -1,4 +1,6 @@
 // Copy for the Compliance module. Pages import these rather than hardcoding strings.
+import { UPLOAD_LABELS } from './Upload.labels';
+import { UPLOAD_MAX_MB } from '../constants/Upload.constants';
 
 export const COMPLIANCE_LABELS = {
   PAGE_TITLE: 'Compliance',
@@ -65,7 +67,7 @@ export const COMPLIANCE_LABELS = {
     // The single most important piece of copy on the page: valid_to is optional.
     VALID_TO_OPTIONAL: 'Optional — leave blank if this document does not expire.',
     VALID_FROM_REQUIRED: 'Required.',
-    FILE_RULES: 'PDF, JPG or PNG. Maximum 20MB.',
+    FILE_RULES: `PDF, JPG or PNG. Maximum ${UPLOAD_MAX_MB} MB.`,
     CURRENT_VERSION: 'This is the version currently in force.',
     HISTORICAL_VERSION: 'Superseded — kept for the record. Dates can still be corrected.',
     NOTHING_FILED: 'No file has been uploaded for this document yet.',
@@ -75,7 +77,8 @@ export const COMPLIANCE_LABELS = {
     NOT_ON_THIS_PAGE:
       'Nothing for this type on this page — load more, or filter by document type to check.',
     MAKE_CURRENT: 'Point this document at this version instead. Changes the expiry reminders.',
-    ARCHIVED_TYPE: 'This document type is archived. New documents cannot be filed against it.',
+    ARCHIVED_TYPE:
+      'This document type is archived. New documents and versions cannot be filed against it — restore the type to file again.',
     RENEWAL_MONTHS: (months: number) => `Renews every ${months} months`,
     VERSION_COUNT: (count: number) => (count === 1 ? '1 version' : `${count} versions`),
     // The API returns a users.id and never expands a name.
@@ -100,11 +103,16 @@ export const COMPLIANCE_LABELS = {
       'No document types are set up yet. Add the documents this pharmacy keeps, then file them here.',
     SET_UP_TYPES: 'Set up document types',
     NO_TYPES_TOOLTIP: 'Add a document type before filing a document against it.',
+    // Every type exists but is archived — "nothing is set up" would be false.
+    ALL_ARCHIVED:
+      'Every document type is archived. Restore a type to file documents against it; choose "Including archived" to see what was already filed.',
+    ALL_ARCHIVED_TOOLTIP: 'Every document type is archived. Restore a type before filing a document.',
+    MANAGE_TYPES: 'Manage document types',
     NO_DOCUMENTS: 'Nothing has been filed yet. Add your first compliance document.',
   },
   VALIDATION: {
     FILE_REQUIRED: 'Choose a PDF, JPG or PNG file to upload.',
-    FILE_TOO_LARGE: 'File too large. Max 20MB.',
+    FILE_TOO_LARGE: `${UPLOAD_LABELS.FILE_TOO_LARGE} Choose a smaller file or a lower-resolution scan.`,
     FILE_TYPE: 'Unsupported file type. Allowed: PDF, JPG, PNG.',
     VALID_FROM_REQUIRED: 'Valid from is required.',
     VALID_FROM_NOT_CLEARABLE: 'Valid from cannot be cleared — enter a date or cancel.',
@@ -134,6 +142,10 @@ export const COMPLIANCE_LABELS = {
     // than letting a compliance list look complete when it is not.
     documentsCapped: (shown: number, total: number) =>
       `Showing ${shown} of ${total}. Filter by document type or status to see the remaining ${total - shown}.`,
+    // When the server's `total` cannot be trusted for this view (see
+    // ComplianceDocuments), no count is claimed at all.
+    documentsCappedUncounted: (shown: number) =>
+      `Showing the first ${shown}. Filter by document type or status to see the rest.`,
     versionsCapped: (shown: number, total: number) =>
       `Showing the first ${shown} of ${total} versions.`,
     TYPE_FILTER: 'Document type',
@@ -161,9 +173,21 @@ export const COMPLIANCE_LABELS = {
     NOTHING_OVERDUE: 'Nothing is overdue.',
     ALL_CLEAR: 'Nothing needs your attention right now.',
     NEXT_ACTION: 'Next action',
+    attentionSummary: (overdue: number, expiring: number, missing: number) =>
+      [
+        overdue ? `${overdue} overdue` : '',
+        expiring ? `${expiring} expiring soon` : '',
+        missing ? `${missing} not filed` : '',
+      ]
+        .filter(Boolean)
+        .join(' · '),
     FILE_IT: 'File this document',
     OPEN_DOCUMENT: 'Open document',
     NO_TYPES: 'No document types are set up yet, so there is nothing to track here.',
+    // Archived types stop raising reminders, so with all of them archived the
+    // calendar tracks nothing even though documents are on file.
+    ALL_ARCHIVED:
+      'Every document type is archived, so nothing is being tracked. Restore a type to track its renewals again.',
     NOT_FILED: 'Not filed yet',
     NO_EXPIRY_STATE: 'Does not expire',
   },

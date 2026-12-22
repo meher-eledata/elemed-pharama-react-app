@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ComplianceNav from '../components/ComplianceNav';
+import { complianceBasePath } from '../../../config/constants/Compliance.constants';
 
 const mockNavigate = jest.fn();
 jest.mock('react-router-dom', () => ({
@@ -45,4 +46,11 @@ it('navigates to the portal-correct documents path', () => {
 it('marks Documents active on the documents URL', () => {
   renderNav('/compliance/documents');
   expect(screen.getByRole('tab', { name: 'Documents' })).toHaveAttribute('aria-selected', 'true');
+});
+
+it('reads the admin portal only from a real /admin path segment', () => {
+  expect(complianceBasePath('/admin')).toBe('/admin/compliance');
+  expect(complianceBasePath('/admin/compliance/documents')).toBe('/admin/compliance');
+  expect(complianceBasePath('/administrator/tools')).toBe('/compliance');
+  expect(complianceBasePath('/compliance/calendar')).toBe('/compliance');
 });

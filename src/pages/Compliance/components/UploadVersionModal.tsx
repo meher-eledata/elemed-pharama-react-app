@@ -10,7 +10,7 @@ import {
 } from '../../../config/constants/Compliance.constants';
 import { COMPLIANCE_LABELS } from '../../../config/label/Compliance.labels';
 import { useUploadComplianceVersionMutation } from '../../../redux/slices/complianceApi';
-import { extractErrorMessage, logError } from '../../../utils/errorUtils';
+import { extractUploadErrorMessage, logError } from '../../../utils/errorUtils';
 import { toApiDate, validateComplianceFile } from '../compliance.utils';
 
 const L = COMPLIANCE_LABELS;
@@ -106,7 +106,7 @@ const UploadVersionModal: React.FC<UploadVersionModalProps> = ({
       onClose();
     } catch (err: unknown) {
       logError(err, 'ComplianceDocuments.uploadVersion');
-      setError(extractErrorMessage(err, L.TOAST.UPLOAD_ERROR));
+      setError(extractUploadErrorMessage(err, L.TOAST.UPLOAD_ERROR, L.VALIDATION.FILE_TOO_LARGE));
     }
   };
 

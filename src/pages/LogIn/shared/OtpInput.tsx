@@ -11,23 +11,31 @@ interface OtpInputProps {
 
 const LENGTH = LOGIN_CONSTANTS.OTP_LENGTH;
 
+// The value is POSITIONAL: box i is value[i], and an empty box is a space, so
+// clearing a middle box never shifts the later digits left. Trailing empty boxes
+// are trimmed, so an untouched input is still ''. Because of the spaces, a code is
+// complete only when every box holds a digit — check with isOtpComplete, never
+// with the length alone.
+const toValue = (digits: string[]) => digits.map((d) => d || ' ').join('').trimEnd();
+
+export const isOtpComplete = (value: string): boolean => new RegExp(`^\\d{${LENGTH}}$`).test(value);
+
 /**
- * Six one-digit boxes. Typing a digit moves to the next box, Backspace on an empty
- * box clears the previous one, arrows move between boxes, and pasting a code fills
- * the boxes from the one pasted into (or from the first empty one).
+ * Six one-digit boxes. Each box edits only its own position: typing a digit moves
+ * to the next box, Backspace clears the box (or, on an empty box, the previous one),
+ * and arrows move between boxes. A paste fills from the box pasted into; a whole
+ * code fills every box from the first, wherever it was pasted.
  */
 const OtpInput: React.FC<OtpInputProps> = ({ value, onChange }) => {
   const refs = useRef<Array<HTMLInputElement | null>>([]);
-  const digits = Array.from({ length: LENGTH }, (_, i) => value[i] ?? '');
+  const digits = Array.from({ length: LENGTH }, (_, i) => (value[i] ?? '').trim());
 
   const focus = (i: number) => refs.current[Math.max(0, Math.min(LENGTH - 1, i))]?.focus();
 
-  // The code is one contiguous string (like a text field): typing into an empty box
-  // past the end appends, so digits never land in a hidden gap.
   const fill = (box: number, typed: string) => {
     const incoming = typed.replace(/\D/g, '');
     if (!incoming) return;
-    const start = Math.min(box, value.length);
+    const start = incoming.length >= LENGTH ? 0 : box;
     const next = [...digits];
     incoming
       .slice(0, LENGTH - start)
@@ -35,14 +43,14 @@ const OtpInput: React.FC<OtpInputProps> = ({ value, onChange }) => {
       .forEach((d, k) => {
         next[start + k] = d;
       });
-    onChange(next.join(''));
+    onChange(toValue(next));
     focus(start + incoming.length);
   };
 
   const clear = (i: number) => {
     const next = [...digits];
     next[i] = '';
-    onChange(next.join(''));
+    onChange(toValue(next));
   };
 
   const onKeyDown = (i: number) => (e: React.KeyboardEvent<HTMLInputElement>) => {

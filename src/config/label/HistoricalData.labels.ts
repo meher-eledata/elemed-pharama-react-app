@@ -1,3 +1,6 @@
+import { UPLOAD_LABELS } from './Upload.labels';
+import { UPLOAD_MAX_MB } from '../constants/Upload.constants';
+
 export const HISTORICAL_DATA_LABELS = {
   PAGE_TITLE: 'Historical Data',
   SUBTITLE:
@@ -5,7 +8,7 @@ export const HISTORICAL_DATA_LABELS = {
   UPLOAD_BUTTON: 'Upload File',
   UPLOADING: 'Uploading…',
   ALLOWED_HINT:
-    'Allowed types: PDF, CSV, Excel (xls/xlsx), JPG, PNG. Maximum size 50MB.',
+    `Allowed types: PDF, CSV, Excel (xls/xlsx), JPG, PNG. Maximum size ${UPLOAD_MAX_MB} MB.`,
   BACK_BUTTON: 'Back to Admin',
   TABLE: {
     NAME: 'File Name',
@@ -22,7 +25,7 @@ export const HISTORICAL_DATA_LABELS = {
     UPLOAD_SUCCESS: 'File uploaded successfully.',
     UPLOAD_ERROR: 'Failed to upload file. Please try again.',
     DOWNLOAD_ERROR: 'Failed to download file. Please try again.',
-    FILE_TOO_LARGE: 'File is too large. Maximum allowed size is 50MB.',
+    FILE_TOO_LARGE: UPLOAD_LABELS.FILE_TOO_LARGE,
     UNSUPPORTED_TYPE:
       'Unsupported file type. Allowed: PDF, CSV, Excel (xls/xlsx), JPG, PNG.',
   },
