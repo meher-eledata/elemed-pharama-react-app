@@ -205,3 +205,15 @@ describe('next-action banner', () => {
     expect(await screen.findByText('Nothing needs your attention right now.')).toBeInTheDocument();
   });
 });
+
+it('does not call an all-archived catalogue "not set up"', async () => {
+  catalogue = [{ ...DEFAULT_TYPE, status: 'ARCHIVED' }];
+  renderPage();
+  expect(
+    await screen.findByText(
+      'Every document type is archived, so nothing is being tracked. Restore a type to track its renewals again.',
+    ),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/No document types are set up yet/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/Next action:/)).not.toBeInTheDocument();
+});

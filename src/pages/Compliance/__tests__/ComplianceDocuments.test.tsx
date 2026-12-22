@@ -190,3 +190,39 @@ it('hides the other types while a type filter is applied, never claiming they ar
   expect(screen.queryByText('NDPS Licence')).not.toBeInTheDocument();
   expect(screen.queryByText('Nothing has been filed for this document type yet.')).not.toBeInTheDocument();
 });
+
+// Every type archived while documents are still ACTIVE: "Active only" must not list
+// archived types, the empty state must not claim nothing is set up, nothing new can
+// be filed against an archived type, and the disabled Add says why.
+it('handles a catalogue where every type is archived consistently', async () => {
+  const archivedTypes = types.map((type) => ({ ...type, status: 'ARCHIVED' }));
+  const archivedDocuments = documents.map((d) => ({
+    ...d,
+    document_type: { ...d.document_type, status: 'ARCHIVED' },
+  }));
+  const requested: string[] = [];
+  global.fetch = jest.fn(async (input: any) => {
+    const url = typeof input === 'string' ? input : input.url;
+    requested.push(url);
+    const body = url.includes('document-types') ? archivedTypes
+      : url.includes('notification-settings') ? { lead_days: [60, 30, 7], is_default: true, overrides: [] }
+      : { documents: archivedDocuments, total: 1, limit: 50, offset: 0, has_more: false };
+    return { ok: true, status: 200, headers: new Headers({ 'content-type': 'application/json' }), json: async () => body, text: async () => JSON.stringify(body), clone() { return this; } } as any;
+  }) as any;
+  renderPage();
+
+  expect(await screen.findByText(/^Every document type is archived\. Restore a type to file/)).toBeInTheDocument();
+  expect(screen.queryByText(/No document types are set up yet/)).not.toBeInTheDocument();
+  expect(screen.queryByTestId('compliance-document-5')).not.toBeInTheDocument();
+  expect(requested.some((url) => url.includes('document-types?status=all'))).toBe(true);
+
+  fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Show' }));
+  fireEvent.click(await screen.findByRole('option', { name: 'Including archived' }));
+
+  expect(await screen.findByTestId('compliance-document-5')).toBeInTheDocument();
+  expect(screen.queryByText('Upload new version')).not.toBeInTheDocument();
+  expect(screen.getByText('Add document').closest('button')).toBeDisabled();
+  expect(
+    screen.getByText('Every document type is archived. Restore a type before filing a document.'),
+  ).toBeInTheDocument();
+});

@@ -75,7 +75,8 @@ export const COMPLIANCE_LABELS = {
     NOT_ON_THIS_PAGE:
       'Nothing for this type on this page — load more, or filter by document type to check.',
     MAKE_CURRENT: 'Point this document at this version instead. Changes the expiry reminders.',
-    ARCHIVED_TYPE: 'This document type is archived. New documents cannot be filed against it.',
+    ARCHIVED_TYPE:
+      'This document type is archived. New documents and versions cannot be filed against it — restore the type to file again.',
     RENEWAL_MONTHS: (months: number) => `Renews every ${months} months`,
     VERSION_COUNT: (count: number) => (count === 1 ? '1 version' : `${count} versions`),
     // The API returns a users.id and never expands a name.
@@ -100,6 +101,11 @@ export const COMPLIANCE_LABELS = {
       'No document types are set up yet. Add the documents this pharmacy keeps, then file them here.',
     SET_UP_TYPES: 'Set up document types',
     NO_TYPES_TOOLTIP: 'Add a document type before filing a document against it.',
+    // Every type exists but is archived — "nothing is set up" would be false.
+    ALL_ARCHIVED:
+      'Every document type is archived. Restore a type to file documents against it; choose "Including archived" to see what was already filed.',
+    ALL_ARCHIVED_TOOLTIP: 'Every document type is archived. Restore a type before filing a document.',
+    MANAGE_TYPES: 'Manage document types',
     NO_DOCUMENTS: 'Nothing has been filed yet. Add your first compliance document.',
   },
   VALIDATION: {
@@ -172,6 +178,10 @@ export const COMPLIANCE_LABELS = {
     FILE_IT: 'File this document',
     OPEN_DOCUMENT: 'Open document',
     NO_TYPES: 'No document types are set up yet, so there is nothing to track here.',
+    // Archived types stop raising reminders, so with all of them archived the
+    // calendar tracks nothing even though documents are on file.
+    ALL_ARCHIVED:
+      'Every document type is archived, so nothing is being tracked. Restore a type to track its renewals again.',
     NOT_FILED: 'Not filed yet',
     NO_EXPIRY_STATE: 'Does not expire',
   },

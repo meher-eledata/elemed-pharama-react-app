@@ -102,11 +102,19 @@ const ComplianceDocuments: React.FC = () => {
   const [downloadingVersionId, setDownloadingVersionId] = useState<number | null>(null);
   const [toast, setToast] = useState<ToastState>({ open: false, message: '', severity: 'success' });
 
+  // The whole catalogue (archived included) in one cached query — the same one
+  // Settings and the calendar read. "Active only" narrows it here, so the cards,
+  // the type filter and the create flow all agree on which types are live.
   const {
-    data: types = [],
+    data: allTypes,
     isLoading: typesLoading,
     isError: typesError,
-  } = useGetComplianceDocumentTypesQuery({ status: statusFilter });
+  } = useGetComplianceDocumentTypesQuery({ status: 'all' });
+  const activeTypes = useMemo(
+    () => (allTypes ?? []).filter((type) => type.status === 'ACTIVE'),
+    [allTypes],
+  );
+  const types = statusFilter === 'ACTIVE' ? activeTypes : (allTypes ?? []);
   const {
     currentData: currentDocumentsPage,
     data: lastDocumentsPage,
@@ -163,9 +171,11 @@ const ComplianceDocuments: React.FC = () => {
       type,
       documents: byType.get(type.id) ?? [],
     }));
-    // A document whose type is not in the filtered type list (e.g. an archived type
-    // while viewing active types) must still be reachable — append it by its
-    // embedded type subset rather than dropping it.
+    // "Active only" means active TYPES too: a document filed against an archived
+    // type is only listed under "Including archived" (the calendar and the bell
+    // stop tracking it the same way). Otherwise a document whose type is missing
+    // from the list must still be reachable — append it by its embedded type.
+    if (statusFilter === 'ACTIVE') return ordered;
     const seen = new Set(shownTypes.map((type) => type.id));
     documents.forEach((document) => {
       if (seen.has(document.document_type.id)) return;
@@ -176,9 +186,7 @@ const ComplianceDocuments: React.FC = () => {
       });
     });
     return ordered;
-  }, [types, documents, typeFilter]);
-
-  const activeTypes = useMemo(() => types.filter((type) => type.status === 'ACTIVE'), [types]);
+  }, [types, documents, typeFilter, statusFilter]);
 
   const handledUploadDeepLink = useRef(false);
   useEffect(() => {
@@ -216,6 +224,13 @@ const ComplianceDocuments: React.FC = () => {
   };
 
   const isLoading = typesLoading || (!documentsPage && !documentsError);
+  // Why "Add document" is unavailable, once the catalogue is known.
+  const addBlockedReason =
+    !allTypes || activeTypes.length > 0
+      ? null
+      : allTypes.length === 0
+        ? L.EMPTY.NO_TYPES_TOOLTIP
+        : L.EMPTY.ALL_ARCHIVED_TOOLTIP;
   // `has_more` is the server's own answer — never re-derived from the row count.
   // At the hard cap the remainder is only reachable by narrowing the filters.
   const hasMore = documentsPage?.has_more ?? false;
@@ -268,8 +283,14 @@ const ComplianceDocuments: React.FC = () => {
           label={L.FILTER.LABEL}
           value={statusFilter}
           onChange={(e) => {
-            setStatusFilter(e.target.value as ComplianceStatusFilter);
+            const next = e.target.value as ComplianceStatusFilter;
+            setStatusFilter(next);
             setLimit(COMPLIANCE_PAGE_SIZE);
+            // An archived type is not an option under "Active only" — drop it rather
+            // than leave the filter holding a value it cannot display.
+            if (next === 'ACTIVE' && typeFilter && !activeTypes.some((t) => t.id === typeFilter)) {
+              setTypeFilter('');
+            }
           }}
           size="small"
           sx={{ ...COMPLIANCE_FIELD_SX, minWidth: '190px' }}
@@ -283,7 +304,7 @@ const ComplianceDocuments: React.FC = () => {
         </TextField>
         {/* Nothing can be filed against an empty catalogue — the create modal
             would open on an empty type list, which is a dead end. */}
-        <Tooltip title={activeTypes.length === 0 ? L.EMPTY.NO_TYPES_TOOLTIP : ''}>
+        <Tooltip title={addBlockedReason ?? ''}>
           <span>
             <StandardButton
               variant="primary"
@@ -295,6 +316,15 @@ const ComplianceDocuments: React.FC = () => {
           </span>
         </Tooltip>
       </Box>
+      {/* A hover-only reason is invisible on touch, so it is also stated in place —
+          unless the empty-state alert below already says it. */}
+      {addBlockedReason && groups.length > 0 && (
+        <Typography
+          sx={{ fontSize: '12px', color: '#6B7280', fontFamily: C.FONT, textAlign: 'right', mt: -2 }}
+        >
+          {addBlockedReason}
+        </Typography>
+      )}
 
       {isLoading && (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
@@ -317,12 +347,12 @@ const ComplianceDocuments: React.FC = () => {
                 size="small"
                 onClick={() => navigate(settingsPath)}
               >
-                {L.EMPTY.SET_UP_TYPES}
+                {allTypes?.length ? L.EMPTY.MANAGE_TYPES : L.EMPTY.SET_UP_TYPES}
               </StandardButton>
             ) : undefined
           }
         >
-          {L.EMPTY.NO_TYPES}
+          {allTypes?.length ? L.EMPTY.ALL_ARCHIVED : L.EMPTY.NO_TYPES}
         </Alert>
       )}
 
@@ -478,14 +508,18 @@ const ComplianceDocuments: React.FC = () => {
                   )}
 
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mt: 1 }}>
-                    <StandardButton
-                      variant="secondary"
-                      size="small"
-                      startIcon={<UploadFileOutlinedIcon sx={{ fontSize: 18 }} />}
-                      onClick={() => setUploadTarget({ id: document.id, title: document.title })}
-                    >
-                      {current ? L.ACTIONS.UPLOAD_VERSION : L.ACTIONS.FILE_FIRST_VERSION}
-                    </StandardButton>
+                    {/* Nothing new is filed against an archived type (see the
+                        card's hint); its documents stay readable and editable. */}
+                    {type.status === 'ACTIVE' && (
+                      <StandardButton
+                        variant="secondary"
+                        size="small"
+                        startIcon={<UploadFileOutlinedIcon sx={{ fontSize: 18 }} />}
+                        onClick={() => setUploadTarget({ id: document.id, title: document.title })}
+                      >
+                        {current ? L.ACTIONS.UPLOAD_VERSION : L.ACTIONS.FILE_FIRST_VERSION}
+                      </StandardButton>
+                    )}
                     {current && (
                       <StandardButton
                         variant="text"

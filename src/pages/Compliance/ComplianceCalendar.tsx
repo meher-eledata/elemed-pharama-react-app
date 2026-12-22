@@ -216,11 +216,14 @@ const ComplianceCalendar: React.FC = () => {
     useGetComplianceCalendarQuery(attentionWindow);
   const isError = monthError || attentionError;
 
-  // A pharmacy that has added no document types has nothing to track, which is a
-  // setup step rather than the "all clear" the empty calendar would otherwise show.
-  // Same cached query the Documents page uses.
-  const { data: types } = useGetComplianceDocumentTypesQuery({ status: 'ACTIVE' });
+  // A pharmacy with no LIVE document types has nothing to track, which is a setup
+  // step rather than the "all clear" the empty calendar would otherwise show. The
+  // whole catalogue is read (same cached query as Documents and Settings) so "none
+  // set up" and "all archived" get their own, true, copy.
+  const { data: types } = useGetComplianceDocumentTypesQuery({ status: 'all' });
   const hasNoTypes = Array.isArray(types) && types.length === 0;
+  const allArchived =
+    Array.isArray(types) && types.length > 0 && types.every((type) => type.status === 'ARCHIVED');
 
   // Server order is meaningful (expired first, most overdue first, then valid_to)
   // — split by state without re-sorting.
@@ -299,7 +302,7 @@ const ComplianceCalendar: React.FC = () => {
       {isError && <Alert severity="error">{L.CALENDAR.LOAD_ERROR}</Alert>}
 
       {/* What needs doing next, before any scrolling or thinking. */}
-      {!isError && hasNoTypes && (
+      {!isError && (hasNoTypes || allArchived) && (
         <Alert
           severity="info"
           sx={{ fontFamily: C.FONT }}
@@ -310,15 +313,15 @@ const ComplianceCalendar: React.FC = () => {
                 size="small"
                 onClick={() => navigate(settingsPath)}
               >
-                {L.EMPTY.SET_UP_TYPES}
+                {hasNoTypes ? L.EMPTY.SET_UP_TYPES : L.EMPTY.MANAGE_TYPES}
               </StandardButton>
             ) : undefined
           }
         >
-          {L.CALENDAR.NO_TYPES}
+          {hasNoTypes ? L.CALENDAR.NO_TYPES : L.CALENDAR.ALL_ARCHIVED}
         </Alert>
       )}
-      {!isError && bannerReady && !hasNoTypes && (
+      {!isError && bannerReady && !hasNoTypes && !allArchived && (
         <Alert severity={nextAction ? 'warning' : 'success'} sx={{ fontFamily: C.FONT }}>
           {nextAction ? (
             <>
