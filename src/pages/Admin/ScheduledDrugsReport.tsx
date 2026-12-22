@@ -404,6 +404,11 @@ const ScheduledDrugsReport: React.FC = () => {
               {L.UNATTRIBUTED_WARNING.replace('{count}', formatCount(unattributedCount))}
             </Alert>
           )}
+          {negativeBalanceCount > 0 && (
+            <Alert severity="warning" sx={{ mb: 3 }}>
+              {L.NEGATIVE_BALANCE_WARNING.replace('{count}', formatCount(negativeBalanceCount))}
+            </Alert>
+          )}
           <MetricCardGrid cards={summaryCards} />
           {tab === 'dispensing' && missingAddressCount > 0 && (
             <Alert severity="warning" sx={{ mb: 2 }}>
@@ -411,11 +416,6 @@ const ScheduledDrugsReport: React.FC = () => {
                 '{total}',
                 formatCount(dispensingRows.length)
               )}
-            </Alert>
-          )}
-          {tab === 'balances' && negativeBalanceCount > 0 && (
-            <Alert severity="warning" sx={{ mb: 2 }}>
-              {L.NEGATIVE_BALANCE_WARNING.replace('{count}', formatCount(negativeBalanceCount))}
             </Alert>
           )}
           <TableShell>

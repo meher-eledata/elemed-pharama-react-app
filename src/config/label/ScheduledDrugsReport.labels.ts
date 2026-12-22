@@ -35,7 +35,7 @@ export const SCHEDULED_DRUGS_REPORT_LABELS = {
     '{count} product(s) with stock movement in this period have no schedule attributed and are missing from this register. Assign a schedule in Master > Products before treating this register as complete.',
   /** {count} rows of {total} dispensing rows have no party/patient address. */
   ADDRESS_MISSING_WARNING:
-    '{count} of {total} dispensing entries have no patient address. The statutory register needs an address for every entry; add it to the patient record.',
+    '{count} of {total} dispensing entries have no patient address. The statutory register needs an address for every entry; add a billing address to the customer record.',
   ADDRESS_MISSING: 'Address missing',
   /** {count} products with a negative opening or closing balance. */
   NEGATIVE_BALANCE_WARNING:

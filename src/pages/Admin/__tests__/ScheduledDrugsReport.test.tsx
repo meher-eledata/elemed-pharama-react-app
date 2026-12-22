@@ -277,10 +277,12 @@ describe('ScheduledDrugsReport page', () => {
         ],
       });
       renderPage();
-      expect(screen.queryByText(/negative opening or closing balance/)).not.toBeInTheDocument();
+      // The register as a whole is affected, so the banner shows on every tab.
+      const banner = /^1 product\(s\) show a negative opening or closing balance/;
+      expect(screen.getByText(banner)).toBeInTheDocument();
 
       fireEvent.click(screen.getByText('Balances'));
-      expect(screen.getByText(/^1 product\(s\) show a negative opening or closing balance/)).toBeInTheDocument();
+      expect(screen.getByText(banner)).toBeInTheDocument();
       expect(screen.getByText('-100')).toHaveStyle({ color: '#DC2626' });
       expect(screen.getByText('-90')).toHaveStyle({ color: '#DC2626' });
       expect(screen.getByText('95')).not.toHaveStyle({ color: '#DC2626' });
@@ -288,6 +290,7 @@ describe('ScheduledDrugsReport page', () => {
 
     it('shows no negative-balance warning when every balance is non-negative', () => {
       renderPage();
+      expect(screen.queryByText(/negative opening or closing balance/)).not.toBeInTheDocument();
       fireEvent.click(screen.getByText('Balances'));
       expect(screen.queryByText(/negative opening or closing balance/)).not.toBeInTheDocument();
     });
