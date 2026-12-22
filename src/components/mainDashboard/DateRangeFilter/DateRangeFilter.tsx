@@ -19,11 +19,17 @@ import { useBrandUi } from "../../../theme/brandAppTheme";
 interface DateRangeFilterProps {
   dateRange: [Dayjs | null, Dayjs | null];
   onDateRangeChange: (newRange: [Dayjs | null, Dayjs | null]) => void;
+  /** Days after today can't be picked (report periods). */
+  disableFuture?: boolean;
+  /** Longest allowed end − start, in days (the sales and scheduled-drugs reports reject more than 366). */
+  maxRangeDays?: number;
 }
 
 const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
   dateRange,
   onDateRangeChange,
+  disableFuture,
+  maxRangeDays,
 }) => {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<"start" | "end">("start");
@@ -34,6 +40,13 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
   const anchorRef = useRef<HTMLDivElement | null>(null);
   const K = useBrandUi() ? DATE_RANGE_BRAND_CONSTANTS : DATE_RANGE_CONSTANTS;
   const current = editing === "start" ? dateRange[0] : dateRange[1] || dateRange[0];
+  const tooLong = (start: Dayjs, end: Dayjs) =>
+    maxRangeDays !== undefined && end.startOf("day").diff(start.startOf("day"), "day") > maxRangeDays;
+  // While picking the end, days past the allowed span are disabled; earlier days still re-pick the start.
+  const maxEnd =
+    editing === "end" && dateRange[0] && maxRangeDays !== undefined
+      ? dateRange[0].add(maxRangeDays, "day")
+      : undefined;
 
   const handleSelect = (newDate: Dayjs | null, selectionState?: string) => {
     if (!newDate) return;
@@ -47,7 +60,7 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
     const [start, end] = dateRange;
 
     if (editing === "start") {
-      if (end && newDate.isAfter(end, "day")) {
+      if (end && (newDate.isAfter(end, "day") || tooLong(newDate, end))) {
         onDateRangeChange([newDate, null]);
       } else {
         onDateRangeChange([newDate, end]);
@@ -211,9 +224,19 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
                 ? DATE_RANGE_LABELS.SELECT_START
                 : DATE_RANGE_LABELS.SELECT_END}
             </Typography>
+            {maxEnd && (
+              <Typography
+                variant="caption"
+                sx={{ fontFamily: K.FONT_FAMILY, color: K.LABEL_COLOR, display: "block" }}
+              >
+                {DATE_RANGE_LABELS.MAX_RANGE_HINT.replace("{days}", String(maxRangeDays))}
+              </Typography>
+            )}
             <DateCalendar
               value={draft === undefined ? current : draft}
               onChange={handleSelect}
+              disableFuture={disableFuture}
+              maxDate={maxEnd}
               onViewChange={handleViewChange}
               views={["year", "month", "day"]}
               sx={

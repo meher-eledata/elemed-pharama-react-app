@@ -52,6 +52,8 @@ export const ADMIN_REPORTS_CONSTANTS = {
   DEFAULTS: {
     // Date range default = last 30 days (inclusive of today).
     RANGE_DAYS: 30,
+    // Sales and Scheduled Drugs endpoints answer 400 when end − start exceeds this.
+    MAX_RANGE_DAYS: 366,
     ROWS_PER_PAGE: 10,
   },
 
@@ -145,6 +147,9 @@ export const ADMIN_REPORTS_CONSTANTS = {
     // "Top N" bar-chart truncation — matches the backend LIMIT on the Supplier
     // Receipt overview's top-suppliers/top-products chart queries.
     TOP_N: 10,
+    // Donut slices under this share get no in-ring label (0.5% and 0.1% overlapped);
+    // their share stays in the legend and the hover tooltip.
+    PIE_MIN_LABEL_PERCENT: 0.05,
   },
 
   TABLE: {
@@ -167,6 +172,7 @@ export const ADMIN_REPORTS_CONSTANTS = {
     ERROR: 'Failed to load report data. Please try again later.',
     RETRY: 'Retry',
     EMPTY: 'No data for the selected period.',
+    INCOMPLETE_RANGE: 'Select an end date to load the report.',
   },
 
   ROUTES: {

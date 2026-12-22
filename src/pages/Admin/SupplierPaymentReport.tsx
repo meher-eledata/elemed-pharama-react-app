@@ -65,7 +65,9 @@ const SupplierPaymentReport: React.FC = () => {
   const [start, end] = dateRange;
   const { data: suppliers } = useGetSuppliersQuery();
 
-  const { data, isLoading, isError, refetch } = useGetSupplierPaymentReportQuery(
+  // currentData (not data) is undefined until THESE args resolve, so a new range or
+  // filter never shows or exports the previous one's rows.
+  const { currentData: data, isError, error, refetch } = useGetSupplierPaymentReportQuery(
     {
       start_date: start ? start.format('YYYY-MM-DD') : '',
       end_date: end ? end.format('YYYY-MM-DD') : '',
@@ -205,7 +207,7 @@ const SupplierPaymentReport: React.FC = () => {
         subtitle={L.PAGE.SUBTITLE}
         downloadLabel={L.PAGE.DOWNLOAD_CSV}
         onDownloadCsv={tab === 'detailed' ? handleDownloadCsv : undefined}
-        downloadDisabled={!rows.length}
+        downloadDisabled={!rows.length || isError}
         dateRange={dateRange}
         onDateRangeChange={(r) => {
           setDateRange(r);
@@ -233,10 +235,12 @@ const SupplierPaymentReport: React.FC = () => {
         ]}
       />
 
-      {isLoading ? (
-        <ReportLoading />
+      {!start || !end ? (
+        <ReportEmpty message={C.STATES.INCOMPLETE_RANGE} />
       ) : isError ? (
-        <ReportError message={C.STATES.ERROR} retryLabel={C.STATES.RETRY} onRetry={refetch} />
+        <ReportError error={error} onRetry={refetch} />
+      ) : !data ? (
+        <ReportLoading />
       ) : tab === 'overview' ? (
         <Box>
           <Grid container spacing={2} sx={{ mb: 4 }}>

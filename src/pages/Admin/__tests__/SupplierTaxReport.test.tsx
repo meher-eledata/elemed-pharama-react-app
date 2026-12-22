@@ -8,6 +8,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { MemoryRouter } from 'react-router-dom';
 import SupplierTaxReport from '../SupplierTaxReport';
+import { SUPPLIER_TAX_REPORT_LABELS } from '../../../config/label/SupplierTaxReport.labels';
 import * as reportsApi from '../../../redux/slices/reportsApi';
 import * as masterApi from '../../../redux/slices/masterApi';
 
@@ -18,9 +19,15 @@ jest.mock('react-router-dom', () => ({
   useNavigate: () => jest.fn(),
 }));
 
+// The stub's button half-picks a range: a new start with no end yet.
 jest.mock('../../../components/mainDashboard/DateRangeFilter/DateRangeFilter', () => ({
   __esModule: true,
-  default: () => <div data-testid="date-range-filter" />,
+  default: ({ onDateRangeChange }: any) => (
+    <button
+      data-testid="date-range-filter"
+      onClick={() => onDateRangeChange([require('dayjs')('2026-10-10'), null])}
+    />
+  ),
 }));
 // Stub the chart component (canvas/measurement machinery jsdom can't run).
 jest.mock('../../../components/AdminReports/ReportBarChart', () => ({
@@ -115,6 +122,7 @@ beforeEach(() => {
   mockedMaster.useGetSuppliersQuery.mockReturnValue({ data: [], isLoading: false, error: undefined });
   mockedReports.useGetSupplierTaxReportQuery.mockReturnValue({
     data: RECEIPT_FIXTURE,
+    currentData: RECEIPT_FIXTURE,
     isLoading: false,
     isError: false,
     refetch: jest.fn(),
@@ -186,11 +194,13 @@ describe('SupplierTaxReport page', () => {
   });
 
   it('renders a custom-template receipt number verbatim', () => {
+    const custom = {
+      ...RECEIPT_FIXTURE,
+      rows: [{ ...RECEIPT_FIXTURE.rows[0], receipt_number: 'GRN/26-27/000042' }],
+    };
     mockedReports.useGetSupplierTaxReportQuery.mockReturnValue({
-      data: {
-        ...RECEIPT_FIXTURE,
-        rows: [{ ...RECEIPT_FIXTURE.rows[0], receipt_number: 'GRN/26-27/000042' }],
-      },
+      data: custom,
+      currentData: custom,
       isLoading: false,
       isError: false,
       refetch: jest.fn(),
@@ -199,5 +209,60 @@ describe('SupplierTaxReport page', () => {
     fireEvent.click(screen.getByText('Receipt-wise'));
     expect(screen.getByText('GRN/26-27/000042')).toBeInTheDocument();
     expect(mockCsvRows[0]['Receipt #']).toBe('GRN/26-27/000042');
+  });
+
+  // Reproduces the live bug: header "10/10/2026 – DD/MM/YYYY" while August rows stayed
+  // listed and the CSV stayed enabled. RTK Query keeps `data` across a skipped query;
+  // only `currentData` is cleared.
+  it('shows no stale rows and disables CSV while the range is half-picked', () => {
+    mockedReports.useGetSupplierTaxReportQuery.mockImplementation((_args: unknown, opts: { skip?: boolean }) =>
+      opts?.skip
+        ? { data: RECEIPT_FIXTURE, currentData: undefined, isError: false, refetch: jest.fn() }
+        : { data: RECEIPT_FIXTURE, currentData: RECEIPT_FIXTURE, isError: false, refetch: jest.fn() }
+    );
+    renderPage();
+    fireEvent.click(screen.getByText('Receipt-wise'));
+    expect(screen.getByText('GRN-000501')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeEnabled();
+
+    fireEvent.click(screen.getByTestId('date-range-filter'));
+
+    const calls = mockedReports.useGetSupplierTaxReportQuery.mock.calls;
+    expect(calls[calls.length - 1][1]).toMatchObject({ skip: true });
+    expect(screen.queryByText('GRN-000501')).not.toBeInTheDocument();
+    expect(screen.getByText('Select an end date to load the report.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeDisabled();
+    expect(mockCsvRows).toHaveLength(0);
+  });
+
+  it('shows a loader, not an empty table, while a tab switch fetches the other level', () => {
+    mockedReports.useGetSupplierTaxReportQuery.mockImplementation((args: { level: string }) => ({
+      data: RECEIPT_FIXTURE,
+      currentData: args.level === 'receipt' ? RECEIPT_FIXTURE : undefined,
+      isError: false,
+      refetch: jest.fn(),
+    }));
+    renderPage();
+    fireEvent.click(screen.getByText('Supplier-wise'));
+
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    expect(screen.queryByText(SUPPLIER_TAX_REPORT_LABELS.EMPTY_TABLE)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeDisabled();
+  });
+
+  // A failed refetch keeps the cached rows in currentData, but the page shows the
+  // error panel, so the CSV must be off too.
+  it('disables CSV while the error panel shows', () => {
+    mockedReports.useGetSupplierTaxReportQuery.mockReturnValue({
+      data: RECEIPT_FIXTURE,
+      currentData: RECEIPT_FIXTURE,
+      isError: true,
+      error: { status: 500 },
+      refetch: jest.fn(),
+    });
+    renderPage();
+    fireEvent.click(screen.getByText('Receipt-wise'));
+    expect(screen.getByText('Failed to load report data. Please try again later.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeDisabled();
   });
 });

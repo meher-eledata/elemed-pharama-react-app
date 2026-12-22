@@ -119,6 +119,7 @@ beforeEach(() => {
   mockedMaster.useGetSuppliersQuery.mockReturnValue({ data: [], isLoading: false, error: undefined });
   mockedReports.useGetSupplierPaymentReportQuery.mockReturnValue({
     data: FIXTURE,
+    currentData: FIXTURE,
     isLoading: false,
     isError: false,
     refetch: jest.fn(),
@@ -167,11 +168,13 @@ describe('SupplierPaymentReport page', () => {
 
   // A payment with no linked receipt comes back with receipt_number null.
   it('falls back to a dash in the column and an empty CSV cell when receipt_number is null', () => {
+    const noReceipt = {
+      ...FIXTURE,
+      rows: [{ ...FIXTURE.rows[0], receipt_id: null, receipt_number: null }],
+    };
     mockedReports.useGetSupplierPaymentReportQuery.mockReturnValue({
-      data: {
-        ...FIXTURE,
-        rows: [{ ...FIXTURE.rows[0], receipt_id: null, receipt_number: null }],
-      },
+      data: noReceipt,
+      currentData: noReceipt,
       isLoading: false,
       isError: false,
       refetch: jest.fn(),

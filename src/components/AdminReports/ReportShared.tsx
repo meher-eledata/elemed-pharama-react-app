@@ -24,6 +24,7 @@ import { Dayjs } from 'dayjs';
 import DateRangeFilter from '../mainDashboard/DateRangeFilter/DateRangeFilter';
 import { StandardButton } from '../Common';
 import { ADMIN_REPORTS_CONSTANTS as C } from '../../config/constants/AdminReports.constants';
+import { extractErrorMessage } from '../../utils/errorUtils';
 
 const FONT = C.FONT_FAMILY;
 
@@ -62,6 +63,8 @@ interface ReportHeaderProps {
   children?: React.ReactNode;
   dateRange: [Dayjs | null, Dayjs | null];
   onDateRangeChange: (range: [Dayjs | null, Dayjs | null]) => void;
+  /** Cap on end − start in days, for endpoints that reject longer windows. */
+  maxRangeDays?: number;
 }
 
 export const ReportHeader: React.FC<ReportHeaderProps> = ({
@@ -73,17 +76,11 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
   children,
   dateRange,
   onDateRangeChange,
+  maxRangeDays,
 }) => (
-  <Box
-    sx={{
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'flex-end',
-      mb: 3,
-      flexWrap: 'wrap',
-      gap: 2,
-    }}
-  >
+  // Filters always sit on their own row under the subtitle, whatever their count, so
+  // every report has the same header layout.
+  <Box sx={{ mb: 3 }}>
     <Box>
       <Typography
         variant={C.HEADER.TITLE_VARIANT}
@@ -104,9 +101,14 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
         {subtitle}
       </Typography>
     </Box>
-    <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 2, flexWrap: 'wrap' }}>
+    <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 2, flexWrap: 'wrap', mt: 2 }}>
       {children}
-      <DateRangeFilter dateRange={dateRange} onDateRangeChange={onDateRangeChange} />
+      <DateRangeFilter
+        dateRange={dateRange}
+        onDateRangeChange={onDateRangeChange}
+        disableFuture
+        maxRangeDays={maxRangeDays}
+      />
       {onDownloadCsv && (
         <StandardButton
           variant="primary"
@@ -244,11 +246,16 @@ export const ReportLoading: React.FC = () => (
   </Box>
 );
 
-export const ReportError: React.FC<{ message: string; retryLabel: string; onRetry: () => void }> = ({
-  message,
-  retryLabel,
-  onRetry,
-}) => (
+// A 4xx carries the backend's reason (e.g. "date range must not exceed 366 days");
+// anything else gets the generic text so server internals never reach the page.
+const reportErrorMessage = (error: unknown): string => {
+  const status = (error as { status?: unknown } | undefined)?.status;
+  return typeof status === 'number' && status >= 400 && status < 500
+    ? extractErrorMessage(error, C.STATES.ERROR)
+    : C.STATES.ERROR;
+};
+
+export const ReportError: React.FC<{ error: unknown; onRetry: () => void }> = ({ error, onRetry }) => (
   <Box
     sx={{
       display: 'flex',
@@ -260,10 +267,10 @@ export const ReportError: React.FC<{ message: string; retryLabel: string; onRetr
     }}
   >
     <Typography color="error" sx={{ fontFamily: FONT }}>
-      {message}
+      {reportErrorMessage(error)}
     </Typography>
     <StandardButton variant="primary" onClick={onRetry}>
-      {retryLabel}
+      {C.STATES.RETRY}
     </StandardButton>
   </Box>
 );

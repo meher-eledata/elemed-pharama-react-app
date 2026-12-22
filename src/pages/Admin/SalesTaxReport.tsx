@@ -121,7 +121,9 @@ const SalesTaxReport: React.FC = () => {
     [start, end, productId, patientType]
   );
 
-  const { data, isLoading, isError, refetch } = useGetSalesTaxReportQuery(
+  // currentData (not data) is undefined until THESE args resolve, so a new range or
+  // filter never shows or exports the previous one's rows.
+  const { currentData: data, isError, error, refetch } = useGetSalesTaxReportQuery(
     {
       ...sharedFilters,
       level,
@@ -132,7 +134,8 @@ const SalesTaxReport: React.FC = () => {
 
   // Dedicated `level:"hsn"` fetch (no hsn_code) enumerates every HSN in range to
   // populate the HSN dropdown, independent of the current hsn_code selection.
-  const { data: hsnListData } = useGetSalesTaxReportQuery(
+  // currentData: the options always belong to the selected range (empty while loading).
+  const { currentData: hsnListData } = useGetSalesTaxReportQuery(
     { ...sharedFilters, level: 'hsn' },
     { skip: !start || !end, refetchOnMountOrArgChange: true }
   );
@@ -502,7 +505,7 @@ const SalesTaxReport: React.FC = () => {
         subtitle={L.PAGE.SUBTITLE}
         downloadLabel={L.PAGE.DOWNLOAD_CSV}
         onDownloadCsv={tab !== 'overview' ? handleDownloadCsv : undefined}
-        downloadDisabled={!hasRows}
+        downloadDisabled={!hasRows || isError}
         dateRange={dateRange}
         onDateRangeChange={(r) => {
           setDateRange(r);
@@ -552,10 +555,12 @@ const SalesTaxReport: React.FC = () => {
         ]}
       />
 
-      {isLoading ? (
-        <ReportLoading />
+      {!start || !end ? (
+        <ReportEmpty message={C.STATES.INCOMPLETE_RANGE} />
       ) : isError ? (
-        <ReportError message={C.STATES.ERROR} retryLabel={C.STATES.RETRY} onRetry={refetch} />
+        <ReportError error={error} onRetry={refetch} />
+      ) : !data ? (
+        <ReportLoading />
       ) : tab === 'overview' ? (
         hasRows ? (
           <Box>

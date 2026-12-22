@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, useImperativeHandle, forwardRef, ChangeEvent } from 'react';
-import { Box, Typography, TextField, InputAdornment, IconButton, CircularProgress } from '@mui/material';
+import { Box, Typography, TextField, InputAdornment, IconButton } from '@mui/material';
 import { useSelector } from 'react-redux';
 import SearchIcon from '@mui/icons-material/Search';
 import CloseIcon from '@mui/icons-material/Close';
@@ -8,7 +8,7 @@ import dayjs, { Dayjs } from 'dayjs';
 import { ReusableTable, TableColumn } from '../../components/PharmaTable';
 import { DETAILED_SALES_TABLE_CONSTANTS } from '../../config/constants/DetailedSalesTable.constants';
 import { DETAILED_SALES_TABLE_LABELS } from '../../config/label/DetailedSalesTable.labels';
-import { StandardButton } from '../../components/Common';
+import { ReportError, ReportLoading } from '../../components/AdminReports/ReportShared';
 import { useGetDailySalesTableQuery } from '../../redux/slices/reportsApi';
 import { useLogDownloadMutation } from '../../redux/slices/activityApi';
 import { getSalesHistoryFromStorage } from '../../utils/cartStorage';
@@ -55,7 +55,9 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
   // API returns it verbatim — so localStorage keys must NOT have the legacy "INV" stripped.
   const schemeEnabled = !!useSelector(selectOrganization)?.invoice_number_enabled;
 
-  const { data: apiData, isLoading, isError } = useGetDailySalesTableQuery(
+  // currentData (not data): undefined until THIS range resolves, so rows and the CSV
+  // never belong to the previous range.
+  const { currentData: apiData, isError, error, refetch } = useGetDailySalesTableQuery(
     {
       start_date: (startDate ?? dayjs()).format('YYYY-MM-DD'),
       end_date: (endDate ?? dayjs()).format('YYYY-MM-DD'),
@@ -233,11 +235,15 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
     });
   }, [filteredData]);
 
+  // Single-token values (dates, numbers, amounts, dotted doctor names) never wrap; free-text
+  // names/details get a width floor so they wrap only at spaces (gotchas: report cells
+  // break mid-word).
   const columns: TableColumn<SalesData>[] = [
     {
       key: 'transactionDate',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.TRANSACTION_DATE,
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -252,6 +258,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'transactionType',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.TRANSACTION_TYPE,
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -267,7 +274,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'invoiceNumber',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.INVOICE_NUMBER,
       sortable: true,
-      columnWidth: '190px',
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -282,6 +289,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'customerName',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.CUSTOMER_NAME,
       sortable: true,
+      columnWidth: '160px',
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -296,6 +304,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'customerDetails',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.CUSTOMER_DETAILS,
       sortable: true,
+      columnWidth: '200px',
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -310,6 +319,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'doctorName',
       header: "Doctor Name",
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -324,6 +334,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'paymentType',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.PAYMENT_TYPE,
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -338,6 +349,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'saleAmount',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.SALE_AMOUNT,
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -352,6 +364,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'discount',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.DISCOUNT,
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -366,6 +379,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'cgst',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.CGST,
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -380,6 +394,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'sgst',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.SGST,
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -394,6 +409,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'igst',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.IGST,
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -408,6 +424,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'totalAmount',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.TOTAL_AMOUNT,
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -423,6 +440,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'patientType',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.PATIENT_TYPE,
       sortable: true,
+      nowrap: true,
       render: (item) => {
         const val = item.patientType;
         const isActuallyIn = (val === 'In Patient' || String(val).toUpperCase().includes('IN') && !String(val).toUpperCase().includes('OUT'));
@@ -461,9 +479,11 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
 
   useImperativeHandle(ref, () => ({ downloadCsv: handleDownloadCSV }));
 
-  const canDownload = !isLoading && !isError && sortedData.length > 0;
+  const canDownload = !!apiData && !isError && sortedData.length > 0;
   useEffect(() => {
     onCanDownloadChange?.(canDownload);
+    // Unmounted (tab switch / half-picked range): the parent's button must not stay enabled.
+    return () => onCanDownloadChange?.(false);
   }, [canDownload, onCanDownloadChange]);
 
   // Prepare CSV data
@@ -493,21 +513,12 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
     return s === e ? `detailed_sales_table_${s}.csv` : `detailed_sales_table_${s}_to_${e}.csv`;
   })();
 
-  if (isLoading) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '400px' }}>
-        <CircularProgress />
-      </Box>
-    );
+  if (isError) {
+    return <ReportError error={error} onRetry={refetch} />;
   }
 
-  if (isError) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '400px', flexDirection: 'column', gap: 2 }}>
-        <Typography color="error">Failed to load detailed sales data.</Typography>
-        <StandardButton variant="primary" onClick={() => window.location.reload()}>Retry</StandardButton>
-      </Box>
-    );
+  if (!apiData) {
+    return <ReportLoading />;
   }
 
   return (

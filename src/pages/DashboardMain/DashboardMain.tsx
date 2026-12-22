@@ -55,8 +55,7 @@ const DashboardMain: React.FC<DashboardMainProps> = ({ hideButtons = false }) =>
   return (
     <Box sx={{ minHeight: DASHBOARD_MAIN_CONSTANTS.PAGE.MIN_HEIGHT, paddingBottom: DASHBOARD_MAIN_CONSTANTS.PAGE.PADDING_BOTTOM }}>
 
-      {/* Header row: welcome + actions on the left/right, with the date filter
-          top-right — same placement as the report pages' ReportHeader. */}
+      {/* Header row: welcome + actions on the left, the date filter top-right. */}
       <Box
         sx={{
           display: "flex",

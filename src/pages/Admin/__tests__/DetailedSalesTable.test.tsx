@@ -115,12 +115,25 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockedReports.useGetDailySalesTableQuery.mockReturnValue({
     data: FIXTURE,
+    currentData: FIXTURE,
     isLoading: false,
     isError: false,
   });
 });
 
 describe('DetailedSalesTable view', () => {
+  // jsdom can't lay text out, so assert the cell rules that stop mid-word breaks
+  // ("DR.G.PARASHURA/M"): single tokens never wrap, names wrap only at spaces above a floor.
+  it('keeps single-token cells on one line and gives name columns a width floor', () => {
+    renderPage();
+    const cellOf = (text: string) => screen.getByText(text).closest('td')!;
+    ['Dr. Smith', '42', '1,000.00', 'Out Patient'].forEach((text) =>
+      expect(screen.getAllByText(text)[0].closest('td')).toHaveStyle({ whiteSpace: 'nowrap' })
+    );
+    expect(cellOf('John Patient')).toHaveStyle({ width: '160px', whiteSpace: 'normal' });
+    expect(cellOf('Ward 4 follow-up')).toHaveStyle({ width: '200px', whiteSpace: 'normal' });
+  });
+
   it('renders the Customer Details column with sale-row value and a dash for null', () => {
     renderPage();
     expect(screen.getByText('Customer Details')).toBeInTheDocument();

@@ -148,6 +148,7 @@ const renderPage = () =>
 const mockData = (data: reportsApi.ScheduledDrugsReportResponse) =>
   mockedReports.useGetScheduledDrugsReportQuery.mockReturnValue({
     data,
+    currentData: data,
     isLoading: false,
     isError: false,
     refetch: jest.fn(),
@@ -203,8 +204,96 @@ describe('ScheduledDrugsReport page', () => {
     expect(screen.getByText('95')).toBeInTheDocument();
   });
 
+  it("shows the backend's 400 reason instead of the generic error", () => {
+    mockedReports.useGetScheduledDrugsReportQuery.mockReturnValue({
+      currentData: undefined,
+      isLoading: false,
+      isError: true,
+      error: { status: 400, data: { error: 'date range must not exceed 366 days' } },
+      refetch: jest.fn(),
+    });
+    renderPage();
+    expect(screen.getByText('date range must not exceed 366 days')).toBeInTheDocument();
+    expect(screen.queryByText(/Failed to load report data/)).not.toBeInTheDocument();
+  });
+
+  it('keeps the generic error text for a 500 so server internals stay hidden', () => {
+    mockedReports.useGetScheduledDrugsReportQuery.mockReturnValue({
+      currentData: undefined,
+      isLoading: false,
+      isError: true,
+      error: { status: 500, data: { error: 'relation "x" does not exist' } },
+      refetch: jest.fn(),
+    });
+    renderPage();
+    expect(screen.getByText('Failed to load report data. Please try again later.')).toBeInTheDocument();
+    expect(screen.queryByText(/relation/)).not.toBeInTheDocument();
+  });
+
   it('excludes NONE from the schedule filter options', () => {
     renderPage();
     expect(screen.queryByText('No Schedule')).not.toBeInTheDocument();
+  });
+
+  it('shows no stale rows while a new range or filter is fetching', () => {
+    mockedReports.useGetScheduledDrugsReportQuery.mockReturnValue({
+      data: FIXTURE,
+      currentData: undefined,
+      isError: false,
+      refetch: jest.fn(),
+    });
+    renderPage();
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    expect(screen.queryByText('INV-300')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeDisabled();
+  });
+
+  describe('register completeness warnings', () => {
+    const noAddress = { ...FIXTURE.dispensing[0], line_id: 7002, document_number: 'INV-301', party_address: null };
+    const blankAddress = { ...FIXTURE.dispensing[0], line_id: 7003, document_number: 'INV-302', party_address: '  ' };
+
+    it('counts dispensing rows without an address and marks each one', () => {
+      mockData({ ...FIXTURE, dispensing: [...FIXTURE.dispensing, noAddress, blankAddress] });
+      renderPage();
+      expect(
+        screen.getByText(/^2 of 4 dispensing entries have no patient address\./)
+      ).toBeInTheDocument();
+      expect(screen.getByText('INV-301').closest('tr')).toHaveTextContent('Address missing');
+      expect(screen.getByText('INV-302').closest('tr')).toHaveTextContent('Address missing');
+      expect(screen.getByText('INV-300').closest('tr')).not.toHaveTextContent('Address missing');
+    });
+
+    it('shows no address warning when every dispensing row has one', () => {
+      renderPage();
+      expect(screen.queryByText(/have no patient address/)).not.toBeInTheDocument();
+      expect(screen.queryByText('Address missing')).not.toBeInTheDocument();
+    });
+
+    it('warns about negative balances and styles the negative cells', () => {
+      mockData({
+        ...FIXTURE,
+        balances: [
+          ...FIXTURE.balances,
+          { ...FIXTURE.balances[0], product_id: 12, product_name: 'Cort-S', product_code: 'CORT-S', opening_qty: '-100.00', closing_qty: '-90.00' },
+        ],
+      });
+      renderPage();
+      // The register as a whole is affected, so the banner shows on every tab.
+      const banner = /^1 product\(s\) show a negative opening or closing balance/;
+      expect(screen.getByText(banner)).toBeInTheDocument();
+
+      fireEvent.click(screen.getByText('Balances'));
+      expect(screen.getByText(banner)).toBeInTheDocument();
+      expect(screen.getByText('-100')).toHaveStyle({ color: '#DC2626' });
+      expect(screen.getByText('-90')).toHaveStyle({ color: '#DC2626' });
+      expect(screen.getByText('95')).not.toHaveStyle({ color: '#DC2626' });
+    });
+
+    it('shows no negative-balance warning when every balance is non-negative', () => {
+      renderPage();
+      expect(screen.queryByText(/negative opening or closing balance/)).not.toBeInTheDocument();
+      fireEvent.click(screen.getByText('Balances'));
+      expect(screen.queryByText(/negative opening or closing balance/)).not.toBeInTheDocument();
+    });
   });
 });

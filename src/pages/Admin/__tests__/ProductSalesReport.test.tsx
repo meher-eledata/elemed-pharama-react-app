@@ -114,6 +114,7 @@ beforeEach(() => {
   mockedMaster.useGetProductsQuery.mockReturnValue({ data: [], isLoading: false, error: undefined });
   mockedReports.useGetProductSalesReportQuery.mockReturnValue({
     data: FIXTURE,
+    currentData: FIXTURE,
     isLoading: false,
     isError: false,
     refetch: jest.fn(),

@@ -174,6 +174,7 @@ beforeEach(() => {
   mockedMaster.useGetSuppliersQuery.mockReturnValue({ data: [], isLoading: false, error: undefined });
   mockedReports.useGetSupplierReceiptReportQuery.mockReturnValue({
     data: FIXTURE,
+    currentData: FIXTURE,
     isLoading: false,
     isError: false,
     refetch: jest.fn(),
@@ -233,8 +234,10 @@ describe('SupplierReceiptReport page', () => {
   });
 
   it('renders a custom-template receipt number verbatim', () => {
+    const custom = { ...FIXTURE, rows: [{ ...FIXTURE.rows[0], receipt_number: 'GRN/26-27/000042' }] };
     mockedReports.useGetSupplierReceiptReportQuery.mockReturnValue({
-      data: { ...FIXTURE, rows: [{ ...FIXTURE.rows[0], receipt_number: 'GRN/26-27/000042' }] },
+      data: custom,
+      currentData: custom,
       isLoading: false,
       isError: false,
       refetch: jest.fn(),

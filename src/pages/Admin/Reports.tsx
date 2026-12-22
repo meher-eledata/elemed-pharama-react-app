@@ -19,13 +19,14 @@ import {
   ReportSwitcher,
   ReportLoading,
   ReportError,
+  ReportEmpty,
   PieLegend,
 } from '../../components/AdminReports/ReportShared';
 import ReportBarChart from '../../components/AdminReports/ReportBarChart';
 import DashboardMain from '../DashboardMain/DashboardMain';
 import DetailedSalesTable, { DetailedSalesTableHandle } from './DetailedSalesTable';
 import { useGetDailySalesReportQuery, useGetDailySalesTableQuery } from '../../redux/slices/reportsApi';
-import { formatWholeCurrency, defaultDateRange, toNum, seriesByDate, isReturnRow } from '../../utils/reportFormat';
+import { formatCurrency, formatWholeCurrency, defaultDateRange, toNum, seriesByDate, isReturnRow } from '../../utils/reportFormat';
 import { useLogDownloadMutation } from '../../redux/slices/activityApi';
 
 // Lazy-loaded Pie Chart Component
@@ -51,7 +52,8 @@ const Reports: React.FC = () => {
   // A report is open — hide the landing tab pair, show only a back link + the report.
   if (selectedReport === 'daily-sales') {
     return (
-      <Box sx={{ paddingBottom: REPORTS_CONSTANTS.PAGE.PADDING_BOTTOM }}>
+      // Same page padding as the other report routes, so content lines up across reports.
+      <Box sx={{ padding: ADMIN_REPORTS_CONSTANTS.PAGE.PADDING, pb: ADMIN_REPORTS_CONSTANTS.PAGE.PADDING_BOTTOM }}>
         <BackLink onClick={() => setSelectedReport(null)} />
         <DailySalesReport initialTab={salesInitialTab} />
       </Box>
@@ -213,7 +215,9 @@ const DailySalesReport: React.FC<{ initialTab?: SalesReportTab }> = ({ initialTa
   const csvLinkRef = useRef<any>(null);
   const [logDownload] = useLogDownloadMutation();
 
-  const { data: apiData, isLoading, isError, refetch } = useGetDailySalesReportQuery(
+  // currentData (not data): undefined until THIS range resolves, so the KPIs, charts and
+  // CSV never show the previous range's figures.
+  const { currentData: apiData, isError, error, refetch } = useGetDailySalesReportQuery(
     {
       start_date: (startDate ?? dayjs()).format('YYYY-MM-DD'),
       end_date: (endDate ?? dayjs()).format('YYYY-MM-DD'),
@@ -225,7 +229,7 @@ const DailySalesReport: React.FC<{ initialTab?: SalesReportTab }> = ({ initialTa
   );
 
   // Same args as the Invoice-wise child's query — RTK Query dedupes the fetch.
-  const { data: tableData } = useGetDailySalesTableQuery(
+  const { currentData: tableData } = useGetDailySalesTableQuery(
     {
       start_date: (startDate ?? dayjs()).format('YYYY-MM-DD'),
       end_date: (endDate ?? dayjs()).format('YYYY-MM-DD'),
@@ -349,10 +353,6 @@ const DailySalesReport: React.FC<{ initialTab?: SalesReportTab }> = ({ initialTa
     return seriesByDate(rows, (r) => r.date, (r) => r.value);
   }, [tableData]);
 
-  const formatCurrency = (amount: number) => {
-    return `₹${amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
-
   // Calculate total for percentage calculation
   const totalPaymentValue = useMemo(() =>
     reportData?.paymentTypeData.reduce((sum, item) => sum + item.value, 0) || 0
@@ -427,9 +427,10 @@ const DailySalesReport: React.FC<{ initialTab?: SalesReportTab }> = ({ initialTa
         onDownloadCsv={
           tab === 'invoice' ? () => tableRef.current?.downloadCsv() : handleOverviewDownloadCSV
         }
-        downloadDisabled={tab === 'invoice' ? !invoiceCanDownload : !reportData}
+        downloadDisabled={tab === 'invoice' ? !invoiceCanDownload : !reportData || isError}
         dateRange={dateRange}
         onDateRangeChange={setDateRange}
+        maxRangeDays={ADMIN_REPORTS_CONSTANTS.DEFAULTS.MAX_RANGE_DAYS}
       />
 
       <ReportSwitcher
@@ -441,21 +442,19 @@ const DailySalesReport: React.FC<{ initialTab?: SalesReportTab }> = ({ initialTa
         ]}
       />
 
-      {tab === 'invoice' ? (
+      {!startDate || !endDate ? (
+        <ReportEmpty message={ADMIN_REPORTS_CONSTANTS.STATES.INCOMPLETE_RANGE} />
+      ) : tab === 'invoice' ? (
         <DetailedSalesTable
           ref={tableRef}
           startDate={startDate}
           endDate={endDate}
           onCanDownloadChange={setInvoiceCanDownload}
         />
-      ) : isLoading ? (
+      ) : isError ? (
+        <ReportError error={error} onRetry={refetch} />
+      ) : !reportData ? (
         <ReportLoading />
-      ) : isError || !reportData ? (
-        <ReportError
-          message={ADMIN_REPORTS_CONSTANTS.STATES.ERROR}
-          retryLabel={ADMIN_REPORTS_CONSTANTS.STATES.RETRY}
-          onRetry={refetch}
-        />
       ) : (
         <Box>
       {/* Key Metrics Cards */}

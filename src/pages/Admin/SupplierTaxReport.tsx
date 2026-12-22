@@ -79,7 +79,9 @@ const SupplierTaxReport: React.FC = () => {
   const [start, end] = dateRange;
   const { data: suppliers } = useGetSuppliersQuery();
 
-  const { data, isLoading, isError, refetch } = useGetSupplierTaxReportQuery(
+  // currentData (not data) is undefined until THESE args resolve, so a new range or
+  // filter never shows or exports the previous one's rows.
+  const { currentData: data, isError, error, refetch } = useGetSupplierTaxReportQuery(
     {
       start_date: start ? start.format('YYYY-MM-DD') : '',
       end_date: end ? end.format('YYYY-MM-DD') : '',
@@ -281,7 +283,7 @@ const SupplierTaxReport: React.FC = () => {
         subtitle={L.PAGE.SUBTITLE}
         downloadLabel={L.PAGE.DOWNLOAD_CSV}
         onDownloadCsv={tab !== 'overview' ? handleDownloadCsv : undefined}
-        downloadDisabled={!hasRows}
+        downloadDisabled={!hasRows || isError}
         dateRange={dateRange}
         onDateRangeChange={(r) => {
           setDateRange(r);
@@ -310,10 +312,12 @@ const SupplierTaxReport: React.FC = () => {
         ]}
       />
 
-      {isLoading ? (
-        <ReportLoading />
+      {!start || !end ? (
+        <ReportEmpty message={C.STATES.INCOMPLETE_RANGE} />
       ) : isError ? (
-        <ReportError message={C.STATES.ERROR} retryLabel={C.STATES.RETRY} onRetry={refetch} />
+        <ReportError error={error} onRetry={refetch} />
+      ) : !data ? (
+        <ReportLoading />
       ) : tab === 'overview' ? (
         hasRows ? (
           <Box>

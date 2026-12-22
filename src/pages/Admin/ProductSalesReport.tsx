@@ -74,7 +74,9 @@ const ProductSalesReport: React.FC = () => {
   const [start, end] = dateRange;
   const { data: products } = useGetProductsQuery();
 
-  const { data, isLoading, isError, refetch } = useGetProductSalesReportQuery(
+  // currentData (not data) is undefined until THESE args resolve, so a new range or
+  // filter never shows or exports the previous one's rows.
+  const { currentData: data, isError, error, refetch } = useGetProductSalesReportQuery(
     {
       start_date: start ? start.format('YYYY-MM-DD') : '',
       end_date: end ? end.format('YYYY-MM-DD') : '',
@@ -316,7 +318,7 @@ const ProductSalesReport: React.FC = () => {
         subtitle={L.PAGE.SUBTITLE}
         downloadLabel={L.PAGE.DOWNLOAD_CSV}
         onDownloadCsv={tab !== 'overview' ? handleDownloadCsv : undefined}
-        downloadDisabled={!rows.length}
+        downloadDisabled={!rows.length || isError}
         dateRange={dateRange}
         onDateRangeChange={(r) => {
           setDateRange(r);
@@ -357,10 +359,12 @@ const ProductSalesReport: React.FC = () => {
         ]}
       />
 
-      {isLoading ? (
-        <ReportLoading />
+      {!start || !end ? (
+        <ReportEmpty message={C.STATES.INCOMPLETE_RANGE} />
       ) : isError ? (
-        <ReportError message={C.STATES.ERROR} retryLabel={C.STATES.RETRY} onRetry={refetch} />
+        <ReportError error={error} onRetry={refetch} />
+      ) : !data ? (
+        <ReportLoading />
       ) : tab === 'overview' ? (
         rows.length > 0 ? (
           <Box>
