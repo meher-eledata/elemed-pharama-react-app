@@ -235,11 +235,15 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
     });
   }, [filteredData]);
 
+  // Single-token values (dates, numbers, amounts, dotted doctor names) never wrap; free-text
+  // names/details get a width floor so they wrap only at spaces (gotchas: report cells
+  // break mid-word).
   const columns: TableColumn<SalesData>[] = [
     {
       key: 'transactionDate',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.TRANSACTION_DATE,
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -254,6 +258,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'transactionType',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.TRANSACTION_TYPE,
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -269,7 +274,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'invoiceNumber',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.INVOICE_NUMBER,
       sortable: true,
-      columnWidth: '190px',
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -284,6 +289,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'customerName',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.CUSTOMER_NAME,
       sortable: true,
+      columnWidth: '160px',
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -298,6 +304,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'customerDetails',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.CUSTOMER_DETAILS,
       sortable: true,
+      columnWidth: '200px',
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -312,6 +319,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'doctorName',
       header: "Doctor Name",
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -326,6 +334,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'paymentType',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.PAYMENT_TYPE,
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -340,6 +349,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'saleAmount',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.SALE_AMOUNT,
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -354,6 +364,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'discount',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.DISCOUNT,
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -368,6 +379,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'cgst',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.CGST,
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -382,6 +394,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'sgst',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.SGST,
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -396,6 +409,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'igst',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.IGST,
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -410,6 +424,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'totalAmount',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.TOTAL_AMOUNT,
       sortable: true,
+      nowrap: true,
       render: (item) => (
         <Typography sx={{
           fontFamily: DETAILED_SALES_TABLE_CONSTANTS.TABLE.HEADER_FONT_FAMILY,
@@ -425,6 +440,7 @@ const DetailedSalesTable = forwardRef<DetailedSalesTableHandle, DetailedSalesTab
       key: 'patientType',
       header: DETAILED_SALES_TABLE_LABELS.TABLE.PATIENT_TYPE,
       sortable: true,
+      nowrap: true,
       render: (item) => {
         const val = item.patientType;
         const isActuallyIn = (val === 'In Patient' || String(val).toUpperCase().includes('IN') && !String(val).toUpperCase().includes('OUT'));
