@@ -149,3 +149,44 @@ it('points an empty catalogue at setup and cannot start a dead-end create', asyn
   // No "0 of 0" paging line on an empty list.
   expect(screen.queryByText(/Showing/)).not.toBeInTheDocument();
 });
+
+// H3: with the type filter on one type, the page only holds that type's documents.
+// Every other type's card used to read "Nothing has been filed for this document
+// type yet." — a false claim about a licence that IS filed (and an invitation to
+// file a duplicate through its Add button).
+it('hides the other types while a type filter is applied, never claiming they are unfiled', async () => {
+  const ndpsDocument = {
+    ...documents[0],
+    id: 6,
+    title: 'NDPS Licence',
+    reference_number: 'NDPS/KA/2026/4471',
+    document_type: { ...documents[0].document_type, id: 2, key: 'ndps_licence', name: 'NDPS Licence' },
+  };
+  global.fetch = jest.fn(async (input: any) => {
+    const url = typeof input === 'string' ? input : input.url;
+    const all = [documents[0], ndpsDocument];
+    const typeId = new URL(url, 'http://x').searchParams.get('type_id');
+    const page = typeId ? all.filter((d) => String(d.document_type.id) === typeId) : all;
+    const body = url.includes('document-types') ? types
+      : url.includes('notification-settings') ? { lead_days: [60, 30, 7], is_default: true, overrides: [] }
+      : { documents: page, total: page.length, limit: 50, offset: 0, has_more: false };
+    return { ok: true, status: 200, headers: new Headers({ 'content-type': 'application/json' }), json: async () => body, text: async () => JSON.stringify(body), clone() { return this; } } as any;
+  }) as any;
+  renderPage();
+  await screen.findByText('NDPS/KA/2026/4471');
+
+  // The closed filter names its value instead of rendering blank.
+  const filter = screen.getByRole('combobox', { name: 'Document type' });
+  expect(filter).toHaveTextContent('All types');
+
+  // A type with a filed document offers its upload, not a second "Add document".
+  expect(screen.getAllByRole('button', { name: 'Add document' })).toHaveLength(1);
+
+  fireEvent.mouseDown(filter);
+  fireEvent.click(await screen.findByRole('option', { name: 'Pharmacy Licence' }));
+
+  expect(await screen.findByTestId('compliance-document-5')).toBeInTheDocument();
+  expect(screen.queryByText('NDPS/KA/2026/4471')).not.toBeInTheDocument();
+  expect(screen.queryByText('NDPS Licence')).not.toBeInTheDocument();
+  expect(screen.queryByText('Nothing has been filed for this document type yet.')).not.toBeInTheDocument();
+});

@@ -108,8 +108,8 @@ const ComplianceDocuments: React.FC = () => {
     isError: typesError,
   } = useGetComplianceDocumentTypesQuery({ status: statusFilter });
   const {
-    data: documentsPage,
-    isLoading: documentsLoading,
+    currentData: currentDocumentsPage,
+    data: lastDocumentsPage,
     isFetching: documentsFetching,
     isError: documentsError,
   } = useGetComplianceDocumentsQuery({
@@ -117,6 +117,12 @@ const ComplianceDocuments: React.FC = () => {
     type_id: typeFilter || undefined,
     limit,
   });
+  // `data` keeps the PREVIOUS filters' rows while new ones load, which would paint
+  // e.g. every non-matching type as "nothing filed" — so the page renders from
+  // `currentData`. The one exception is "Load more": filters reset the limit, so a
+  // grown limit means the previous page has the same filters and stays on screen.
+  const documentsPage =
+    currentDocumentsPage ?? (limit > COMPLIANCE_PAGE_SIZE ? lastDocumentsPage : undefined);
   // The response is an ENVELOPE: rows plus the unpaged `total` for these filters
   // and a server-derived `has_more`.
   const documents = documentsPage?.documents ?? [];
@@ -150,14 +156,17 @@ const ComplianceDocuments: React.FC = () => {
       else byType.set(document.document_type.id, [document]);
     });
 
-    const ordered: TypeGroup[] = types.map((type) => ({
+    // With a type filter the page only holds that type's documents, so every other
+    // type's card would falsely read "nothing filed" — show the filtered type only.
+    const shownTypes = typeFilter ? types.filter((type) => type.id === typeFilter) : types;
+    const ordered: TypeGroup[] = shownTypes.map((type) => ({
       type,
       documents: byType.get(type.id) ?? [],
     }));
     // A document whose type is not in the filtered type list (e.g. an archived type
     // while viewing active types) must still be reachable — append it by its
     // embedded type subset rather than dropping it.
-    const seen = new Set(types.map((type) => type.id));
+    const seen = new Set(shownTypes.map((type) => type.id));
     documents.forEach((document) => {
       if (seen.has(document.document_type.id)) return;
       seen.add(document.document_type.id);
@@ -167,7 +176,7 @@ const ComplianceDocuments: React.FC = () => {
       });
     });
     return ordered;
-  }, [types, documents]);
+  }, [types, documents, typeFilter]);
 
   const activeTypes = useMemo(() => types.filter((type) => type.status === 'ACTIVE'), [types]);
 
@@ -206,7 +215,7 @@ const ComplianceDocuments: React.FC = () => {
     setCreateOpen(true);
   };
 
-  const isLoading = typesLoading || documentsLoading;
+  const isLoading = typesLoading || (!documentsPage && !documentsError);
   // `has_more` is the server's own answer — never re-derived from the row count.
   // At the hard cap the remainder is only reachable by narrowing the filters.
   const hasMore = documentsPage?.has_more ?? false;
@@ -239,6 +248,10 @@ const ComplianceDocuments: React.FC = () => {
             setLimit(COMPLIANCE_PAGE_SIZE);
           }}
           size="small"
+          // "All types" is the empty value: without displayEmpty the closed select
+          // renders blank for it.
+          SelectProps={{ displayEmpty: true }}
+          InputLabelProps={{ shrink: true }}
           sx={{ ...COMPLIANCE_FIELD_SX, minWidth: '210px' }}
         >
           <MenuItem value="" sx={{ fontFamily: C.FONT, fontSize: '14px' }}>
@@ -352,11 +365,6 @@ const ComplianceDocuments: React.FC = () => {
                 <Typography sx={{ fontSize: '12px', color: '#6B7280', fontFamily: C.FONT }}>
                   {L.HINTS.RENEWAL_MONTHS(type.default_validity_months)}
                 </Typography>
-              )}
-              {type.status === 'ACTIVE' && (
-                <StandardButton variant="secondary" size="small" onClick={() => openCreate(type.id)}>
-                  {L.ACTIONS.ADD_DOCUMENT}
-                </StandardButton>
               )}
             </Box>
 
