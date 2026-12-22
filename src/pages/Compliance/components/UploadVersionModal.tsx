@@ -34,6 +34,15 @@ const labelSx = {
 
 const hintSx = { fontSize: '12px', color: '#6B7280', fontFamily: C.FONT, mt: 0.5 };
 
+// A 413 is either the backend's own JSON `{ error }` (shown as sent) or the API
+// gateway refusing the request before it reaches the app, whose body is not ours
+// to show — that one gets the module's own size message.
+const uploadErrorMessage = (err: unknown): string => {
+  const { status, data } = (err ?? {}) as { status?: unknown; data?: { error?: unknown } | null };
+  if (status !== 413) return extractErrorMessage(err, L.TOAST.UPLOAD_ERROR);
+  return typeof data?.error === 'string' && data.error ? data.error : L.VALIDATION.FILE_TOO_LARGE;
+};
+
 const UploadVersionModal: React.FC<UploadVersionModalProps> = ({
   open,
   documentId,
@@ -106,7 +115,7 @@ const UploadVersionModal: React.FC<UploadVersionModalProps> = ({
       onClose();
     } catch (err: unknown) {
       logError(err, 'ComplianceDocuments.uploadVersion');
-      setError(extractErrorMessage(err, L.TOAST.UPLOAD_ERROR));
+      setError(uploadErrorMessage(err));
     }
   };
 

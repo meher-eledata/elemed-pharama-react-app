@@ -128,6 +128,21 @@ it('opens the upload modal with valid_to marked optional', async () => {
   expect(screen.getByText('Optional — leave blank if this document does not expire.')).toBeInTheDocument();
 });
 
+// API Gateway refuses requests over ~5 MB before the app sees them, so a 20 MB
+// promise was a lie: anything over 4 MB is stopped here, with a clear message.
+it('rejects a file over 4 MB before uploading it', async () => {
+  renderPage();
+  fireEvent.click(await screen.findByText('Upload new version'));
+  expect(await screen.findByText('PDF, JPG or PNG. Maximum 4 MB.')).toBeInTheDocument();
+  const tooBig = new File(['x'], 'scan.pdf', { type: 'application/pdf' });
+  Object.defineProperty(tooBig, 'size', { value: 4 * 1024 * 1024 + 1 });
+  fireEvent.change(screen.getByTestId('compliance-file-input'), { target: { files: [tooBig] } });
+  expect(
+    screen.getByText('This file is larger than 4 MB. Choose a smaller file or a lower-resolution scan.'),
+  ).toBeInTheDocument();
+  expect(screen.getByText('No file chosen')).toBeInTheDocument();
+});
+
 // A pharmacy's catalogue now starts EMPTY, a state this page had never rendered.
 it('points an empty catalogue at setup and cannot start a dead-end create', async () => {
   global.fetch = jest.fn(async (input: any) => {

@@ -65,7 +65,7 @@ export const COMPLIANCE_LABELS = {
     // The single most important piece of copy on the page: valid_to is optional.
     VALID_TO_OPTIONAL: 'Optional — leave blank if this document does not expire.',
     VALID_FROM_REQUIRED: 'Required.',
-    FILE_RULES: 'PDF, JPG or PNG. Maximum 20MB.',
+    FILE_RULES: 'PDF, JPG or PNG. Maximum 4 MB.',
     CURRENT_VERSION: 'This is the version currently in force.',
     HISTORICAL_VERSION: 'Superseded — kept for the record. Dates can still be corrected.',
     NOTHING_FILED: 'No file has been uploaded for this document yet.',
@@ -110,7 +110,7 @@ export const COMPLIANCE_LABELS = {
   },
   VALIDATION: {
     FILE_REQUIRED: 'Choose a PDF, JPG or PNG file to upload.',
-    FILE_TOO_LARGE: 'File too large. Max 20MB.',
+    FILE_TOO_LARGE: 'This file is larger than 4 MB. Choose a smaller file or a lower-resolution scan.',
     FILE_TYPE: 'Unsupported file type. Allowed: PDF, JPG, PNG.',
     VALID_FROM_REQUIRED: 'Valid from is required.',
     VALID_FROM_NOT_CLEARABLE: 'Valid from cannot be cleared — enter a date or cancel.',

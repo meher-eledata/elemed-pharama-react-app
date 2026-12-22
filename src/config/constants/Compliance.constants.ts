@@ -15,8 +15,10 @@ export const COMPLIANCE_CONSTANTS = {
   ACCENT: '#5C17E5',
   // Client-side pre-checks mirroring POST /compliance/documents/:id/versions
   // (the server stays authoritative and checks BOTH mime type and extension).
+  // 4 MB matches the backend's limit, which sits under API Gateway's ~5 MB request
+  // cap (multipart overhead included) — a larger file never reaches the server.
   UPLOAD: {
-    MAX_BYTES: 20 * 1024 * 1024,
+    MAX_BYTES: 4 * 1024 * 1024,
     ACCEPT: '.pdf,.jpg,.jpeg,.png',
     EXTENSIONS: ['pdf', 'jpg', 'jpeg', 'png'],
     MIME_TYPES: ['application/pdf', 'image/jpeg', 'image/png'],
