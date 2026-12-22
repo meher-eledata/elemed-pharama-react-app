@@ -241,4 +241,28 @@ describe('HistoricalData page', () => {
       expect(a.href).not.toMatch(/admin\/historical-files\/\d+\/file/);
     });
   });
+
+  // Every upload route is capped at 4 MB (it used to say 50MB here).
+  it('refuses a file over 4 MB before uploading it', async () => {
+    renderPage();
+    expect(screen.getByText(/Maximum size 4 MB\./)).toBeInTheDocument();
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    const big = new File(['x'], 'ledger.csv', { type: 'text/csv' });
+    Object.defineProperty(big, 'size', { value: 4 * 1024 * 1024 + 1 });
+    fireEvent.change(input, { target: { files: [big] } });
+    expect(await screen.findByText('File too large, max 4 MB.')).toBeInTheDocument();
+    expect(uploadTrigger).not.toHaveBeenCalled();
+  });
+
+  it("shows a gateway 413 as the size limit, not the gateway's body", async () => {
+    uploadTrigger.mockReturnValue({
+      unwrap: jest
+        .fn()
+        .mockRejectedValue({ status: 'PARSING_ERROR', originalStatus: 413, data: '<html>413</html>' }),
+    });
+    renderPage();
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File(['a,b'], 'ledger.csv', { type: 'text/csv' })] } });
+    expect(await screen.findByText('File too large, max 4 MB.')).toBeInTheDocument();
+  });
 });

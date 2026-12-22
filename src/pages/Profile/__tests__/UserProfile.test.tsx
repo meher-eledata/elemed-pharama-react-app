@@ -290,19 +290,34 @@ describe('UserProfile', () => {
       );
     });
 
-    it('rejects a file over 50MB client-side with a friendly error and no mutation call', async () => {
+    it('rejects a file over 4 MB client-side with a friendly error and no mutation call', async () => {
       renderPage();
       fireEvent.click(screen.getByText(L.SECTIONS.DOCUMENTS.UPLOAD));
 
       const input = document.querySelector('input[type="file"]') as HTMLInputElement;
       const bigFile = new File(['x'], 'huge.pdf', { type: 'application/pdf' });
-      Object.defineProperty(bigFile, 'size', { value: 50 * 1024 * 1024 + 1 });
+      Object.defineProperty(bigFile, 'size', { value: 4 * 1024 * 1024 + 1 });
       fireEvent.change(input, { target: { files: [bigFile] } });
 
-      expect(
-        await screen.findByText(L.SECTIONS.DOCUMENTS.FILE_TOO_LARGE)
-      ).toBeInTheDocument();
+      expect(await screen.findByText('File too large, max 4 MB.')).toBeInTheDocument();
       expect(uploadTrigger).not.toHaveBeenCalled();
+    });
+
+    it("explains API Gateway's non-JSON 413 instead of showing its body", async () => {
+      uploadTrigger.mockReturnValue({
+        unwrap: () =>
+          Promise.reject({ status: 'PARSING_ERROR', originalStatus: 413, data: '<html>too long</html>' }),
+      });
+      renderPage();
+      fireEvent.click(screen.getByText(L.SECTIONS.DOCUMENTS.UPLOAD));
+
+      const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+      fireEvent.change(input, {
+        target: { files: [new File(['%PDF'], 'id.pdf', { type: 'application/pdf' })] },
+      });
+
+      expect(await screen.findByText('File too large, max 4 MB.')).toBeInTheDocument();
+      expect(screen.queryByText(/too long/)).not.toBeInTheDocument();
     });
 
     it('rejects an unsupported extension client-side', async () => {

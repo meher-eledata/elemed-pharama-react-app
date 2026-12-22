@@ -10,7 +10,7 @@ import {
 } from '../../../config/constants/Compliance.constants';
 import { COMPLIANCE_LABELS } from '../../../config/label/Compliance.labels';
 import { useUploadComplianceVersionMutation } from '../../../redux/slices/complianceApi';
-import { extractErrorMessage, logError } from '../../../utils/errorUtils';
+import { extractUploadErrorMessage, logError } from '../../../utils/errorUtils';
 import { toApiDate, validateComplianceFile } from '../compliance.utils';
 
 const L = COMPLIANCE_LABELS;
@@ -33,25 +33,6 @@ const labelSx = {
 };
 
 const hintSx = { fontSize: '12px', color: '#6B7280', fontFamily: C.FONT, mt: 0.5 };
-
-// A 413 is either the backend's own JSON `{ error }` (shown as sent) or API
-// Gateway refusing the request before it reaches the app. The gateway's body is
-// NOT JSON, so RTK Query reports it as PARSING_ERROR with `originalStatus: 413`;
-// its text is not ours to show, so it gets the module's own size message.
-const uploadErrorMessage = (err: unknown): string => {
-  const { status, originalStatus, data } = (err ?? {}) as {
-    status?: unknown;
-    originalStatus?: unknown;
-    data?: unknown;
-  };
-  if (status !== 413 && originalStatus !== 413) {
-    return extractErrorMessage(err, L.TOAST.UPLOAD_ERROR);
-  }
-  const backendError = (data as { error?: unknown } | null)?.error;
-  return status === 413 && typeof backendError === 'string' && backendError
-    ? backendError
-    : L.VALIDATION.FILE_TOO_LARGE;
-};
 
 const UploadVersionModal: React.FC<UploadVersionModalProps> = ({
   open,
@@ -125,7 +106,7 @@ const UploadVersionModal: React.FC<UploadVersionModalProps> = ({
       onClose();
     } catch (err: unknown) {
       logError(err, 'ComplianceDocuments.uploadVersion');
-      setError(uploadErrorMessage(err));
+      setError(extractUploadErrorMessage(err, L.TOAST.UPLOAD_ERROR, L.VALIDATION.FILE_TOO_LARGE));
     }
   };
 

@@ -29,7 +29,8 @@ import {
   type UpdateProfileRequest,
   type ProfileDocumentType,
 } from '../../redux/slices/profileApi';
-import { extractErrorMessage, logError } from '../../utils/errorUtils';
+import { extractErrorMessage, extractUploadErrorMessage, logError } from '../../utils/errorUtils';
+import { UPLOAD_MAX_BYTES } from '../../config/constants/Upload.constants';
 import { USER_PROFILE_LABELS } from '../../config/label/UserProfile.labels';
 import { getRoleLabel } from '../../config/label/Users.labels';
 import { getInitials } from '../../config/helpers/initials';
@@ -186,10 +187,9 @@ const toFormState = (profile: Profile): EditFormState => ({
 });
 
 // Client-side pre-checks mirroring POST /api/profile/documents (server stays
-// authoritative): PNG/JPEG/PDF, max 50MB.
+// authoritative): PNG/JPEG/PDF, within the app-wide upload limit.
 const ALLOWED_DOC_EXTENSIONS = ['png', 'jpg', 'jpeg', 'pdf'];
 const DOC_ACCEPT = '.png,.jpg,.jpeg,.pdf';
-const MAX_DOC_BYTES = 50 * 1024 * 1024;
 
 const DOC_TYPES: Array<{ type: ProfileDocumentType; label: string }> = [
   { type: 'id_document', label: L.SECTIONS.DOCUMENTS.ID_DOCUMENT },
@@ -322,7 +322,7 @@ const UserProfile: React.FC = () => {
       });
       return;
     }
-    if (file.size > MAX_DOC_BYTES) {
+    if (file.size > UPLOAD_MAX_BYTES) {
       setSnackbar({
         open: true,
         message: L.SECTIONS.DOCUMENTS.FILE_TOO_LARGE,
@@ -345,7 +345,7 @@ const UserProfile: React.FC = () => {
       logError(error, 'UserProfile.uploadDocuments');
       setSnackbar({
         open: true,
-        message: extractErrorMessage(error, L.SECTIONS.DOCUMENTS.UPLOAD_ERROR),
+        message: extractUploadErrorMessage(error, L.SECTIONS.DOCUMENTS.UPLOAD_ERROR),
         severity: 'error',
       });
     } finally {

@@ -128,8 +128,8 @@ it('opens the upload modal with valid_to marked optional', async () => {
   expect(screen.getByText('Optional — leave blank if this document does not expire.')).toBeInTheDocument();
 });
 
-// API Gateway refuses requests over ~5 MB before the app sees them, so a 20 MB
-// promise was a lie: anything over 4 MB is stopped here, with a clear message.
+// Lambda's 6 MB payload limit (after base64) means about 4.4 MB of file can ever
+// arrive, so a 20 MB promise was a lie: anything over 4 MB is stopped here.
 it('rejects a file over 4 MB before uploading it', async () => {
   renderPage();
   fireEvent.click(await screen.findByText('Upload new version'));

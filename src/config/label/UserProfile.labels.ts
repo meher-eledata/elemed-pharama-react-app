@@ -1,3 +1,6 @@
+import { UPLOAD_LABELS } from './Upload.labels';
+import { UPLOAD_MAX_MB } from '../constants/Upload.constants';
+
 export const USER_PROFILE_LABELS = {
   PAGE_TITLE: 'User Profile',
   DASH: '—',
@@ -49,7 +52,7 @@ export const USER_PROFILE_LABELS = {
     },
     DOCUMENTS: {
       TITLE: 'Documents',
-      ALLOWED_HINT: 'PNG, JPEG or PDF. Max 50MB.',
+      ALLOWED_HINT: `PNG, JPEG or PDF. Max ${UPLOAD_MAX_MB} MB.`,
       ID_DOCUMENT: 'Identity document',
       PHARMACIST_CERTIFICATE: 'Pharmacist certificate',
       NOT_UPLOADED: 'Not uploaded',
@@ -60,7 +63,7 @@ export const USER_PROFILE_LABELS = {
       UPLOAD_SUCCESS: 'Document uploaded successfully.',
       UPLOAD_ERROR: 'Failed to upload the document. Please try again.',
       DOWNLOAD_ERROR: 'Failed to download the document. Please try again.',
-      FILE_TOO_LARGE: 'File is too large. Maximum size is 50MB.',
+      FILE_TOO_LARGE: UPLOAD_LABELS.FILE_TOO_LARGE,
       UNSUPPORTED_TYPE: 'Unsupported file type. Allowed: PNG, JPEG, PDF.',
     },
     RECENT_ACTIVITY: {

@@ -1,4 +1,10 @@
-import { extractErrorMessage, logError, duplicateDocumentNumberMessage } from '../errorUtils';
+import {
+  extractErrorMessage,
+  extractUploadErrorMessage,
+  isPayloadTooLarge,
+  logError,
+  duplicateDocumentNumberMessage,
+} from '../errorUtils';
 
 // NOTE: In this jest setup `import.meta.env` is rewritten to `process.env`
 // by jest.preprocessor.cjs, so `import.meta.env.PROD` reads `process.env.PROD`.
@@ -197,5 +203,51 @@ describe('errorUtils', () => {
       expect(duplicateDocumentNumberMessage(dup('duplicate_invoice_number', 'x'))).toBeNull();
       expect(duplicateDocumentNumberMessage(dup('DUPLICATE_INVOICE_NUMBER_V2', 'x'))).toBeNull();
     });
+  });
+});
+
+// Every upload route is capped at 4 MB. A 413 comes from one of two places and
+// both must read as "file too large", never as raw gateway output.
+describe('extractUploadErrorMessage', () => {
+  const backend413 = { status: 413, data: { error: 'File too large. Max 4MB.' } };
+  // API Gateway's own 413 is not JSON, so RTK Query cannot parse it.
+  const gatewayParsing413 = {
+    status: 'PARSING_ERROR',
+    originalStatus: 413,
+    data: '<html>HTTP content length exceeded</html>',
+    error: 'SyntaxError: Unexpected token <',
+  };
+  const gatewayJson413 = { status: 413, data: { message: 'Request Too Long' } };
+
+  it('recognises a 413 from the backend and from the gateway', () => {
+    expect(isPayloadTooLarge(backend413)).toBe(true);
+    expect(isPayloadTooLarge(gatewayParsing413)).toBe(true);
+    expect(isPayloadTooLarge({ status: 400, data: { error: 'x' } })).toBe(false);
+    expect(isPayloadTooLarge(null)).toBe(false);
+  });
+
+  it("shows the backend's own 413 message as sent", () => {
+    expect(extractUploadErrorMessage(backend413, 'Upload failed.')).toBe('File too large. Max 4MB.');
+  });
+
+  it("replaces a gateway 413's body with the shared size message", () => {
+    expect(extractUploadErrorMessage(gatewayParsing413, 'Upload failed.')).toBe(
+      'File too large, max 4 MB.',
+    );
+    expect(extractUploadErrorMessage(gatewayJson413, 'Upload failed.')).toBe(
+      'File too large, max 4 MB.',
+    );
+    expect(extractUploadErrorMessage(gatewayParsing413, 'Upload failed.', 'Too big.')).toBe(
+      'Too big.',
+    );
+  });
+
+  it('defers to extractErrorMessage for every other error', () => {
+    expect(
+      extractUploadErrorMessage({ status: 400, data: { error: 'Unsupported file type.' } }, 'Upload failed.'),
+    ).toBe('Unsupported file type.');
+    expect(extractUploadErrorMessage({ status: 500 }, 'Upload failed.')).toBe(
+      extractErrorMessage({ status: 500 }, 'Upload failed.'),
+    );
   });
 });
