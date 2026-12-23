@@ -57,6 +57,7 @@ import {
   canAddToCart,
   createCartItem,
   getInitialFormState,
+  expiryCalendarDay,
 } from "./SalesPage.utils";
 
 // Import Table Columns
@@ -1203,7 +1204,7 @@ export default function SalePage() {
         message={
           pendingExpiredItem
             ? `Batch ${pendingExpiredItem.batchNumber} expired on ` +
-              `${dayjs(pendingExpiredItem.expiryDate).format('DD MMM YYYY')}. ` +
+              `${dayjs(expiryCalendarDay(pendingExpiredItem.expiryDate) ?? pendingExpiredItem.expiryDate).format('DD MMM YYYY')}. ` +
               `Add it to the invoice anyway?`
             : ''
         }

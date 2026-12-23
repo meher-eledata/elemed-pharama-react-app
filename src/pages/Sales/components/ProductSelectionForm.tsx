@@ -26,8 +26,11 @@ import dayjs from 'dayjs';
 // Field labels: 15px/600 ink, 6px above the field.
 const labelSx = { display: 'block', mb: '6px', fontSize: '15px', fontWeight: 600, lineHeight: 1.5, color: c.ink };
 
-// Disabled fields keep the brand look with slate text.
-const disabledTextSx = { '& .Mui-disabled': { color: c.slate, WebkitTextFillColor: c.slate } };
+// Disabled fields keep the brand look (iris-200 outline) with slate text.
+const disabledTextSx = {
+  '& .Mui-disabled': { color: c.slate, WebkitTextFillColor: c.slate },
+  '& .MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline': { borderColor: c.iris200 },
+};
 
 // The 48px search fields (Find product, Discount Authorized by): a 22px iris
 // search icon at the left and the popup toggle as a 40px iris-50 square inside
@@ -654,7 +657,7 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
               noOptionsText="No doctors found"
               popupIcon={popupToggleIcon}
               slotProps={{ popper: { sx: searchPopperSx } }}
-              sx={{ width: '240px', ...searchFieldSx }}
+              sx={{ width: '264px', ...searchFieldSx }}
               renderInput={(params) => (
                 <TextField
                   {...params}
