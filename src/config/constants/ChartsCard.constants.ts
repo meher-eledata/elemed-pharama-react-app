@@ -21,11 +21,12 @@ export const DASHBOARD_CONSTANTS = {
 export const CHART_CARD_BRAND = {
   CARD: { borderRadius: "16px", overflow: "hidden", display: "flex", flexDirection: "column" },
   CHART_PADDING: "18px 14px 10px",
-  // Plot inset close to the mockup's 400 x 162 chart: y labels end 8px left of
-  // the plot, x labels 24px under it. The top and right margins are the room
-  // x-charts needs to show the top y label and the last date in full.
+  // The mockup's 400 x 164 chart (drawn ~395px wide, so ~162px tall): plot
+  // from 52 to 396 and 14 to 134, y labels end 8px left of the plot, x labels
+  // 24px under it. The first and last dates are anchored to the plot's ends
+  // (see ChartsCard), so the grid can run to within 4px of the card padding.
   HEIGHT: 162,
-  MARGIN: { top: 18, right: 22, bottom: 0, left: 12 },
+  MARGIN: { top: 14, right: 4, bottom: 0, left: 12 },
   Y_AXIS_WIDTH: 40,
   X_AXIS_HEIGHT: 30,
   // Puts the x labels ~24px under the plot (the tick itself is hidden by CSS).
@@ -34,8 +35,14 @@ export const CHART_CARD_BRAND = {
   AREA_OPACITY: 0.6,
   GRID_COLOR: brandColors.line,
   GRID_WIDTH: 1,
-  X_TICK: { fill: brandColors.slate, fontSize: 11.5, fontWeight: 400 },
-  Y_TICK: { fill: brandColors.slate, fontSize: 11.5, fontWeight: 400 },
+  // The textAnchor values only steer x-charts' label shortening, which would
+  // otherwise blank the last date and the top value at these tight margins
+  // ('end' lets an x label run back to the chart's left edge, 'start' lets a y
+  // label run down to its bottom). ChartsCard's CSS sets the drawn anchors:
+  // dates centred with the first and last flush to the plot's ends, values
+  // right-aligned to the axis.
+  X_TICK: { fill: brandColors.slate, fontSize: 11.5, fontWeight: 400, textAnchor: "end" as const },
+  Y_TICK: { fill: brandColors.slate, fontSize: 11.5, fontWeight: 400, textAnchor: "start" as const },
   FOOTER: {
     backgroundColor: brandColors.iris100,
     padding: "14px 20px 12px",

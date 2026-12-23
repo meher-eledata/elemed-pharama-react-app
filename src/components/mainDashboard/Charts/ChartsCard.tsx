@@ -145,8 +145,16 @@ const ChartCard: React.FC<ChartCardProps> = ({
                 shapeRendering: 'crispEdges' 
               },
               '.MuiChartsGrid-root': { zIndex: 2 },
+              ...(brand && {
+                '.MuiChartsAxis-left .MuiChartsAxis-tickLabel': { textAnchor: 'end' },
+                '.MuiChartsAxis-bottom .MuiChartsAxis-tickLabel': { textAnchor: 'middle' },
+                '.MuiChartsAxis-bottom .MuiChartsAxis-tickContainer:first-of-type .MuiChartsAxis-tickLabel': { textAnchor: 'start' },
+                '.MuiChartsAxis-bottom .MuiChartsAxis-tickContainer:last-of-type .MuiChartsAxis-tickLabel': { textAnchor: 'end' },
+              }),
+              // Brand: a flat iris-200 area. x-charts brightens a gradient-less area
+              // (filter: brightness(120%)), which washed it out to near white.
               '.MuiAreaElement-root': brand
-                ? { fill: colors.area, fillOpacity: CHART_CARD_BRAND.AREA_OPACITY }
+                ? { fill: colors.area, fillOpacity: CHART_CARD_BRAND.AREA_OPACITY, filter: 'none' }
                 : { fillOpacity: 0.6, mixBlendMode: 'normal' },
               '.MuiLineElement-root': brand
                 ? { strokeWidth: CHART_CARD_BRAND.LINE_WIDTH, strokeLinejoin: 'round', strokeLinecap: 'round' }
