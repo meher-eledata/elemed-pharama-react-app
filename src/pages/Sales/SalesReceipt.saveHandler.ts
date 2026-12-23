@@ -22,17 +22,12 @@ const formatStockErrorMessage = (errorMessage: string): string => {
     const batchMatch = errorMessage.match(batchPattern);
 
     if (productIdMatch && batchMatch) {
-      return `⚠️ Insufficient stock: The selected batch "${batchMatch[1]}" for this product is not available. Please select a different batch or reduce the quantity.`;
+      return `Insufficient stock: The selected batch "${batchMatch[1]}" for this product is not available. Please select a different batch or reduce the quantity.`;
     } else if (productIdMatch) {
-      return `⚠️ Insufficient stock: This product is not available in the selected quantity. Please reduce the quantity or select a different batch.`;
+      return `Insufficient stock: This product is not available in the selected quantity. Please reduce the quantity or select a different batch.`;
     } else {
-      return `⚠️ Insufficient stock: The selected product/batch is not available. Please select a different batch or reduce the quantity.`;
+      return `Insufficient stock: The selected product/batch is not available. Please select a different batch or reduce the quantity.`;
     }
-  }
-
-  // Check for other stock-related errors
-  if (/insufficient|not available|out of stock|stock.*not found/i.test(errorMessage)) {
-    return `⚠️ ${errorMessage}`;
   }
 
   return errorMessage;

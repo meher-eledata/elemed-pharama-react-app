@@ -97,7 +97,7 @@ const formatStockErrorMessage = (errorMessage: string): string => {
   if (maxQtyMatch) {
     const batchName = maxQtyMatch[1] || 'selected batch';
     const maxQty = maxQtyMatch[2] || '0';
-    return `⚠️ Insufficient stock: The maximum available quantity for batch "${batchName}" is ${maxQty}. Please reduce the quantity or select a different batch.`;
+    return `Insufficient stock: The maximum available quantity for batch "${batchName}" is ${maxQty}. Please reduce the quantity or select a different batch.`;
   }
 
   // Check for "No stock found" patterns
@@ -110,11 +110,11 @@ const formatStockErrorMessage = (errorMessage: string): string => {
     const batchMatch = errorMessage.match(batchPattern);
 
     if (productIdMatch && batchMatch) {
-      return `⚠️ Insufficient stock: The selected batch "${batchMatch[1]}" for this product is not available. Please select a different batch or reduce the quantity.`;
+      return `Insufficient stock: The selected batch "${batchMatch[1]}" for this product is not available. Please select a different batch or reduce the quantity.`;
     } else if (productIdMatch) {
-      return `⚠️ Insufficient stock: This product is not available in the selected quantity. Please reduce the quantity or select a different batch.`;
+      return `Insufficient stock: This product is not available in the selected quantity. Please reduce the quantity or select a different batch.`;
     } else {
-      return `⚠️ Insufficient stock: The selected product/batch is not available. Please select a different batch or reduce the quantity.`;
+      return `Insufficient stock: The selected product/batch is not available. Please select a different batch or reduce the quantity.`;
     }
   }
 
@@ -127,7 +127,7 @@ const formatStockErrorMessage = (errorMessage: string): string => {
     const batchName = insufficientMatch1[1].trim();
     const available = insufficientMatch1[2];
     const requested = insufficientMatch1[3];
-    return `⚠️ Insufficient stock: Batch "${batchName}" has only ${available} unit${available !== '1' ? 's' : ''} available, but ${requested} unit${requested !== '1' ? 's' : ''} ${requested === '1' ? 'is' : 'are'} requested. Please reduce the quantity or select a different batch.`;
+    return `Insufficient stock: Batch "${batchName}" has only ${available} unit${available !== '1' ? 's' : ''} available, but ${requested} unit${requested !== '1' ? 's' : ''} ${requested === '1' ? 'is' : 'are'} requested. Please reduce the quantity or select a different batch.`;
   }
 
   // Check for alternative pattern: "insufficient stock in batch X for product_id Y. have Z, need W"
@@ -138,12 +138,7 @@ const formatStockErrorMessage = (errorMessage: string): string => {
     const batchName = insufficientMatch2[1];
     const available = insufficientMatch2[3];
     const requested = insufficientMatch2[4];
-    return `⚠️ Insufficient stock: Batch "${batchName}" has only ${available} unit${available !== '1' ? 's' : ''} available, but ${requested} unit${requested !== '1' ? 's' : ''} ${requested === '1' ? 'is' : 'are'} requested. Please reduce the quantity or select a different batch.`;
-  }
-
-  // Check for other stock-related errors
-  if (/insufficient|not available|out of stock|stock.*not found|maximum available/i.test(errorMessage)) {
-    return `⚠️ ${errorMessage}`;
+    return `Insufficient stock: Batch "${batchName}" has only ${available} unit${available !== '1' ? 's' : ''} available, but ${requested} unit${requested !== '1' ? 's' : ''} ${requested === '1' ? 'is' : 'are'} requested. Please reduce the quantity or select a different batch.`;
   }
 
   return errorMessage;

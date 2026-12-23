@@ -32,14 +32,10 @@ export const BulkActionsContainer = styled(Box)({
   gap: '12px',
 });
 
-// Container for validation error
+// Validation error: in flow below the product card, under Add to Cart.
 export const ValidationErrorContainer = styled(Box)({
-  position: 'absolute',
-  top: '100%',
-  right: 0,
-  marginTop: '4px',
+  marginTop: '8px',
   paddingRight: '24px',
-  zIndex: 1000,
   display: 'flex',
   justifyContent: 'flex-end',
 });

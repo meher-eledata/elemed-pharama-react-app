@@ -111,6 +111,10 @@ export const ExpiredIcon = icon('ExpiredIcon', <>
   {calendar}
   <path d="M8 3v4M16 3v4M3.5 9.5h17M9.7 12.7l4.6 4.6M14.3 12.7l-4.6 4.6" />
 </>);
+export const AlertIcon = icon('AlertIcon', <>
+  <path className={F} d="M12 3.8L21 19.5H3z" />
+  <path d="M12 10v4.2M12 17h.01" />
+</>);
 export const ReturnsIcon = icon('ReturnsIcon',
   <path className={F} d="M8.5 4L3.5 9l5 5v-3.2h6a3.2 3.2 0 0 1 0 6.4H8V20h6.5a6.5 6.5 0 0 0 0-13h-6z" />,
 );
