@@ -242,8 +242,9 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
   return (
     <ProductSelectionContainer>
       <FormFieldsContainer>
-        {/* Find Product */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', flex: '1 1 360px', minWidth: 240 }}>
+        {/* Find Product: takes the row's spare width ahead of the Discount group
+            (which only grows to fill a row it wraps onto alone). */}
+        <Box sx={{ display: 'flex', flexDirection: 'column', flex: '1000 1 360px', minWidth: 240 }}>
           <Typography component="label" htmlFor="sale-find-product" variant="body2" sx={labelSx}>
             {SALES_PAGE_LABELS.FIND_PRODUCT_LABEL}
           </Typography>
