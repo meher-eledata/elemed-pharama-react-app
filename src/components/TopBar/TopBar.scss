@@ -93,7 +93,10 @@ button.user-profile {
 }
 
 @media (max-width: 768px) {
+    // Mobile keeps the old 50px bar (desktop-only restyle for now).
     .topbar-container {
+        min-height: 0;
+        height: 50px;
         padding: 0 15px;
     }
 

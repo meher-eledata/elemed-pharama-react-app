@@ -37,7 +37,7 @@ const renderAt = (url: string) =>
 describe('DashboardLayout gutters and bleed', () => {
   it('keeps the page gutters in main for an ordinary page', () => {
     renderAt('/plain');
-    expect(screen.getByRole('main')).toHaveStyle({ paddingTop: '20px' });
+    expect(screen.getByRole('main')).toHaveStyle({ marginTop: '20px' });
     expect(screen.getByRole('main')).not.toHaveStyle({ backgroundColor: brandColors.surface });
   });
 
@@ -46,9 +46,10 @@ describe('DashboardLayout gutters and bleed', () => {
     const main = screen.getByRole('main');
     expect(screen.getByRole('heading', { level: 1, name: 'Welcome A B' })).toBeInTheDocument();
     expect(main).toHaveStyle({ padding: '0px', backgroundColor: brandColors.surface });
+    expect(main).not.toHaveStyle({ marginTop: '20px' });
 
     act(() => goTo('/plain'));
     expect(screen.getByText('Plain page')).toBeInTheDocument();
-    expect(screen.getByRole('main')).toHaveStyle({ paddingTop: '20px' });
+    expect(screen.getByRole('main')).toHaveStyle({ marginTop: '20px' });
   });
 });

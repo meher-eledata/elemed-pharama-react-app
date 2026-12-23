@@ -147,8 +147,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
           width: open ? brandRail.expanded : brandRail.collapsed,
           minWidth: open ? brandRail.expanded : brandRail.collapsed,
           maxWidth: open ? brandRail.expanded : brandRail.collapsed,
-          overflow: 'hidden',
+          // Scrolls (without a visible bar) when the items outgrow a short
+          // viewport, e.g. the ten admin items at 720px.
           overflowX: 'hidden',
+          overflowY: 'auto',
+          '&::-webkit-scrollbar': { display: 'none' },
+          scrollbarWidth: 'none',
+          msOverflowStyle: 'none',
           flexShrink: 0,
           backgroundColor: c.iris300,
           boxSizing: 'border-box',

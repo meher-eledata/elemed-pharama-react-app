@@ -70,17 +70,17 @@ export const DashboardLayout = () => {
           flexGrow={1} 
           sx={{
             // All page gutters live here (left includes the old 0.5rem column
-            // inset; top is the old top-bar bottom margin).
+            // inset). The top gutter is a margin, as the old top-bar bottom
+            // margin was, so it stays put while main scrolls.
             ...(bleed
               ? { padding: 0, backgroundColor: brandColors.surface }
               : {
-                  paddingTop: '20px',
+                  marginTop: '20px',
                   paddingLeft: { xs: '1rem', sm: '1.5rem', md: '2rem' },
                   paddingRight: { xs: '0.5rem', sm: '1rem', md: '1.5rem' },
-                  '@media (max-width: 768px)': { paddingTop: '15px' },
+                  '@media (max-width: 768px)': { marginTop: '15px' },
                 }),
             overflow: 'auto',
-            marginTop: 0,
             width: '100%',
             maxWidth: '100%',
             contain: 'layout style',
