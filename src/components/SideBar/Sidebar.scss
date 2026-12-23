@@ -1,17 +1,5 @@
-// Colours and item states live in SideBar.tsx (Elemed brand tokens).
+// Layout, colours and item states live in SideBar.tsx (Elemed brand tokens).
 .sidebar {
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  overflow: hidden;
-  box-sizing: border-box;
-  padding-top: 14px;
-
-  pointer-events: auto;
-  transition: width 0.08s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.08s cubic-bezier(0.4, 0, 0.2, 1), max-width 0.08s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: width;
-
   @media (max-width: 768px) {
     position: fixed;
     z-index: 1000;

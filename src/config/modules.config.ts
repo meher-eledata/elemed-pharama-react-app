@@ -1,25 +1,16 @@
-import React from 'react';
-import StorageIcon from '@mui/icons-material/Storage';
-import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
-import DollarIcon from '../assets/Dollor.svg';
-import BoxIcon from '../assets/Box.svg';
-import MailIcon from '../assets/Mail.svg';
+import { BrandIcon, ComplianceIcon, MasterIcon, ReceiptIcon, ReceiveIcon, StockIcon } from '../components/icons/brand';
 
 // Client-side module registry. Mirrors the backend `config/modules.js`.
 // An org enables a subset of these; the UI is gated by `state.org.activeModules`.
 export type ModuleKey = 'pharmacy' | 'compliance' | 'inpatient';
 
-// Shape compatible with SideBar.tsx's local `SidebarItem` interface so module
-// items can be rendered by the existing sidebar without any mapping.
+// A side rail entry (SideBar.tsx renders these as they are). `icon` is drawn
+// in ink at rest and in its iris two-tone on the current page.
 export interface SidebarItem {
   id: string;
-  icon: string | React.ReactNode;
-  iconWidth: string;
-  iconHeight: string;
-  marginTop: string;
+  icon: BrandIcon;
   label: string;
   route?: string;
-  isComponent?: boolean;
 }
 
 export interface ModuleDefinition {
@@ -34,12 +25,11 @@ export const MODULES: Record<ModuleKey, ModuleDefinition> = {
     key: 'pharmacy',
     label: 'Pharmacy',
     description: 'Pharmacy management: sales, inventory, order receive and master data.',
-    // Exact non-Home baseItems from SideBar.tsx so the rendered sidebar is pixel-identical.
     sidebarItems: [
-      { id: 'dollar', icon: DollarIcon, label: 'Sales', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/sales' },
-      { id: 'box', icon: BoxIcon, label: 'Inventory', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/inventory' },
-      { id: 'mail', icon: MailIcon, label: 'Receive Stock', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/receive' },
-      { id: 'master', icon: React.createElement(StorageIcon, { sx: { fontSize: 24 } }), label: 'Master', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/master', isComponent: true },
+      { id: 'dollar', icon: ReceiptIcon, label: 'Sales', route: '/sales' },
+      { id: 'box', icon: StockIcon, label: 'Inventory', route: '/inventory' },
+      { id: 'mail', icon: ReceiveIcon, label: 'Receive Stock', route: '/receive' },
+      { id: 'master', icon: MasterIcon, label: 'Master', route: '/master' },
     ],
   },
   // Mirrors backend config/modules.js — `compliance` is in DEFAULT_MODULES, so
@@ -49,7 +39,7 @@ export const MODULES: Record<ModuleKey, ModuleDefinition> = {
     label: 'Compliance',
     description: 'Licences, renewals and expiry reminders',
     sidebarItems: [
-      { id: 'compliance', icon: React.createElement(VerifiedUserOutlinedIcon, { sx: { fontSize: 24 } }), label: 'Compliance', iconWidth: '24px', iconHeight: '24px', marginTop: '5px', route: '/compliance', isComponent: true },
+      { id: 'compliance', icon: ComplianceIcon, label: 'Compliance', route: '/compliance' },
     ],
   },
   inpatient: {
