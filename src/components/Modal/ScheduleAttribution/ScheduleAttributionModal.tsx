@@ -13,6 +13,8 @@ import CloseIcon from '@mui/icons-material/Close';
 import { StandardButton } from '../../Common';
 import { PRODUCT_SCHEDULE_OPTIONS } from '../../../config/constants/product.constants';
 import { SCHEDULE_ATTRIBUTION_MODAL_LABELS } from '../../../config/label/ScheduleAttributionModal.labels';
+import { useBrandUi } from '../../../theme/brandAppTheme';
+import { brandColors as c, brandFontFamily, brandShadow, brandType } from '../../../theme/brandTokens';
 
 interface ScheduleAttributionModalProps {
   open: boolean;
@@ -38,6 +40,17 @@ const modalStyle = {
   fontFamily: "'Lexend', sans-serif",
 };
 
+// Elemed brand look, used only inside BrandAppScope (useBrandUi).
+const brandModalStyle = {
+  ...modalStyle,
+  bgcolor: c.white,
+  borderRadius: '16px',
+  borderColor: c.line,
+  boxShadow: brandShadow.card,
+  fontFamily: brandFontFamily,
+  color: c.ink,
+};
+
 const L = SCHEDULE_ATTRIBUTION_MODAL_LABELS;
 
 // One-time attribution popup: shown when a product with schedule NULL (never
@@ -52,6 +65,8 @@ const ScheduleAttributionModal: React.FC<ScheduleAttributionModalProps> = ({
   onCancel,
 }) => {
   const [choice, setChoice] = useState('');
+  const brand = useBrandUi();
+  const buttonSize = brand ? 'large' : 'medium';
 
   useEffect(() => {
     if (open) setChoice('');
@@ -59,21 +74,30 @@ const ScheduleAttributionModal: React.FC<ScheduleAttributionModalProps> = ({
 
   return (
     <Modal open={open} onClose={onCancel}>
-      <Box sx={modalStyle}>
+      <Box sx={brand ? brandModalStyle : modalStyle}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-          <Typography sx={{ fontWeight: 700, fontSize: '18px', color: '#1A212B' }}>
+          <Typography sx={brand ? { ...brandType.h3, fontFamily: brandFontFamily, color: c.ink } : { fontWeight: 700, fontSize: '18px', color: '#1A212B' }}>
             {L.TITLE}
           </Typography>
-          <IconButton onClick={onCancel} size="small" aria-label="close">
+          <IconButton
+            onClick={onCancel}
+            size="small"
+            aria-label="close"
+            sx={brand ? {
+              color: c.slate,
+              '&:hover': { backgroundColor: c.iris50, color: c.ink },
+              '&.Mui-focusVisible': { outline: `3px solid ${c.iris700}`, outlineOffset: '2px' },
+            } : undefined}
+          >
             <CloseIcon />
           </IconButton>
         </Box>
 
-        <Typography sx={{ fontSize: '14px', color: '#6B7280', mb: 2 }}>
+        <Typography sx={brand ? { fontSize: '15px', fontFamily: brandFontFamily, color: c.slate, mb: 2 } : { fontSize: '14px', color: '#6B7280', mb: 2 }}>
           {L.DESCRIPTION.replace('{product}', productName)}
         </Typography>
 
-        <FormControl fullWidth size="small" sx={{ mb: 3 }}>
+        <FormControl fullWidth size={brand ? 'medium' : 'small'} sx={{ mb: 3 }}>
           <InputLabel id="schedule-attribution-label">{L.FIELD_LABEL}</InputLabel>
           <Select
             labelId="schedule-attribution-label"
@@ -90,12 +114,12 @@ const ScheduleAttributionModal: React.FC<ScheduleAttributionModalProps> = ({
         </FormControl>
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1.5 }}>
-          <StandardButton variant="secondary" size="medium" onClick={onCancel} disabled={saving}>
+          <StandardButton variant="secondary" size={buttonSize} onClick={onCancel} disabled={saving}>
             {L.CANCEL_BUTTON}
           </StandardButton>
           <StandardButton
             variant="primary"
-            size="medium"
+            size={buttonSize}
             onClick={() => choice && onSelect(choice)}
             disabled={!choice || saving}
           >
