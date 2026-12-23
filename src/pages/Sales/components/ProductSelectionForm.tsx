@@ -324,18 +324,27 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
                             '.MuiOutlinedInput-root:hover &': {
                               opacity: 1,
                             },
-                            '.MuiOutlinedInput-root.Mui-focused &': {
+                            // Shown while the field or the button itself has focus,
+                            // so a keyboard user tabbing onto it can see it.
+                            '.MuiOutlinedInput-root:focus-within &': {
                               opacity: 1,
                             },
                           }}
                         >
                           <IconButton
                             size="small"
+                            aria-label={SALES_PAGE_LABELS.CLEAR_PRODUCT_LABEL}
+                            disableFocusRipple
                             onClick={(e) => {
                               e.stopPropagation();
                               onClearProduct();
                             }}
-                            sx={{ padding: '4px', color: c.slate, '&:hover': { backgroundColor: c.iris50, color: c.ink } }}
+                            sx={{
+                              padding: '4px',
+                              color: c.slate,
+                              '&:hover': { backgroundColor: c.iris50, color: c.ink },
+                              '&.Mui-focusVisible': { outline: `2px solid ${c.iris700}`, outlineOffset: '0px', color: c.ink },
+                            }}
                           >
                             <CloseIcon fontSize="small" />
                           </IconButton>
@@ -381,6 +390,8 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
               sx={{
                 width: '64px',
                 '& .MuiInput-root': { height: '46px' },
+                // Inset iris-700 ring, as on the stepper buttons either side.
+                '& .MuiInput-root.Mui-focused': { outline: `3px solid ${c.iris700}`, outlineOffset: '-3px' },
                 '& .MuiInput-input': {
                   textAlign: 'center',
                   padding: 0,

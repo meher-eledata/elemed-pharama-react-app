@@ -36,6 +36,9 @@ export const SALES_PAGE_LABELS = {
   NEAR_EXPIRY_STATUS: "Near expiry",
   EXPIRED_STATUS: "Expired",
 
+  // Find product clear button
+  CLEAR_PRODUCT_LABEL: "Clear product",
+
   // Quantity stepper
   DECREASE_QTY_LABEL: "Decrease quantity",
   INCREASE_QTY_LABEL: "Increase quantity",
