@@ -73,6 +73,19 @@ describe('sale cart columns', () => {
       border: `1px solid ${brandColors.apricot400}`,
       borderRadius: '99px',
     });
+    expect(pill).toHaveTextContent('(Near expiry)');
+  });
+
+  it('wraps an expired date in the danger pill, with the status spoken', () => {
+    cell('expiry', item({ expiry: `${localDay(-1)}T00:00:00.000Z` }));
+    const [y, m, d] = localDay(-1).split('-');
+    const pill = screen.getByText(`${d}/${m}/${y}`);
+    expect(pill).toHaveStyle({
+      backgroundColor: brandColors.danger50,
+      border: `1px solid ${brandColors.danger700}`,
+      color: brandColors.danger700,
+    });
+    expect(pill).toHaveTextContent('(Expired)');
   });
 
   it('leaves a far expiry unmarked', () => {

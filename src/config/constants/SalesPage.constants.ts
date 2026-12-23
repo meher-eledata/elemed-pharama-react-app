@@ -30,20 +30,13 @@ export const SALES_PAGE_CONSTANTS = {
 
   // Field Widths
   AUTOCOMPLETE_WIDTH: 300,
-  QUANTITY_FIELD_WIDTH: 60,
   DISCOUNT_FIELD_WIDTH: 100,
   TYPE_DROPDOWN_MIN_WIDTH: 180,
 
   // A cart line's expiry gets the near-expiry pill within this many calendar
-  // days (already-expired lines too). Same horizon as the dashboard Near Expiry
-  // card and the inventory tab (backend getNearExpiryAlerts: <= 90 days).
+  // days; past expiry it gets the expired pill. Same horizon as the dashboard
+  // Near Expiry card and the inventory tab (backend getNearExpiryAlerts: <= 90 days).
   NEAR_EXPIRY_DAYS: 90,
-
-  // Styling
-  PRIMARY_COLOR: '#5C17E5',
-  PRIMARY_HOVER_COLOR: '#4A12C7',
-  GRAY_TEXT_COLOR: '#728197',
-  BORDER_RADIUS: '0.5rem', // 8px = 0.5rem
 
   // Default Product Structure
   DEFAULT_PRODUCT_STRUCTURE: {

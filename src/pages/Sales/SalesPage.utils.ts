@@ -248,8 +248,14 @@ export const daysUntilExpiry = (expiry: string | undefined, today: Date = new Da
   return Math.round((expiryDay.getTime() - startOfToday.getTime()) / 86_400_000);
 };
 
-/** True when a cart line's expiry is within the near-expiry horizon or already past. */
-export const isNearExpiry = (expiry: string | undefined, today?: Date): boolean => {
+/**
+ * A cart line's expiry status, split as the backend's EXPIRED / NEAR_EXPIRY:
+ * 'expired' before today, 'near' from today up to the near-expiry horizon,
+ * otherwise null (also for a missing or unparseable expiry).
+ */
+export const expiryStatus = (expiry: string | undefined, today?: Date): 'expired' | 'near' | null => {
   const days = daysUntilExpiry(expiry, today);
-  return days !== null && days <= SALES_PAGE_CONSTANTS.NEAR_EXPIRY_DAYS;
+  if (days === null) return null;
+  if (days < 0) return 'expired';
+  return days <= SALES_PAGE_CONSTANTS.NEAR_EXPIRY_DAYS ? 'near' : null;
 };

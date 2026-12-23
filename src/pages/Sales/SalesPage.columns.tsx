@@ -6,7 +6,9 @@ import CloseIcon from '@mui/icons-material/Close';
 import { TableColumn } from '../../components/PharmaTable';
 import { TrashIcon } from '../../components/icons/brand';
 import { Product } from './SalesPage.types';
-import { expiryCalendarDay, isNearExpiry } from './SalesPage.utils';
+import { expiryCalendarDay, expiryStatus } from './SalesPage.utils';
+import { SALES_PAGE_LABELS } from '../../config/label/SalesPage.labels';
+import { visuallyHidden } from '../LogIn/shared/PasswordChecklist';
 import { formatCurrency } from '../../utils/reportFormat';
 import { brandColors as c } from '../../theme/brandTokens';
 import { AppDispatch } from '../../redux/store';
@@ -21,7 +23,8 @@ interface GetTableColumnsParams {
   handleCancelClick: () => void;
   handleDeleteClick: (productId?: string) => void;
   apiProducts: any[];
-  // Brand look (inside BrandAppScope): near-expiry dates get the amber pill.
+  // Brand look (inside BrandAppScope): near-expiry dates get the amber pill,
+  // expired dates the danger pill.
   brand?: boolean;
 }
 
@@ -41,16 +44,25 @@ const actionButtonSx = {
   '&.Mui-focusVisible': { outline: `3px solid ${c.iris700}`, outlineOffset: '-3px' },
 };
 
-// Amber outline pill on an expiry within the near-expiry horizon (or past it).
-// The negative margin keeps the date where an unmarked date sits.
-const nearExpiryPillSx = {
+// Outline pill on an expiry: amber within the near-expiry horizon, danger once
+// past it. The negative margin keeps the date where an unmarked date sits; the
+// status is also spoken, so it isn't carried by colour alone.
+const pillBaseSx = {
   display: 'inline-block',
   marginLeft: '-11px',
   padding: '3px 10px',
   borderRadius: '99px',
   whiteSpace: 'nowrap',
-  border: `1px solid ${c.apricot400}`,
-  backgroundColor: c.warning50,
+};
+const EXPIRY_PILL = {
+  near: {
+    sx: { ...pillBaseSx, border: `1px solid ${c.apricot400}`, backgroundColor: c.warning50 },
+    label: SALES_PAGE_LABELS.NEAR_EXPIRY_STATUS,
+  },
+  expired: {
+    sx: { ...pillBaseSx, border: `1px solid ${c.danger700}`, backgroundColor: c.danger50, color: c.danger700 },
+    label: SALES_PAGE_LABELS.EXPIRED_STATUS,
+  },
 };
 
 // DD/MM/YYYY of the expiry's own calendar day (no UTC-midnight shift).
@@ -186,9 +198,15 @@ export const getTableColumns = ({
       render: (item) => {
         if (!item.expiry) return '—';
         const label = formatExpiry(item.expiry);
-        return brand && isNearExpiry(item.expiry)
-          ? <Box component="span" sx={nearExpiryPillSx}>{label}</Box>
-          : label;
+        const status = brand ? expiryStatus(item.expiry) : null;
+        if (!status) return label;
+        const pill = EXPIRY_PILL[status];
+        return (
+          <Box component="span" sx={pill.sx}>
+            {label}
+            <Box component="span" sx={visuallyHidden}>{` (${pill.label})`}</Box>
+          </Box>
+        );
       }
     },
 
@@ -206,7 +224,7 @@ export const getTableColumns = ({
               }));
             }}
             size="small"
-            sx={editFieldSx(88)}
+            sx={editFieldSx(104)}
           />
         ) : (
           item.type
@@ -234,16 +252,16 @@ export const getTableColumns = ({
         <Box sx={{ display: 'flex', gap: '4px', justifyContent: 'center', alignItems: 'center', width: '100%' }}>
           {editingRowId === item.id ? (
             <>
-              <IconButton aria-label="Save" disableFocusRipple onClick={handleSaveClick} sx={{ ...actionButtonSx, color: c.ink }}>
+              <IconButton aria-label={SALES_PAGE_LABELS.SAVE_EDIT_LABEL} disableFocusRipple onClick={handleSaveClick} sx={{ ...actionButtonSx, color: c.ink }}>
                 <CheckIcon fontSize="small" />
               </IconButton>
-              <IconButton aria-label="Cancel edit" disableFocusRipple onClick={handleCancelClick} sx={{ ...actionButtonSx, color: c.ink }}>
+              <IconButton aria-label={SALES_PAGE_LABELS.CANCEL_EDIT_LABEL} disableFocusRipple onClick={handleCancelClick} sx={{ ...actionButtonSx, color: c.ink }}>
                 <CloseIcon fontSize="small" />
               </IconButton>
             </>
           ) : (
             <>
-              <IconButton aria-label="Edit" disableFocusRipple onClick={() => handleEditClick(item.id)} sx={actionButtonSx}>
+              <IconButton aria-label={SALES_PAGE_LABELS.EDIT_ITEM_LABEL} disableFocusRipple onClick={() => handleEditClick(item.id)} sx={actionButtonSx}>
                 <EditIcon fontSize="small" />
               </IconButton>
               <Tooltip
