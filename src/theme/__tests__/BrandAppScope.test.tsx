@@ -56,11 +56,11 @@ describe('BrandAppScope', () => {
     });
   });
 
-  it('StandardButton: large is 44px inside the scope and 48px outside', () => {
+  it('StandardButton: large is 48px and sized to its label inside the scope; 48px with a 120px floor outside', () => {
     render(<BrandAppScope><StandardButton size="large">Brand large</StandardButton></BrandAppScope>);
     render(<StandardButton size="large">Old large</StandardButton>);
-    expect(screen.getByRole('button', { name: 'Brand large' })).toHaveStyle({ height: '44px', minHeight: '44px' });
-    expect(screen.getByRole('button', { name: 'Old large' })).toHaveStyle({ height: '48px' });
+    expect(screen.getByRole('button', { name: 'Brand large' })).toHaveStyle({ height: '48px', minHeight: '48px', minWidth: '0', padding: '0px 20px' });
+    expect(screen.getByRole('button', { name: 'Old large' })).toHaveStyle({ height: '48px', minWidth: '120px' });
   });
 
   // The brand theme gives every MuiButton a 44px floor; StandardButton's own

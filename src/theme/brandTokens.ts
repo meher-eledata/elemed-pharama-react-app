@@ -26,6 +26,12 @@ export const brandColors = {
   // ink and the grey of a link that is waiting on a timer.
   bannerInk: '#2E2A4F',
   waiting: '#8A879A',
+  // From the 2026-12-22 colour mockup (not in the brand kit json): the light
+  // fills of the two-tone status icons, one per accent.
+  warning200: '#FBD9A5',
+  danger200: '#F6BDB8',
+  success200: '#B4DFC6',
+  apricot200: '#FBCBA8',
 } as const;
 
 export const brandFontFamily = '"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -65,4 +71,16 @@ export const brandShadow = {
   focus: `0 0 0 3px ${brandColors.iris200}`,
   // Selected segment of a segmented control (login-workflow handoff).
   segment: '0 1px 3px rgba(30,27,46,.12)',
+  // Main page actions (New Sale, Receive Stock) from the 2026-12-22 mockup.
+  mainAction: {
+    rest: '0 1px 2px rgba(30,27,46,.16), 0 6px 16px rgba(74,63,192,.22)',
+    hover: '0 2px 4px rgba(30,27,46,.18), 0 10px 22px rgba(74,63,192,.3)',
+    active: '0 1px 2px rgba(30,27,46,.2)',
+  },
+} as const;
+
+// App shell side rail widths.
+export const brandRail = {
+  collapsed: '72px',
+  expanded: '12.5rem',
 } as const;
