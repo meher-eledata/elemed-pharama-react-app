@@ -169,6 +169,10 @@ const BRAND_TABLE = {
         px: 1.25,
         gap: 1,
         bgcolor: c.white,
+        // Focus on the page select: the iris-700 ring (as on the page buttons)
+        // on the whole control instead of MUI's grey fill on the select text.
+        '& .MuiSelect-select:focus': { backgroundColor: 'transparent' },
+        '&:focus-within': { outline: `3px solid ${c.iris700}`, outlineOffset: '2px' },
     },
     pageButton: {
         border: `1px solid ${c.iris200}`,

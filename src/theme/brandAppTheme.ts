@@ -64,9 +64,14 @@ const brandAppTheme = createTheme({
     },
     // palette.primary is iris-300, too faint (~1.9:1) for a control's state on
     // white, so checked boxes, focus, spinners and labels use iris-700.
+    // No ripple (MUI's grey focus halo); keyboard focus gets the iris-700 ring.
     MuiCheckbox: {
+      defaultProps: { disableRipple: true },
       styleOverrides: {
-        root: { '&.Mui-checked, &.MuiCheckbox-indeterminate': { color: c.iris700 } },
+        root: {
+          '&.Mui-checked, &.MuiCheckbox-indeterminate': { color: c.iris700 },
+          '&.Mui-focusVisible': { ...focusOutline, borderRadius: brandRadius.sm / 2 },
+        },
       },
     },
     MuiOutlinedInput: {
