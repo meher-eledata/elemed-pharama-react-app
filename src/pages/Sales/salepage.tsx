@@ -1,7 +1,10 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Box, Typography, Snackbar, Alert } from "@mui/material";
-import { StandardButton } from "../../components/Common";
+import { Box, Snackbar, Alert } from "@mui/material";
+import { BrandPage, MainActionButton } from "../../components/Common";
+import { ArrowRightIcon, CartIcon } from "../../components/icons/brand";
+import { useBrandUi } from "../../theme/brandAppTheme";
+import { brandColors } from "../../theme/brandTokens";
 import { useDispatch, useSelector } from "react-redux";
 import { ReusableTable } from "../../components/PharmaTable";
 import ConfirmationDialog from "../../components/DeleteDialogue/ConfirmationDialog";
@@ -63,6 +66,23 @@ import { getTableColumns } from "./SalesPage.columns";
 import ProductSelectionForm from "./components/ProductSelectionForm";
 import ValidationErrorAlert from "./components/ValidationErrorAlert";
 import BulkActionsBar from "./components/BulkActionsBar";
+
+// "Total Cart value : Rs {amount}" drawn as the label and a larger amount.
+const TOTAL_LABEL_END = SALES_PAGE_LABELS.TOTAL_CART_VALUE.indexOf(':') + 1;
+const TOTAL_CART_LABEL = SALES_PAGE_LABELS.TOTAL_CART_VALUE.slice(0, TOTAL_LABEL_END);
+const TOTAL_CART_AMOUNT = SALES_PAGE_LABELS.TOTAL_CART_VALUE.slice(TOTAL_LABEL_END).trim();
+
+// Total band under the cart rows, inside the table card.
+const totalBandSx = {
+  backgroundColor: brandColors.iris100,
+  borderTop: `1px solid ${brandColors.iris200}`,
+  padding: '14px 24px',
+  textAlign: 'right',
+  fontSize: '18px',
+  fontWeight: 600,
+  lineHeight: 1.5,
+  color: brandColors.ink,
+} as const;
 
 // Helper function to format stock error messages in a user-friendly way
 const formatStockErrorMessage = (errorMessage: string): string => {
@@ -163,6 +183,7 @@ export default function SalePage() {
   const location = useLocation();
   // Typed so cross-slice thunks (receiveApi.util.invalidateTags) dispatch cleanly.
   const dispatch = useDispatch<AppDispatch>();
+  const brandUi = useBrandUi();
 
   // Tracks whether we are leaving this page via the "Next" button toward the
   // receipt (a sanctioned flow that must keep the cart). Any other unmount
@@ -1027,16 +1048,13 @@ export default function SalePage() {
     handleCancelClick,
     handleDeleteClick,
     apiProducts,
+    brand: brandUi,
   });
 
   const totalAmount = cartTotal; // Use Redux selector instead of calculation
 
   return (
-    <Box sx={{ p: 0 }}>
-      <Typography variant="h4" fontWeight={700} mb={3}>
-        {SALES_PAGE_LABELS.PAGE_TITLE}
-      </Typography>
-
+    <BrandPage title={SALES_PAGE_LABELS.PAGE_TITLE}>
       {/* Product Selection Form */}
       <Box sx={{ position: 'relative' }}>
         <ProductSelectionForm
@@ -1124,28 +1142,22 @@ export default function SalePage() {
         onShowFiltersToggle={() => { }}
         currentFilterKey=""
         onFilterSelect={() => { }}
+        emptyIcon={<CartIcon size={64} strokeWidth={1.1} tone="iris" />}
+        summaryContent={
+          <Box sx={totalBandSx}>
+            {TOTAL_CART_LABEL}{' '}
+            <Box component="span" sx={{ fontSize: '24px', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+              {TOTAL_CART_AMOUNT.replace('{amount}', totalAmount.toFixed(0))}
+            </Box>
+          </Box>
+        }
       />
 
-      {/* Total and Next Button */}
-      <Box sx={{ mt: 4, display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-        <Typography
-          sx={{
-            fontWeight: 700,
-            fontStyle: 'italic',
-            color: 'black',
-            mb: 2
-          }}
-        >
-          {SALES_PAGE_LABELS.TOTAL_CART_VALUE.replace('{amount}', totalAmount.toFixed(0))}
-        </Typography>
-        <StandardButton
-          onClick={handleNext}
-          variant="primary"
-          size="large"
-        >
-          {SALES_PAGE_LABELS.NEXT_BUTTON}
-        </StandardButton>
-      </Box>
+      {/* Next Button */}
+      <MainActionButton onClick={handleNext} sx={{ alignSelf: 'flex-end', mt: '8px' }}>
+        {SALES_PAGE_LABELS.NEXT_BUTTON}
+        <ArrowRightIcon size={22} strokeWidth={2} />
+      </MainActionButton>
 
       {/* Delete Confirmation Dialog */}
       <ConfirmationDialog
@@ -1226,6 +1238,6 @@ export default function SalePage() {
           {snackbarMessage}
         </Alert>
       </Snackbar>
-    </Box>
+    </BrandPage>
   );
 }

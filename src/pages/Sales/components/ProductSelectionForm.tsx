@@ -14,15 +14,102 @@ import { StandardButton } from '../../../components/Common';
 import RemoveIcon from '@mui/icons-material/Remove';
 import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
-import SearchIcon from '@mui/icons-material/Search';
-import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
-import AddCartIcon from '../../../assets/AddCart.svg';
+import { CartIcon, ChevronDownIcon, SearchIcon } from '../../../components/icons/brand';
 import { ProductSelectionContainer, FormFieldsContainer } from '../SalesPage.styles';
+import { brandColors as c } from '../../../theme/brandTokens';
 import { SALES_PAGE_LABELS } from '../../../config/label/SalesPage.labels';
 import { SALES_PAGE_CONSTANTS } from '../../../config/constants/SalesPage.constants';
 import { useGetDoctorNamesQuery } from '../../../redux/slices/salesApi';
 import { CircularProgress } from '@mui/material';
 import dayjs from 'dayjs';
+
+// Field labels: 15px/600 ink, 6px above the field.
+const labelSx = { display: 'block', mb: '6px', fontSize: '15px', fontWeight: 600, lineHeight: 1.5, color: c.ink };
+
+// Disabled fields keep the brand look with slate text.
+const disabledTextSx = { '& .Mui-disabled': { color: c.slate, WebkitTextFillColor: c.slate } };
+
+// The 48px search fields (Find product, Discount Authorized by): a 22px iris
+// search icon at the left and the popup toggle as a 40px iris-50 square inside
+// the right edge. `&&&` outranks Autocomplete's own input-root padding.
+const searchFieldSx = {
+  '&&& .MuiOutlinedInput-root': { height: 48, padding: '0 48px 0 14px', backgroundColor: c.white },
+  '&&& .MuiAutocomplete-input': {
+    padding: 0,
+    fontSize: '16px',
+    fontWeight: 500,
+    color: c.ink,
+    '&::placeholder': { color: c.ink, opacity: 1, fontWeight: 400 },
+  },
+  '&&& .MuiAutocomplete-endAdornment': { right: 4 },
+  '& .MuiAutocomplete-popupIndicator': {
+    width: 40,
+    height: 40,
+    margin: 0,
+    padding: 0,
+    borderRadius: '10px',
+    backgroundColor: c.iris50,
+    '&:hover': { backgroundColor: c.iris100 },
+  },
+  ...disabledTextSx,
+};
+
+const searchAdornment = (
+  <InputAdornment position="start" sx={{ mr: '10px', ml: 0 }}>
+    <SearchIcon size={22} strokeWidth={2} tone="iris" />
+  </InputAdornment>
+);
+
+const popupToggleIcon = <ChevronDownIcon size={20} strokeWidth={2} tone="iris" />;
+
+// Dropdown list: white card with an iris-200 border, 44px rows with an iris-50
+// hover. Nested selectors outrank the listbox's own option styles.
+const searchPopperSx = {
+  '& .MuiPaper-root': {
+    marginTop: '8px',
+    backgroundColor: c.white,
+    border: `1px solid ${c.iris200}`,
+    borderRadius: '16px',
+    boxShadow: '0 12px 32px rgba(74,63,192,.16)',
+    padding: '8px',
+    '& .MuiAutocomplete-noOptions, & .MuiAutocomplete-loading': { fontSize: '15px', color: c.slate, padding: '10px 12px' },
+    '& .MuiAutocomplete-listbox': {
+      padding: 0,
+      maxHeight: '336px',
+      '& .MuiAutocomplete-option': {
+        minHeight: '44px',
+        padding: '8px 12px',
+        borderRadius: '10px',
+        fontSize: '15px',
+        fontWeight: 500,
+        color: c.ink,
+        '&.Mui-focused': { backgroundColor: c.iris50 },
+        '&[aria-selected="true"], &[aria-selected="true"].Mui-focused': { backgroundColor: c.iris100 },
+      },
+    },
+  },
+};
+
+// Brand / Type / Batch selects (48px via the brand theme).
+const selectSx = { '& .MuiSelect-icon': { color: c.iris700 }, ...disabledTextSx };
+
+// Qty stepper minus/plus segments.
+const stepperButtonSx = {
+  width: 48,
+  height: 46,
+  borderRadius: 0,
+  backgroundColor: c.iris100,
+  color: c.iris700,
+  '&:hover': { backgroundColor: c.iris200 },
+  '&.Mui-focusVisible': { outline: `3px solid ${c.iris700}`, outlineOffset: '-3px' },
+  '&.Mui-disabled': { backgroundColor: c.iris100, color: c.iris400 },
+  '& svg': { fontSize: '20px' },
+};
+
+const hideNumberSpinners = {
+  '& input[type=number]': { MozAppearance: 'textfield' },
+  '& input[type=number]::-webkit-outer-spin-button, & input[type=number]::-webkit-inner-spin-button': { WebkitAppearance: 'none', margin: 0 },
+};
 
 interface ProductSelectionFormProps {
   // Product Search
@@ -142,12 +229,13 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
     <ProductSelectionContainer>
       <FormFieldsContainer>
         {/* Find Product */}
-        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-          <Typography variant="body2" sx={{ mb: 1, fontWeight: 500 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', flex: '1 1 360px', minWidth: 240 }}>
+          <Typography component="label" htmlFor="sale-find-product" variant="body2" sx={labelSx}>
             {SALES_PAGE_LABELS.FIND_PRODUCT_LABEL}
           </Typography>
           <Autocomplete
             key={`${isProductSelected ? 'selected' : 'not-selected'}-${productOptions.length}`}
+            id="sale-find-product"
             freeSolo
             forcePopupIcon
             open={productSearchOpen && !isProductsLoading}
@@ -163,9 +251,9 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
             getOptionLabel={(option) => typeof option === 'string' ? option : option.name}
             renderOption={(props, option) => (
               <li {...props} key={typeof option === 'string' ? option : option.name}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
-                  <Typography sx={{ fontSize: '14px' }}>{typeof option === 'string' ? option : option.name}</Typography>
-                  <Typography sx={{ fontSize: '14px', color: '#9CA3AF', whiteSpace: 'nowrap', ml: 2, fontWeight: 400 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: '12px', width: '100%', alignItems: 'center' }}>
+                  <Typography sx={{ fontSize: '15px', fontWeight: 500, color: c.ink }}>{typeof option === 'string' ? option : option.name}</Typography>
+                  <Typography sx={{ fontSize: '15px', fontWeight: 600, color: c.ink, whiteSpace: 'nowrap', minWidth: 52, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                     {typeof option === 'string' ? 0 : (option.currentQuantity || 0)}
                   </Typography>
                 </Box>
@@ -192,47 +280,9 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
               }
             }}
             disableClearable
-            popupIcon={<ArrowDropDownIcon sx={{ color: '#6B7280', fontSize: '24px' }} />}
-            slotProps={{
-              popper: {
-                sx: {
-                  "& .MuiPaper-root": {
-                    borderRadius: "12px",
-                    boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.1)",
-                    marginTop: "8px",
-                    border: "1px solid #E5E7EB",
-                    height: "auto !important",
-                    minHeight: "unset !important",
-                    padding: "0px !important",
-                    overflow: "hidden",
-                    "& .MuiAutocomplete-listbox": {
-                      padding: "0px !important",
-                      maxHeight: "300px !important",
-                      minHeight: "unset !important",
-                      overflow: "auto",
-                      "& .MuiAutocomplete-option": {
-                        borderRadius: "8px",
-                        margin: "2px 0",
-                        "&[aria-selected='true']": {
-                          backgroundColor: "#F3F4F6",
-                        },
-                        "&:hover": {
-                          backgroundColor: "#F9FAFB",
-                        },
-                      },
-                    },
-                  },
-                },
-              },
-            }}
-            ListboxProps={{
-              sx: {
-                padding: '0px !important',
-                maxHeight: '300px !important',
-                minHeight: 'unset !important',
-                overflow: 'auto',
-              }
-            }}
+            popupIcon={popupToggleIcon}
+            slotProps={{ popper: { sx: searchPopperSx } }}
+            sx={searchFieldSx}
             renderInput={(params) => (
               <TextField
                 {...params}
@@ -242,57 +292,9 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
                     : "Search for a product..."
                 }
                 variant="outlined"
-                sx={{
-                  width: "200px",
-                  "& .MuiOutlinedInput-root": {
-                    height: "40px",
-                    borderRadius: "18px",
-                    backgroundColor: "#FFFFFF",
-                    border: "1px solid #D1D5DB",
-                    "& fieldset": {
-                      borderColor: "transparent",
-                      display: "none",
-                    },
-                    "&:hover fieldset": {
-                      borderColor: "transparent",
-                    },
-                    "&.Mui-focused fieldset": {
-                      borderColor: "transparent",
-                      outline: "none",
-                    },
-                    "&.Mui-focused": {
-                      outline: "none",
-                      border: "1px solid #D1D5DB",
-                    },
-                    "&:hover": {
-                      border: "1px solid #D1D5DB",
-                    },
-                    "& .MuiInputAdornment-root": {
-                      opacity: 1,
-                    },
-                    "& .MuiInputBase-input": {
-                      padding: "8px 12px",
-                      paddingLeft: "0px",
-                      fontFamily: "'Lexend', sans-serif",
-                      fontSize: "14px",
-                      fontWeight: 400,
-                      lineHeight: "20px",
-                      color: "#6B7280",
-                      "&::placeholder": {
-                        color: "#9CA3AF",
-                        opacity: 1,
-                        fontSize: "12px",
-                      },
-                    },
-                  },
-                }}
                 InputProps={{
                   ...params.InputProps,
-                  startAdornment: !isProductSelected ? (
-                    <InputAdornment position="start" sx={{ marginLeft: "12px", marginRight: "8px" }}>
-                      <SearchIcon sx={{ color: "#9CA3AF", width: "16px", height: "16px" }} />
-                    </InputAdornment>
-                  ) : null,
+                  startAdornment: searchAdornment,
                   endAdornment: (
                     <>
                       {isProductSelected && (
@@ -318,7 +320,7 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
                               e.stopPropagation();
                               onClearProduct();
                             }}
-                            sx={{ padding: 0, marginRight: '4px' }}
+                            sx={{ padding: '4px', color: c.slate, '&:hover': { backgroundColor: c.iris50, color: c.ink } }}
                           >
                             <CloseIcon fontSize="small" />
                           </IconButton>
@@ -335,80 +337,51 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
 
         {/* Quantity */}
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-          <Typography variant="body2" sx={{ mb: 1, fontWeight: 500 }}>{SALES_PAGE_LABELS.QUANTITY_LABEL}</Typography>
+          <Typography component="label" htmlFor="sale-qty" variant="body2" sx={labelSx}>{SALES_PAGE_LABELS.QUANTITY_LABEL}</Typography>
           <Box sx={{
             display: 'flex',
-            alignItems: 'center',
-            borderRadius: SALES_PAGE_CONSTANTS.BORDER_RADIUS,
-            border: '1px solid #D1D5DB',
+            boxSizing: 'border-box',
+            height: '48px',
+            border: `1px solid ${c.iris200}`,
+            borderRadius: '12px',
             overflow: 'hidden',
-            backgroundColor: 'white',
-            height: '40px',
-            outline: 'none',
+            backgroundColor: c.white,
           }}>
             <IconButton
-              size="small"
+              disableFocusRipple
               onClick={() => onQtyChange(Math.max(SALES_PAGE_CONSTANTS.MIN_QUANTITY, qty - 1))}
               disabled={!isProductSelected}
-              sx={{
-                bgcolor: 'grey.200',
-                color: 'black',
-                borderRadius: 0,
-                borderRight: '1px solid #D1D5DB',
-                height: '40px',
-                width: '40px',
-                '&:hover': { bgcolor: 'grey.300' },
-                '&.Mui-disabled': { bgcolor: 'grey.100', color: 'grey.400' }
-              }}
+              sx={stepperButtonSx}
             >
-              <RemoveIcon fontSize="small" />
+              <RemoveIcon />
             </IconButton>
             <TextField
+              id="sale-qty"
               value={qty}
               onChange={(e) => onQtyChange(parseInt(e.target.value) || SALES_PAGE_CONSTANTS.MIN_QUANTITY)}
               disabled={!isProductSelected}
-              size="small"
               variant="standard"
+              InputProps={{ disableUnderline: true }}
               sx={{
-                width: SALES_PAGE_CONSTANTS.QUANTITY_FIELD_WIDTH,
-                height: '40px',
-                '& .MuiInput-root': {
-                  '&:before': { borderBottom: 'none !important' },
-                  '&:after': { borderBottom: 'none !important' },
-                  '&:hover:not(.Mui-disabled):before': { borderBottom: 'none !important' },
-                  '&:hover:not(.Mui-disabled):after': { borderBottom: 'none !important' },
-                  height: '40px',
-                  '&:focus': {
-                    outline: 'none',
-                  },
-                },
+                width: '64px',
+                '& .MuiInput-root': { height: '46px' },
                 '& .MuiInput-input': {
                   textAlign: 'center',
-                  padding: '4px 4px',
-                  fontSize: '14px',
-                  height: '40px',
-                  '&:focus': {
-                    outline: 'none',
-                  },
-                }
+                  padding: 0,
+                  fontSize: '16px',
+                  fontWeight: 600,
+                  color: c.ink,
+                },
+                ...disabledTextSx,
               }}
             />
             <IconButton
-              size="small"
+              disableFocusRipple
               onClick={() => onQtyChange(qty + 1)}
               disabled={!isProductSelected}
-              sx={{
-                bgcolor: SALES_PAGE_CONSTANTS.PRIMARY_COLOR,
-                color: 'white',
-                borderRadius: 0,
-                borderLeft: '1px solid #D1D5DB',
-                height: '40px',
-                width: '40px',
-                '&:hover': { bgcolor: SALES_PAGE_CONSTANTS.PRIMARY_HOVER_COLOR },
-                '&.Mui-disabled': { bgcolor: 'grey.300', color: 'grey.500' }
-              }}
+              sx={stepperButtonSx}
             >
-              <AddIcon fontSize="small" />
+              <AddIcon />
             </IconButton>
           </Box>
         </Box>
@@ -416,8 +389,8 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
         {/* Brand Dropdown */}
         {showBrandDropdown && (
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-            <Typography variant="body2" sx={{ mb: 1, fontWeight: 500 }}>Brand</Typography>
-            <FormControl size="small" sx={{ minWidth: '140px', width: '140px', height: '40px' }}>
+            <Typography variant="body2" sx={labelSx}>Brand</Typography>
+            <FormControl sx={{ width: '160px' }}>
               <Select
                 value={brandId || ""}
                 onChange={(e) => {
@@ -433,26 +406,7 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
                   const selectedBrand = availableBrands.find(b => b.id === selected);
                   return selectedBrand ? selectedBrand.brand_name : '';
                 }}
-                sx={{
-                  borderRadius: SALES_PAGE_CONSTANTS.BORDER_RADIUS,
-                  height: '40px',
-                  outline: 'none',
-                  '& .MuiSelect-icon': {
-                    fontSize: '24px',
-                  },
-                  '& .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#D1D5DB',
-                  },
-                  '&:hover .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#D1D5DB',
-                  },
-                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#D1D5DB',
-                  },
-                  '&.Mui-focused': {
-                    outline: 'none',
-                  },
-                }}
+                sx={selectSx}
               >
                 <MenuItem value="" disabled>
                   <em>Select Brand</em>
@@ -465,7 +419,7 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
                 ) : (
                   availableBrands.map((brandItem) => (
                     <MenuItem key={brandItem.id} value={brandItem.id}>
-                      <Typography sx={{ fontSize: '14px' }}>{brandItem.brand_name}</Typography>
+                      <Typography sx={{ fontSize: '15px' }}>{brandItem.brand_name}</Typography>
                     </MenuItem>
                   ))
                 )}
@@ -477,8 +431,8 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
         {/* Type Dropdown */}
         {showTypeDropdown && (
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-            <Typography variant="body2" sx={{ mb: 1, fontWeight: 500 }}>{SALES_PAGE_LABELS.TYPE_LABEL}</Typography>
-            <FormControl size="small" sx={{ minWidth: '140px', width: '140px', height: '40px' }}>
+            <Typography variant="body2" sx={labelSx}>{SALES_PAGE_LABELS.TYPE_LABEL}</Typography>
+            <FormControl sx={{ width: '160px' }}>
               <Select
                 value={productType || ""}
                 onChange={(e) => {
@@ -494,26 +448,7 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
                   const selectedType = availableTypes.find(t => t.type === selected);
                   return selectedType ? selectedType.type : '';
                 }}
-                sx={{
-                  borderRadius: SALES_PAGE_CONSTANTS.BORDER_RADIUS,
-                  height: '40px',
-                  outline: 'none',
-                  '& .MuiSelect-icon': {
-                    fontSize: '24px',
-                  },
-                  '& .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#D1D5DB',
-                  },
-                  '&:hover .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#D1D5DB',
-                  },
-                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#D1D5DB',
-                  },
-                  '&.Mui-focused': {
-                    outline: 'none',
-                  },
-                }}
+                sx={selectSx}
               >
                 <MenuItem value="" disabled>
                   <em>{SALES_PAGE_LABELS.TYPE_PLACEHOLDER}</em>
@@ -526,7 +461,7 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
                 ) : (
                   availableTypes.map((typeItem) => (
                     <MenuItem key={`${typeItem.type}-${typeItem.product_id}`} value={typeItem.type}>
-                      <Typography sx={{ fontSize: '14px' }}>{typeItem.type}</Typography>
+                      <Typography sx={{ fontSize: '15px' }}>{typeItem.type}</Typography>
                     </MenuItem>
                   ))
                 )}
@@ -538,8 +473,8 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
         {/* Batch Dropdown */}
         {showBatchDropdown && (
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-            <Typography variant="body2" sx={{ mb: 1, fontWeight: 500 }}>Batch Number</Typography>
-            <FormControl size="small" sx={{ minWidth: '160px', width: '160px', height: '40px' }}>
+            <Typography variant="body2" sx={labelSx}>Batch Number</Typography>
+            <FormControl sx={{ width: '180px' }}>
               <Select
                 value={batch || ""}
                 onChange={(e) => onBatchChange(e.target.value)}
@@ -551,24 +486,7 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
                   return selected as string;
                 }}
                 sx={{
-                  borderRadius: SALES_PAGE_CONSTANTS.BORDER_RADIUS,
-                  height: '40px',
-                  outline: 'none',
-                  '& .MuiSelect-icon': {
-                    fontSize: '24px',
-                  },
-                  '& .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#D1D5DB',
-                  },
-                  '&:hover .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#D1D5DB',
-                  },
-                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#D1D5DB',
-                  },
-                  '&.Mui-focused': {
-                    outline: 'none',
-                  },
+                  ...selectSx,
                   '& .MuiSelect-select': {
                     whiteSpace: 'nowrap',
                     overflow: 'visible',
@@ -592,14 +510,14 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
                     return (
                       <MenuItem key={batchItem.batch_number} value={batchItem.batch_number} sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center', gap: '8px' }}>
                         <Box sx={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                          <Typography sx={{ fontSize: '14px', fontWeight: 500 }}>{batchItem.batch_number}</Typography>
+                          <Typography sx={{ fontSize: '15px', fontWeight: 500 }}>{batchItem.batch_number}</Typography>
                           {expiryLabel && (
-                            <Typography sx={{ fontSize: '12px', color: '#9CA3AF', fontWeight: 400, whiteSpace: 'nowrap' }}>
+                            <Typography sx={{ fontSize: '13px', color: c.slate, fontWeight: 400, whiteSpace: 'nowrap' }}>
                               {`Exp: ${expiryLabel}`}
                             </Typography>
                           )}
                         </Box>
-                        <Typography sx={{ fontSize: '14px', color: '#9CA3AF', whiteSpace: 'nowrap', ml: 2, fontWeight: 400 }}>
+                        <Typography sx={{ fontSize: '14px', color: c.slate, whiteSpace: 'nowrap', ml: 2, fontWeight: 400 }}>
                           {`Qty: ${batchItem.current_qty ?? 0}`}
                         </Typography>
                       </MenuItem>
@@ -613,8 +531,9 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
 
         {/* Discount */}
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-          <Typography variant="body2" sx={{ mb: 1, fontWeight: 500 }}>{SALES_PAGE_LABELS.DISCOUNT_LABEL}</Typography>
+          <Typography component="label" htmlFor="sale-discount" variant="body2" sx={labelSx}>{SALES_PAGE_LABELS.DISCOUNT_LABEL}</Typography>
           <TextField
+            id="sale-discount"
             value={discount}
             onChange={(e) => {
               let inputValue = e.target.value;
@@ -642,33 +561,17 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
               e.target.select();
             }}
             disabled={!isProductSelected}
-            size="small"
             sx={{
-              width: '80px',
-              height: '40px',
-              outline: 'none',
-              '& .MuiOutlinedInput-root': {
-                borderRadius: SALES_PAGE_CONSTANTS.BORDER_RADIUS,
-                height: '40px',
-                outline: 'none',
-                '& fieldset': {
-                  borderColor: '#D1D5DB',
-                },
-                '&:hover fieldset': {
-                  borderColor: '#D1D5DB',
-                },
-                '&.Mui-focused fieldset': {
-                  borderColor: '#D1D5DB',
-                },
-                '&.Mui-focused': {
-                  outline: 'none',
-                },
-              },
+              width: '104px',
+              '& .MuiOutlinedInput-root': { height: '48px' },
               '& .MuiInputBase-input': {
                 textAlign: 'center',
-                fontFamily: "'Lexend', sans-serif",
-                fontSize: "14px",
-              }
+                fontSize: '16px',
+                fontWeight: 500,
+                color: c.ink,
+              },
+              ...hideNumberSpinners,
+              ...disabledTextSx,
             }}
             type="number"
             inputProps={{
@@ -682,8 +585,8 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
         {/* Discount Authorized By - appears when discount > 0 (mandatory) */}
         {discount > 0 && (
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-            <Typography variant="body2" sx={{ mb: 1, fontWeight: 500 }}>
-              Discount Authorized by <span style={{ color: 'red' }}>*</span>
+            <Typography variant="body2" sx={labelSx}>
+              Discount Authorized by <span style={{ color: c.danger700 }}>*</span>
             </Typography>
             <Autocomplete
               freeSolo
@@ -749,90 +652,17 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
               disabled={!isProductSelected}
               loading={isLoadingDoctorNames}
               noOptionsText="No doctors found"
-              popupIcon={<ArrowDropDownIcon sx={{ color: '#6B7280', fontSize: '24px' }} />}
-              slotProps={{
-                popper: {
-                  sx: {
-                    "& .MuiPaper-root": {
-                      borderRadius: "12px",
-                      marginTop: "4px",
-                      boxShadow: "0 4px 20px rgba(0, 0, 0, 0.15)",
-                      border: "1px solid #E6ECF5",
-                      height: "auto !important",
-                      minHeight: "unset !important",
-                      padding: "0px !important",
-                      overflow: "hidden",
-                      "& .MuiAutocomplete-listbox": {
-                        padding: "0px !important",
-                        maxHeight: "300px !important",
-                        minHeight: "unset !important",
-                        overflow: "auto",
-                      },
-                    },
-                  },
-                },
-              }}
-              ListboxProps={{
-                sx: {
-                  padding: '0px !important',
-                  maxHeight: '300px !important',
-                  minHeight: 'unset !important',
-                  overflow: 'auto',
-                }
-              }}
+              popupIcon={popupToggleIcon}
+              slotProps={{ popper: { sx: searchPopperSx } }}
+              sx={{ width: '240px', ...searchFieldSx }}
               renderInput={(params) => (
                 <TextField
                   {...params}
                   placeholder="Search doctor name..."
                   variant="outlined"
-                  sx={{
-                    width: "200px",
-                    "& .MuiOutlinedInput-root": {
-                      height: "40px",
-                      borderRadius: "18px",
-                      backgroundColor: "#FFFFFF",
-                      border: "1px solid #D1D5DB",
-                      "& fieldset": {
-                        borderColor: "transparent",
-                        display: "none",
-                      },
-                      "&:hover fieldset": {
-                        borderColor: "transparent",
-                      },
-                      "&.Mui-focused fieldset": {
-                        borderColor: "transparent",
-                        outline: "none",
-                      },
-                      "&.Mui-focused": {
-                        outline: "none",
-                        border: "1px solid #D1D5DB",
-                      },
-                      "&:hover": {
-                        border: "1px solid #D1D5DB",
-                      },
-                    },
-                    "& .MuiInputBase-input": {
-                      padding: "8px 12px",
-                      paddingLeft: "6px",
-                      fontFamily: "'Lexend', sans-serif",
-                      fontSize: "14px",
-                      fontWeight: 400,
-                      lineHeight: "20px",
-                      color: "#6B7280",
-                      "&::placeholder": {
-                        color: "#9CA3AF",
-                        opacity: 1,
-                        fontSize: "14px",
-                      },
-                    },
-                  }}
                   InputProps={{
                     ...params.InputProps,
-                    startAdornment: !discountAuthorizedBy ? (
-                      <InputAdornment position="start" sx={{ marginLeft: "12px", marginRight: "8px" }}>
-                        <SearchIcon sx={{ color: "#9CA3AF", width: "16px", height: "16px" }} />
-                      </InputAdornment>
-                    ) : null,
+                    startAdornment: searchAdornment,
                   }}
                 />
               )}
@@ -843,13 +673,14 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
 
       {/* Add to Cart Button */}
       <StandardButton
-        startIcon={<img src={AddCartIcon} alt="Add to Cart" style={{ width: '16px', height: '16px', flexShrink: 0 }} />}
+        startIcon={<CartIcon size={22} tone="ink" />}
         onClick={onAddToCart}
         disabled={isValidating} // Only disable when actively validating, allow clicks to show warnings
         variant="primary"
-        size="medium"
+        size="large"
         sx={{
-          borderRadius: '12px',
+          '& .MuiButton-startIcon': { margin: '0 8px 0 0' },
+          marginLeft: 'auto', // Right-aligned when it wraps onto its own row
           opacity: (!!validationError || !validatedData) ? 0.6 : 1, // Visual indicator when disabled
           minWidth: '140px', // Fixed width to prevent layout shift across systems
           flexShrink: 0, // Prevent button from shrinking

@@ -34,6 +34,11 @@ export const SALES_PAGE_CONSTANTS = {
   DISCOUNT_FIELD_WIDTH: 100,
   TYPE_DROPDOWN_MIN_WIDTH: 180,
 
+  // A cart line's expiry gets the near-expiry pill within this many calendar
+  // days (already-expired lines too). Same horizon as the dashboard Near Expiry
+  // card and the inventory tab (backend getNearExpiryAlerts: <= 90 days).
+  NEAR_EXPIRY_DAYS: 90,
+
   // Styling
   PRIMARY_COLOR: '#5C17E5',
   PRIMARY_HOVER_COLOR: '#4A12C7',
