@@ -1,4 +1,3 @@
-import { alpha } from "@mui/material/styles";
 import { brandColors, brandFontFamily, brandShadow } from "../../theme/brandTokens";
 
 export const DATE_RANGE_CONSTANTS = {
@@ -18,6 +17,13 @@ export const DATE_RANGE_CONSTANTS = {
     SEPARATOR_COLOR: "#666",
     FONT_FAMILY: "'Lexend', sans-serif",
     FONT_SIZE: "0.875rem", // 14px = 0.875rem
+    FONT_WEIGHT: "inherit" as number | string,
+    // The start / separator / end parts share the field width 2 : 3 : 1.
+    START_FLEX: 2 as number | string,
+    SEPARATOR_FLEX: 3 as number | string,
+    END_FLEX: 1 as number | string,
+    SEPARATOR_MX: 2,
+    BOX_GAP: 0 as number | string,
 
     LABEL_COLOR: "#728197",
 
@@ -46,18 +52,26 @@ export const DATE_RANGE_CONSTANTS = {
 // Elemed brand values, used only inside BrandAppScope (useBrandUi).
 export const DATE_RANGE_BRAND_CONSTANTS: typeof DATE_RANGE_CONSTANTS = {
     ...DATE_RANGE_CONSTANTS,
+    // A 48px field sized to its dates (the 2026-12-22 mockup's `.in`).
     BOX_RADIUS: "12px",
-    BOX_BORDER: `1px solid ${brandColors.line}`,
-    BOX_BORDER_HOVER: `1px solid ${alpha(brandColors.slate, 0.45)}`,
+    BOX_WIDTH: "auto",
+    BOX_BORDER: `1px solid ${brandColors.iris200}`,
+    BOX_BORDER_HOVER: `1px solid ${brandColors.iris400}`,
     BOX_BORDER_OPEN: `1px solid ${brandColors.iris700}`,
     BOX_SHADOW_OPEN: brandShadow.focus,
-    BOX_PADDING: "0 14px",
-    FIELD_HEIGHT: "44px",
+    BOX_PADDING: "0 16px",
+    FIELD_HEIGHT: "48px",
     BOX_BG: brandColors.white,
     BOX_TEXT_COLOR: brandColors.ink,
-    SEPARATOR_COLOR: brandColors.slate,
+    SEPARATOR_COLOR: brandColors.ink,
     FONT_FAMILY: brandFontFamily,
-    FONT_SIZE: "14px",
+    FONT_SIZE: "16px",
+    FONT_WEIGHT: 500,
+    START_FLEX: "none",
+    SEPARATOR_FLEX: "none",
+    END_FLEX: "none",
+    SEPARATOR_MX: 0,
+    BOX_GAP: "14px",
 
     LABEL_COLOR: brandColors.slate,
 

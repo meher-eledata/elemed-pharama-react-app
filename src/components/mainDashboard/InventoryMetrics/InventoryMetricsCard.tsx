@@ -11,6 +11,20 @@ import {
 } from "../../../redux/slices/inventoryApi";
 import { INVENTORY_METRICS_CONSTANTS } from "../../../config/constants/InventoryMetric.constants";
 import { INVENTORY_METRICS_LABELS } from "../../../config/label/InventoryMetric.label";
+import { useBrandUi } from "../../../theme/brandAppTheme";
+import { brandColors } from "../../../theme/brandTokens";
+import {
+  ActiveDaysIcon,
+  BrandIcon,
+  ExcessStockIcon,
+  ExpiredIcon,
+  ICON_TONES,
+  IconTone,
+  LowStockIcon,
+  NearExpiryIcon,
+  ReturnsIcon,
+  TruckIcon,
+} from "../../icons/brand";
 
 interface InventoryMetricsCardProps {
   dateRange: {
@@ -22,6 +36,7 @@ const InventoryMetrics: React.FC<InventoryMetricsCardProps> = ({
   dateRange,
 }) => {
   const navigate = useNavigate();
+  const brand = useBrandUi();
 
   const shouldFetchData = dateRange.startDate && dateRange.endDate;
   const {
@@ -77,6 +92,25 @@ const InventoryMetrics: React.FC<InventoryMetricsCardProps> = ({
     isInvoiceStatsLoading || isLowStockLoading || isExcessStockLoading || isExpiredStockLoading;
   const error = invoiceStatsError || lowStockError || excessStockError || expiredStockError;
 
+  if (isLoading && brand) {
+    return (
+      <>
+        {INVENTORY_METRICS_CONSTANTS.BRAND_GRID_SIZES.map((count) => (
+          <Box key={count} sx={INVENTORY_METRICS_CONSTANTS.BRAND_GRID}>
+            {Array.from({ length: count }, (_, i) => (
+              <Skeleton
+                key={i}
+                variant="rectangular"
+                height={INVENTORY_METRICS_CONSTANTS.BRAND_SKELETON_HEIGHT}
+                sx={{ borderRadius: "16px" }}
+              />
+            ))}
+          </Box>
+        ))}
+      </>
+    );
+  }
+
   if (isLoading) {
     return (
       <Grid container spacing={2}>
@@ -106,47 +140,76 @@ const InventoryMetrics: React.FC<InventoryMetricsCardProps> = ({
   }
 
 
+  // Brand icon and value accent per card (2026-12-22 mockup): amber for low
+  // and near-expiry stock, red for expired, iris elsewhere with ink values.
+  const tone = (Icon: BrandIcon, iconTone: IconTone, accent = false) => ({
+    leadingIcon: <Icon size={34} strokeWidth={1.5} tone={iconTone} />,
+    valueColor: accent ? ICON_TONES[iconTone].stroke : brandColors.ink,
+  });
+
   const cards = [
     {
       title: INVENTORY_METRICS_LABELS.CARDS.LOW_STOCK.TITLE,
       value: lowStockItems.length,
       actionText: INVENTORY_METRICS_LABELS.CARDS.LOW_STOCK.ACTION_TEXT,
       onActionClick: () => navigate('/inventory', { state: { tab: 'low' } }),
+      ...tone(LowStockIcon, 'warning', true),
     },
     {
       title: INVENTORY_METRICS_LABELS.CARDS.EXCESS_STOCK.TITLE,
       value: excessStockItems.length,
       actionText: INVENTORY_METRICS_LABELS.CARDS.EXCESS_STOCK.ACTION_TEXT,
       onActionClick: () => navigate('/inventory', { state: { tab: 'excess' } }),
+      ...tone(ExcessStockIcon, 'iris', true),
     },
     {
       title: "Near Expiry Stock",
       value: nearExpiryItems.length,
       actionText: INVENTORY_METRICS_LABELS.CARDS.LOW_STOCK.ACTION_TEXT,
       onActionClick: () => navigate('/inventory', { state: { tab: 'nearExpiry' } }),
+      ...tone(NearExpiryIcon, 'warning', true),
     },
     {
       title: INVENTORY_METRICS_LABELS.CARDS.EXPIRED_STOCK.TITLE,
       value: expiredStockItems.length,
       actionText: INVENTORY_METRICS_LABELS.CARDS.EXPIRED_STOCK.ACTION_TEXT,
       onActionClick: () => navigate('/inventory', { state: { tab: 'expired' } }),
+      ...tone(ExpiredIcon, 'danger', true),
     },
     {
       title: INVENTORY_METRICS_LABELS.CARDS.LATEST_BATCH.TITLE,
       content: invoiceStats?.latestBatchReceivedOn
         ? new Date(invoiceStats.latestBatchReceivedOn).toLocaleDateString('en-GB')
         : INVENTORY_METRICS_LABELS.CARDS.LATEST_BATCH.DEFAULT,
+      ...tone(TruckIcon, 'iris'),
     },
     {
       title: INVENTORY_METRICS_LABELS.CARDS.RETURN_PERCENT.TITLE,
       content: `${invoiceStats?.returns || 0}`,
+      ...tone(ReturnsIcon, 'iris'),
     },
     {
       title: INVENTORY_METRICS_LABELS.CARDS.ACTIVE_SALES_DAYS.TITLE,
       content: `${invoiceStats?.activeSalesDays || 0} ${INVENTORY_METRICS_LABELS.CARDS.ACTIVE_SALES_DAYS.SUFFIX
         }`,
+      ...tone(ActiveDaysIcon, 'iris'),
     },
   ];
+
+  if (brand) {
+    const [stockCount] = INVENTORY_METRICS_CONSTANTS.BRAND_GRID_SIZES;
+    return (
+      <>
+        {[cards.slice(0, stockCount), cards.slice(stockCount)].map((group, g) => (
+          <Box key={g} sx={INVENTORY_METRICS_CONSTANTS.BRAND_GRID}>
+            {group.map((card) => (
+              <SummaryCard key={card.title} {...card} />
+            ))}
+          </Box>
+        ))}
+      </>
+    );
+  }
 
   return (
     <Grid container spacing={2}>

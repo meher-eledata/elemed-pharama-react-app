@@ -76,7 +76,7 @@ describe('BrandAppScope', () => {
     expect(screen.getByRole('button', { name: 'Brand medium' })).toHaveStyle({ height: '40px', minHeight: '40px' });
   });
 
-  it('DateRangeFilter: 44px field with a line border inside; 40px field with the old border outside', () => {
+  it('DateRangeFilter: 48px iris-200 field inside; 40px field with the old border outside', () => {
     const range: [dayjs.Dayjs, dayjs.Dayjs] = [dayjs('2026-11-19'), dayjs('2026-12-18')];
     const field = (container: HTMLElement) =>
       Array.from(container.querySelectorAll('div')).find((el) => el.textContent === '19/11/2026–18/12/2026')!;
@@ -85,20 +85,56 @@ describe('BrandAppScope', () => {
         <DateRangeFilter dateRange={range} onDateRangeChange={jest.fn()} />
       </LocalizationProvider>
     );
-    expect(field(inside)).toHaveStyle({ height: '44px', border: `1px solid ${brandColors.line}` });
+    expect(field(inside)).toHaveStyle({
+      height: '48px',
+      border: `1px solid ${brandColors.iris200}`,
+      fontSize: '16px',
+      fontWeight: '500',
+      padding: '0px 16px',
+    });
     expect(field(outside)).toHaveStyle({ height: '40px' });
-    expect(field(outside)).not.toHaveStyle({ border: `1px solid ${brandColors.line}` });
+    expect(field(outside)).not.toHaveStyle({ border: `1px solid ${brandColors.iris200}` });
   });
 
-  it('SummaryCard: slate title, 32px ink value and an iris-700 action inside the scope', () => {
-    render(
+  it('DateRangeFilter: labelPlacement "start" puts the label beside the field', () => {
+    const range: [dayjs.Dayjs, dayjs.Dayjs] = [dayjs('2026-11-19'), dayjs('2026-12-18')];
+    const { container } = render(
       <BrandAppScope>
-        <SummaryCard title="Low Stock Items" value={5} actionText="View Items" onActionClick={jest.fn()} />
+        <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
+          <DateRangeFilter dateRange={range} onDateRangeChange={jest.fn()} labelPlacement="start" />
+        </LocalizationProvider>
       </BrandAppScope>
     );
-    expect(screen.getByRole('heading', { level: 3, name: 'Low Stock Items' })).toHaveStyle({ color: brandColors.slate });
-    expect(screen.getByText('5')).toHaveStyle({ fontSize: '32px', fontWeight: '700', color: brandColors.ink });
-    expect(screen.getByRole('button', { name: 'View Items' })).toHaveStyle({ color: brandColors.iris700 });
+    const label = screen.getByText('Filter by Dates');
+    expect(label).toHaveStyle({ fontSize: '15px', color: brandColors.slate });
+    expect(label.parentElement).toHaveStyle({ flexDirection: 'row', alignItems: 'center' });
+    expect(container).toHaveTextContent('Filter by Dates19/11/2026–18/12/2026');
+  });
+
+  it('SummaryCard: icon before an ink title, 32px value in its accent and an iris-700 action inside the scope', () => {
+    render(
+      <BrandAppScope>
+        <SummaryCard
+          title="Low Stock Items"
+          value={5}
+          actionText="View Items"
+          onActionClick={jest.fn()}
+          leadingIcon={<svg data-testid="lead" />}
+          valueColor={brandColors.warning700}
+        />
+      </BrandAppScope>
+    );
+    const title = screen.getByRole('heading', { level: 3, name: 'Low Stock Items' });
+    expect(title).toHaveStyle({ color: brandColors.ink, fontSize: '16px', fontWeight: '600' });
+    expect(title.previousElementSibling).toBe(screen.getByTestId('lead'));
+    expect(screen.getByText('5')).toHaveStyle({ fontSize: '32px', fontWeight: '700', color: brandColors.warning700 });
+    expect(screen.getByRole('button', { name: 'View Items' })).toHaveStyle({ color: brandColors.iris700, minHeight: '44px' });
+  });
+
+  it('SummaryCard: no leading icon and the old title outside the scope', () => {
+    render(<SummaryCard title="Low Stock Items" value={5} leadingIcon={<svg data-testid="lead" />} />);
+    expect(screen.queryByTestId('lead')).toBeNull();
+    expect(screen.getByRole('heading', { level: 6, name: 'Low Stock Items' })).toBeInTheDocument();
   });
 
   it('ChartsCard: one "Download Report" button inside the scope; the old icon button outside', () => {
