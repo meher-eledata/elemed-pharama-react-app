@@ -82,6 +82,7 @@ const ScheduleAttributionModal: React.FC<ScheduleAttributionModalProps> = ({
           <IconButton
             onClick={onCancel}
             size="small"
+            disableFocusRipple={brand}
             aria-label="close"
             sx={brand ? {
               color: c.slate,

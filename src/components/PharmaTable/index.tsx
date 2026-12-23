@@ -884,6 +884,7 @@ export const ReusableTable = <T,>({
                                 <IconButton
                                     onClick={() => handlePageChange(currentPage - 1)}
                                     disabled={currentPage === 1}
+                                    disableFocusRipple={brand}
                                     sx={brand ? BRAND_TABLE.pageButton : {
                                         border: '1px solid #E0E0E0',
                                         borderRadius: '4px',
@@ -905,6 +906,7 @@ export const ReusableTable = <T,>({
                                 <IconButton
                                     onClick={() => handlePageChange(currentPage + 1)}
                                     disabled={currentPage === totalPages}
+                                    disableFocusRipple={brand}
                                     sx={brand ? BRAND_TABLE.pageButton : {
                                         border: '1px solid #E0E0E0',
                                         borderRadius: '4px',

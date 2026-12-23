@@ -125,6 +125,7 @@ const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
         <IconButton
           onClick={onClose}
           size="small"
+          disableFocusRipple={brand}
           sx={brand ? BRAND_DIALOG.close : {
             color: '#6B7280',
             '&:hover': {
