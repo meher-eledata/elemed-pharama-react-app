@@ -69,6 +69,8 @@ export const brandRadius = {
 export const brandShadow = {
   card: '0 1px 2px rgba(30,27,46,0.06), 0 12px 32px rgba(30,27,46,0.06)',
   focus: `0 0 0 3px ${brandColors.iris200}`,
+  // Open dropdown list (Find product, Discount Authorized by).
+  popover: '0 12px 32px rgba(74,63,192,.16)',
   // Selected segment of a segmented control (login-workflow handoff).
   segment: '0 1px 3px rgba(30,27,46,.12)',
   // Main page actions (New Sale, Receive Stock) from the 2026-12-22 mockup.

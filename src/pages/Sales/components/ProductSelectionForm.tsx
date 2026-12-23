@@ -16,7 +16,7 @@ import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
 import { CartIcon, ChevronDownIcon, SearchIcon } from '../../../components/icons/brand';
 import { ProductSelectionContainer, FormFieldsContainer } from '../SalesPage.styles';
-import { brandColors as c } from '../../../theme/brandTokens';
+import { brandColors as c, brandShadow } from '../../../theme/brandTokens';
 import { SALES_PAGE_LABELS } from '../../../config/label/SalesPage.labels';
 import { SALES_PAGE_CONSTANTS } from '../../../config/constants/SalesPage.constants';
 import { useGetDoctorNamesQuery } from '../../../redux/slices/salesApi';
@@ -30,6 +30,17 @@ const labelSx = { display: 'block', mb: '6px', fontSize: '15px', fontWeight: 600
 const disabledTextSx = {
   '& .MuiInputBase-input.Mui-disabled': { color: c.slate, WebkitTextFillColor: c.slate },
   '& .MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline': { borderColor: c.iris200 },
+};
+
+// Discount, Discount Authorized by and Add to Cart: one bottom-aligned group
+// that wraps internally; the button stays right-aligned via margin-left auto.
+const discountGroupSx = {
+  display: 'flex',
+  alignItems: 'flex-end',
+  flexWrap: 'wrap',
+  gap: '16px 24px',
+  flex: '1 1 auto',
+  minWidth: 0,
 };
 
 // The 48px search fields (Find product, Discount Authorized by): a 22px iris
@@ -73,7 +84,7 @@ const searchPopperSx = {
     backgroundColor: c.white,
     border: `1px solid ${c.iris200}`,
     borderRadius: '16px',
-    boxShadow: '0 12px 32px rgba(74,63,192,.16)',
+    boxShadow: brandShadow.popover,
     padding: '8px',
     '& .MuiAutocomplete-noOptions, & .MuiAutocomplete-loading': { fontSize: '15px', color: c.slate, padding: '10px 12px' },
     '& .MuiAutocomplete-listbox': {
@@ -351,6 +362,7 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
             backgroundColor: c.white,
           }}>
             <IconButton
+              aria-label={SALES_PAGE_LABELS.DECREASE_QTY_LABEL}
               disableFocusRipple
               onClick={() => onQtyChange(Math.max(SALES_PAGE_CONSTANTS.MIN_QUANTITY, qty - 1))}
               disabled={!isProductSelected}
@@ -379,6 +391,7 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
               }}
             />
             <IconButton
+              aria-label={SALES_PAGE_LABELS.INCREASE_QTY_LABEL}
               disableFocusRipple
               onClick={() => onQtyChange(qty + 1)}
               disabled={!isProductSelected}
@@ -531,7 +544,11 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
             </FormControl>
           </Box>
         )}
+      </FormFieldsContainer>
 
+      {/* Discount, Discount Authorized by and Add to Cart wrap as one group, so
+          the button keeps its fields' row instead of wrapping alone. */}
+      <Box sx={discountGroupSx}>
         {/* Discount */}
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
           <Typography component="label" htmlFor="sale-discount" variant="body2" sx={labelSx}>{SALES_PAGE_LABELS.DISCOUNT_LABEL}</Typography>
@@ -672,25 +689,25 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
             />
           </Box>
         )}
-      </FormFieldsContainer>
 
-      {/* Add to Cart Button */}
-      <StandardButton
-        startIcon={<CartIcon size={22} tone="ink" />}
-        onClick={onAddToCart}
-        disabled={isValidating} // Only disable when actively validating, allow clicks to show warnings
-        variant="primary"
-        size="large"
-        sx={{
-          '& .MuiButton-startIcon': { margin: '0 8px 0 0' },
-          marginLeft: 'auto', // Right-aligned when it wraps onto its own row
-          opacity: (!!validationError || !validatedData) ? 0.6 : 1, // Visual indicator when disabled
-          minWidth: '140px', // Fixed width to prevent layout shift across systems
-          flexShrink: 0, // Prevent button from shrinking
-        }}
-      >
-        {isValidating ? 'Validating...' : SALES_PAGE_LABELS.ADD_TO_CART_BUTTON}
-      </StandardButton>
+        {/* Add to Cart Button */}
+        <StandardButton
+          startIcon={<CartIcon size={22} tone="ink" />}
+          onClick={onAddToCart}
+          disabled={isValidating} // Only disable when actively validating, allow clicks to show warnings
+          variant="primary"
+          size="large"
+          sx={{
+            '& .MuiButton-startIcon': { margin: '0 8px 0 0' },
+            marginLeft: 'auto', // Right-aligned when it wraps onto its own row
+            opacity: (!!validationError || !validatedData) ? 0.6 : 1, // Visual indicator when disabled
+            minWidth: '140px', // Fixed width to prevent layout shift across systems
+            flexShrink: 0, // Prevent button from shrinking
+          }}
+        >
+          {isValidating ? 'Validating...' : SALES_PAGE_LABELS.ADD_TO_CART_BUTTON}
+        </StandardButton>
+      </Box>
     </ProductSelectionContainer>
   );
 };
