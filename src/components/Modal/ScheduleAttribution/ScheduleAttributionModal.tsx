@@ -98,7 +98,13 @@ const ScheduleAttributionModal: React.FC<ScheduleAttributionModalProps> = ({
         </Typography>
 
         <FormControl fullWidth size={brand ? 'medium' : 'small'} sx={{ mb: 3 }}>
-          <InputLabel id="schedule-attribution-label">{L.FIELD_LABEL}</InputLabel>
+          <InputLabel
+            id="schedule-attribution-label"
+            // Brand fields are 48px, not MUI's 56px: centre the resting label.
+            sx={brand ? { '&:not(.MuiInputLabel-shrink)': { transform: 'translate(14px, 12px) scale(1)' } } : undefined}
+          >
+            {L.FIELD_LABEL}
+          </InputLabel>
           <Select
             labelId="schedule-attribution-label"
             label={L.FIELD_LABEL}

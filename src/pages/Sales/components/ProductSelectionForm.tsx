@@ -28,7 +28,7 @@ const labelSx = { display: 'block', mb: '6px', fontSize: '15px', fontWeight: 600
 
 // Disabled fields keep the brand look (iris-200 outline) with slate text.
 const disabledTextSx = {
-  '& .Mui-disabled': { color: c.slate, WebkitTextFillColor: c.slate },
+  '& .MuiInputBase-input.Mui-disabled': { color: c.slate, WebkitTextFillColor: c.slate },
   '& .MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline': { borderColor: c.iris200 },
 };
 

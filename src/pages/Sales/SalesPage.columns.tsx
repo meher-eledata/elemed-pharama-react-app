@@ -94,7 +94,7 @@ const DiscountField: React.FC<{
       size="small"
       type="number"
       inputProps={{ min: 0, max: 100, step: "1", style: { textAlign: 'center' } }}
-      sx={editFieldSx(80)}
+      sx={editFieldSx(72)}
     />
   );
 };
@@ -135,7 +135,7 @@ export const getTableColumns = ({
               }));
             }}
             size="small"
-            sx={editFieldSx(100)}
+            sx={editFieldSx(80)}
           />
         ) : (
           Math.floor(parseFloat(item.avlQty || '0'))
@@ -206,7 +206,7 @@ export const getTableColumns = ({
               }));
             }}
             size="small"
-            sx={editFieldSx(100)}
+            sx={editFieldSx(88)}
           />
         ) : (
           item.type
