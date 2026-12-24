@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, styled } from '@mui/material';
+import { SALES_PAGE_BRAND } from '../../config/constants/SalesPage.constants';
 
 // Custom Dropdown Icon Component - REMOVED for standardization
 // export const CustomDropdownIcon = (props: any) => (
@@ -33,7 +34,7 @@ export const ProductSelectionContainer = styled(Box)({
   flexWrap: 'nowrap',
   gap: '16px',
   marginBottom: '32px',
-  background: '#f7f9fc',
+  ...SALES_PAGE_BRAND.FORM_PANEL,
   padding: '24px',
   borderRadius: '8px',
 });

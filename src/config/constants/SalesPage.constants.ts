@@ -1,3 +1,5 @@
+import { brandColors as c, brandShadow } from '../../theme/brandTokens';
+
 export const SALES_PAGE_CONSTANTS = {
   // Default Values
   DEFAULT_QUANTITY: 0,
@@ -55,3 +57,18 @@ export const SALES_PAGE_CONSTANTS = {
   },
 };
 
+// Elemed colours for /sales/new. Colour only: sizes, spacing and fonts stay as above.
+export const SALES_PAGE_BRAND = {
+  // White form card on the brand surface; the shadow gives it an edge (it has no border).
+  FORM_PANEL: { background: c.white, boxShadow: brandShadow.card },
+  TABLE_HEAD: { '& .MuiTableHead-root .MuiTableCell-root': { backgroundColor: c.iris100, color: c.ink } },
+  TOTAL_TEXT: c.ink,
+  STEPPER_BUTTON: {
+    bgcolor: c.iris100,
+    color: c.iris700,
+    '&:hover': { bgcolor: c.iris200 },
+    '&.Mui-disabled': { bgcolor: c.iris50, color: c.iris300 },
+  },
+  // The cart icon asset is white; drawn dark so it reads on the iris-300 button.
+  CART_ICON_FILTER: 'brightness(0)',
+};

@@ -39,7 +39,8 @@ import {
 } from "../../redux/slices/cartSlice";
 import { RootState, AppDispatch } from "../../redux/store";
 import { SALES_PAGE_LABELS } from "../../config/label/SalesPage.labels";
-import { SALES_PAGE_CONSTANTS } from "../../config/constants/SalesPage.constants";
+import { SALES_PAGE_BRAND, SALES_PAGE_CONSTANTS } from "../../config/constants/SalesPage.constants";
+import { brandPrimaryColours } from "../../theme/brandTheme";
 import { useDebounce } from "../../hooks/useDebounce";
 import dayjs from "dayjs";
 
@@ -1032,7 +1033,7 @@ export default function SalePage() {
   const totalAmount = cartTotal; // Use Redux selector instead of calculation
 
   return (
-    <Box sx={{ p: 0 }}>
+    <Box sx={{ p: 0, ...SALES_PAGE_BRAND.TABLE_HEAD }}>
       <Typography variant="h4" fontWeight={700} mb={3}>
         {SALES_PAGE_LABELS.PAGE_TITLE}
       </Typography>
@@ -1132,7 +1133,7 @@ export default function SalePage() {
           sx={{
             fontWeight: 700,
             fontStyle: 'italic',
-            color: 'black',
+            color: SALES_PAGE_BRAND.TOTAL_TEXT,
             mb: 2
           }}
         >
@@ -1142,6 +1143,7 @@ export default function SalePage() {
           onClick={handleNext}
           variant="primary"
           size="large"
+          sx={brandPrimaryColours}
         >
           {SALES_PAGE_LABELS.NEXT_BUTTON}
         </StandardButton>

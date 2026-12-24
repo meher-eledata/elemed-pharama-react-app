@@ -19,7 +19,8 @@ import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import AddCartIcon from '../../../assets/AddCart.svg';
 import { ProductSelectionContainer, FormFieldsContainer } from '../SalesPage.styles';
 import { SALES_PAGE_LABELS } from '../../../config/label/SalesPage.labels';
-import { SALES_PAGE_CONSTANTS } from '../../../config/constants/SalesPage.constants';
+import { SALES_PAGE_BRAND, SALES_PAGE_CONSTANTS } from '../../../config/constants/SalesPage.constants';
+import { brandPrimaryColours } from '../../../theme/brandTheme';
 import { useGetDoctorNamesQuery } from '../../../redux/slices/salesApi';
 import { CircularProgress } from '@mui/material';
 import dayjs from 'dayjs';
@@ -351,14 +352,11 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
               onClick={() => onQtyChange(Math.max(SALES_PAGE_CONSTANTS.MIN_QUANTITY, qty - 1))}
               disabled={!isProductSelected}
               sx={{
-                bgcolor: 'grey.200',
-                color: 'black',
+                ...SALES_PAGE_BRAND.STEPPER_BUTTON,
                 borderRadius: 0,
                 borderRight: '1px solid #D1D5DB',
                 height: '40px',
                 width: '40px',
-                '&:hover': { bgcolor: 'grey.300' },
-                '&.Mui-disabled': { bgcolor: 'grey.100', color: 'grey.400' }
               }}
             >
               <RemoveIcon fontSize="small" />
@@ -398,14 +396,11 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
               onClick={() => onQtyChange(qty + 1)}
               disabled={!isProductSelected}
               sx={{
-                bgcolor: SALES_PAGE_CONSTANTS.PRIMARY_COLOR,
-                color: 'white',
+                ...SALES_PAGE_BRAND.STEPPER_BUTTON,
                 borderRadius: 0,
                 borderLeft: '1px solid #D1D5DB',
                 height: '40px',
                 width: '40px',
-                '&:hover': { bgcolor: SALES_PAGE_CONSTANTS.PRIMARY_HOVER_COLOR },
-                '&.Mui-disabled': { bgcolor: 'grey.300', color: 'grey.500' }
               }}
             >
               <AddIcon fontSize="small" />
@@ -843,12 +838,13 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
 
       {/* Add to Cart Button */}
       <StandardButton
-        startIcon={<img src={AddCartIcon} alt="Add to Cart" style={{ width: '16px', height: '16px', flexShrink: 0 }} />}
+        startIcon={<img src={AddCartIcon} alt="Add to Cart" style={{ width: '16px', height: '16px', flexShrink: 0, filter: SALES_PAGE_BRAND.CART_ICON_FILTER }} />}
         onClick={onAddToCart}
         disabled={isValidating} // Only disable when actively validating, allow clicks to show warnings
         variant="primary"
         size="medium"
         sx={{
+          ...brandPrimaryColours,
           borderRadius: '12px',
           opacity: (!!validationError || !validatedData) ? 0.6 : 1, // Visual indicator when disabled
           minWidth: '140px', // Fixed width to prevent layout shift across systems
