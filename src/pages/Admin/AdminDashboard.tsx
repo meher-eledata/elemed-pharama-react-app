@@ -17,6 +17,9 @@ import type { RootState } from '../../redux/store';
 import { selectActiveModules, selectOrgLoaded } from '../../redux/slices/orgSlice';
 import { ADMIN_LABELS } from '../../config/label/Admin.labels';
 import { ADMIN_CONSTANTS } from '../../config/constants/Admin.constants';
+import { brandPrimaryColours } from '../../theme/brandTheme';
+
+type IconTone = { bg: string; fg: string };
 
 interface CardProps {
   icon: React.ReactNode;
@@ -24,10 +27,10 @@ interface CardProps {
   desc: string;
   action: string;
   onAction: () => void;
-  iconBgColor: string;
+  tone: IconTone;
 }
 
-const Card: React.FC<CardProps> = ({ icon, title, desc, action, onAction, iconBgColor }) => (
+const Card: React.FC<CardProps> = ({ icon, title, desc, action, onAction, tone }) => (
   <Box
     sx={{
       borderRadius: ADMIN_CONSTANTS.CARDS.RADIUS,
@@ -48,14 +51,14 @@ const Card: React.FC<CardProps> = ({ icon, title, desc, action, onAction, iconBg
         width: ADMIN_CONSTANTS.CARDS.ICON_CIRCLE_SIZE,
         height: ADMIN_CONSTANTS.CARDS.ICON_CIRCLE_SIZE,
         borderRadius: '50%',
-        backgroundColor: iconBgColor,
+        backgroundColor: tone.bg,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         mb: 1,
       }}
     >
-      <Box sx={{ color: '#5C17E5' }}>{icon}</Box>
+      <Box sx={{ color: tone.fg }}>{icon}</Box>
     </Box>
     <Typography sx={{ fontWeight: 700, color: ADMIN_CONSTANTS.CARDS.TITLE_COLOR, fontSize: '18px', fontFamily: "'Lexend', sans-serif" }}>
       {title}
@@ -72,11 +75,9 @@ const Card: React.FC<CardProps> = ({ icon, title, desc, action, onAction, iconBg
           height: ADMIN_CONSTANTS.ACTION_BUTTON.HEIGHT,
           minWidth: ADMIN_CONSTANTS.ACTION_BUTTON.MIN_WIDTH,
           borderRadius: ADMIN_CONSTANTS.ACTION_BUTTON.RADIUS,
-          backgroundColor: ADMIN_CONSTANTS.ACTION_BUTTON.BG,
-          color: ADMIN_CONSTANTS.ACTION_BUTTON.COLOR,
           fontWeight: ADMIN_CONSTANTS.ACTION_BUTTON.FONT_WEIGHT,
           fontSize: ADMIN_CONSTANTS.ACTION_BUTTON.FONT_SIZE,
-          '&:hover': { backgroundColor: ADMIN_CONSTANTS.ACTION_BUTTON.HOVER_BG },
+          ...brandPrimaryColours,
         }}
       >
         {action}
@@ -118,7 +119,7 @@ const AdminDashboard: React.FC = () => {
           sx={{ 
             fontWeight: 700, 
             fontSize: '32px',
-            color: '#1A212B',
+            color: ADMIN_CONSTANTS.GREETING_COLOR,
             fontFamily: "'Lexend', sans-serif",
             mb: 1
           }}
@@ -127,7 +128,7 @@ const AdminDashboard: React.FC = () => {
         </Typography>
         <Typography 
           sx={{ 
-            color: '#1A212B', 
+            color: ADMIN_CONSTANTS.GREETING_COLOR, 
             fontSize: '16px',
             fontFamily: "'Lexend', sans-serif",
             fontWeight: 400
@@ -154,7 +155,7 @@ const AdminDashboard: React.FC = () => {
           desc={ADMIN_LABELS.SECTIONS.DASHBOARD.DESC}
           action={ADMIN_LABELS.SECTIONS.DASHBOARD.ACTION}
           onAction={() => navigate('/dashboard')}
-          iconBgColor={ADMIN_CONSTANTS.ICON_COLORS.DASHBOARD}
+          tone={ADMIN_CONSTANTS.ICON_TONES.DASHBOARD}
         />
         <Card
           icon={<PeopleAltOutlinedIcon sx={{ fontSize: ADMIN_CONSTANTS.CARDS.ICON_SIZE }} />}
@@ -162,7 +163,7 @@ const AdminDashboard: React.FC = () => {
           desc={ADMIN_LABELS.SECTIONS.USER_MGMT.DESC}
           action={ADMIN_LABELS.SECTIONS.USER_MGMT.ACTION}
           onAction={() => navigate('/admin/users')}
-          iconBgColor={ADMIN_CONSTANTS.ICON_COLORS.USER_MGMT}
+          tone={ADMIN_CONSTANTS.ICON_TONES.USER_MGMT}
         />
         <Card
           icon={<BarChartOutlinedIcon sx={{ fontSize: ADMIN_CONSTANTS.CARDS.ICON_SIZE }} />}
@@ -170,7 +171,7 @@ const AdminDashboard: React.FC = () => {
           desc={ADMIN_LABELS.SECTIONS.REPORTS.DESC}
           action={ADMIN_LABELS.SECTIONS.REPORTS.ACTION}
           onAction={() => navigate('/admin/reports')}
-          iconBgColor={ADMIN_CONSTANTS.ICON_COLORS.REPORTS}
+          tone={ADMIN_CONSTANTS.ICON_TONES.REPORTS}
         />
         <Card
           icon={<StorageIcon sx={{ fontSize: ADMIN_CONSTANTS.CARDS.ICON_SIZE }} />}
@@ -178,7 +179,7 @@ const AdminDashboard: React.FC = () => {
           desc="Access and Manage master data of products, suppliers, customers and doctors"
           action="Go to Master"
           onAction={() => navigate('/admin/master')}
-          iconBgColor="#F0F4FF"
+          tone={ADMIN_CONSTANTS.ICON_TONES.MASTER}
         />
         <Card
           icon={<InventoryIcon sx={{ fontSize: ADMIN_CONSTANTS.CARDS.ICON_SIZE }} />}
@@ -186,7 +187,7 @@ const AdminDashboard: React.FC = () => {
           desc="Adjust inventory quantities for products and batches"
           action="Adjust Inventory"
           onAction={() => navigate('/admin/inventory-adjustment')}
-          iconBgColor="#E0E7FF"
+          tone={ADMIN_CONSTANTS.ICON_TONES.INVENTORY_ADJUSTMENT}
         />
         <Card
           icon={<FolderOpenOutlinedIcon sx={{ fontSize: ADMIN_CONSTANTS.CARDS.ICON_SIZE }} />}
@@ -194,7 +195,7 @@ const AdminDashboard: React.FC = () => {
           desc="Upload, browse, and download historical data files for the pharmacy."
           action="Manage Files"
           onAction={() => navigate('/admin/historical-data')}
-          iconBgColor="#E0F2F1"
+          tone={ADMIN_CONSTANTS.ICON_TONES.HISTORICAL_DATA}
         />
         <Card
           icon={<AccountBalanceWalletOutlinedIcon sx={{ fontSize: ADMIN_CONSTANTS.CARDS.ICON_SIZE }} />}
@@ -202,7 +203,7 @@ const AdminDashboard: React.FC = () => {
           desc={ADMIN_LABELS.SECTIONS.SUPPLIER_CREDIT.DESC}
           action={ADMIN_LABELS.SECTIONS.SUPPLIER_CREDIT.ACTION}
           onAction={() => navigate('/admin/supplier-credit')}
-          iconBgColor={ADMIN_CONSTANTS.ICON_COLORS.SUPPLIER_CREDIT}
+          tone={ADMIN_CONSTANTS.ICON_TONES.SUPPLIER_CREDIT}
         />
         {showCompliance && (
           <Card
@@ -211,7 +212,7 @@ const AdminDashboard: React.FC = () => {
             desc="Licences and statutory papers, their renewal dates and expiry reminders."
             action="Go to Compliance"
             onAction={() => navigate('/admin/compliance')}
-            iconBgColor="#EDE9FE"
+            tone={ADMIN_CONSTANTS.ICON_TONES.COMPLIANCE}
           />
         )}
         <Card
@@ -220,7 +221,7 @@ const AdminDashboard: React.FC = () => {
           desc={ADMIN_LABELS.SECTIONS.AUDIT.DESC}
           action={ADMIN_LABELS.SECTIONS.AUDIT.ACTION}
           onAction={() => navigate('/admin/audit')}
-          iconBgColor={ADMIN_CONSTANTS.ICON_COLORS.AUDIT}
+          tone={ADMIN_CONSTANTS.ICON_TONES.AUDIT}
         />
         <Card
           icon={<SettingsOutlinedIcon sx={{ fontSize: ADMIN_CONSTANTS.CARDS.ICON_SIZE }} />}
@@ -228,7 +229,7 @@ const AdminDashboard: React.FC = () => {
           desc={ADMIN_LABELS.SECTIONS.SETTINGS.DESC}
           action={ADMIN_LABELS.SECTIONS.SETTINGS.ACTION}
           onAction={() => navigate('/admin/settings')}
-          iconBgColor={ADMIN_CONSTANTS.ICON_COLORS.SETTINGS}
+          tone={ADMIN_CONSTANTS.ICON_TONES.SETTINGS}
         />
       </Box>
     </Box>

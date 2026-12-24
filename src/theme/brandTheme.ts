@@ -5,6 +5,19 @@ import { brandColors as c, brandFontFamily, brandRadius, brandShadow, brandSpaci
 // not the iris-200 glow, which is too faint (~1.5:1) to rely on alone.
 export const focusOutline = { outline: `2px solid ${c.iris700}`, outlineOffset: '2px', boxShadow: 'none' };
 
+// Brand primary colours for a StandardButton OUTSIDE BrandAppScope: colour only,
+// so the button keeps its own size and font. The keys replace the legacy
+// variant's purple rest / focus / active / disabled states.
+export const brandPrimaryColours = {
+  backgroundColor: c.iris300,
+  color: c.ink,
+  '&:hover': { backgroundColor: c.iris400, color: c.ink, boxShadow: 'none' },
+  '&:focus': { boxShadow: 'none' },
+  '&:active': { backgroundColor: c.iris400, color: c.ink, boxShadow: 'none' },
+  '&:disabled': { backgroundColor: c.iris100, color: c.slate },
+  '&.Mui-focusVisible': focusOutline,
+};
+
 // Palette and type shared by the auth theme and the app-sized theme (brandAppTheme).
 export const brandPalette: ThemeOptions['palette'] = {
   primary: { main: c.iris300, dark: c.iris400, light: c.iris200, contrastText: c.ink },
