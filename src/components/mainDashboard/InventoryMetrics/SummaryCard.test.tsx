@@ -5,6 +5,8 @@ import { ThemeProvider, createTheme } from '@mui/material/styles';
 import SummaryCard from './SummaryCard';
 import { SUMMARY_CARD_CONSTANTS } from '../../../config/constants/SummaryCard.constants';
 import { SUMMARY_CARD_LABELS } from '../../../config/label/SummaryCard.labels';
+import BrandAppScope from '../../../theme/BrandAppScope';
+import { brandColors } from '../../../theme/brandTokens';
 
 const theme = createTheme();
 
@@ -590,6 +592,33 @@ describe('SummaryCard Component', () => {
       
       fireEvent.click(actionButton);
       expect(mockOnActionClick).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Brand value colour', () => {
+    it('draws the value in the status colour inside the brand scope, ink otherwise', () => {
+      const { rerender } = render(
+        <BrandAppScope>
+          <SummaryCard title="Expired" value={13} valueColor={brandColors.danger700} />
+        </BrandAppScope>
+      );
+      expect(screen.getByText('13')).toHaveStyle({ color: brandColors.danger700 });
+
+      rerender(
+        <BrandAppScope>
+          <SummaryCard title="Expired" value={13} />
+        </BrandAppScope>
+      );
+      expect(screen.getByText('13')).toHaveStyle({ color: brandColors.ink });
+    });
+
+    it('ignores the value colour outside the brand scope', () => {
+      render(
+        <TestWrapper>
+          <SummaryCard title="Expired" value={13} valueColor={brandColors.danger700} />
+        </TestWrapper>
+      );
+      expect(screen.getByText('13')).not.toHaveStyle({ color: brandColors.danger700 });
     });
   });
 });

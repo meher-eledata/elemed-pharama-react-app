@@ -142,7 +142,7 @@ const ChartCard: React.FC<ChartCardProps> = ({
               },
               '.MuiChartsGrid-root': { zIndex: 2 },
               '.MuiAreaElement-root': brand
-                ? { fill: colors.area, fillOpacity: 1 }
+                ? { fill: colors.area, fillOpacity: 1, filter: 'none' }
                 : { fillOpacity: 0.6, mixBlendMode: 'normal' },
               '.MuiLineElement-root': { strokeWidth: 2 },
             }}

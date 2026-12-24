@@ -1,4 +1,4 @@
-import { brandColors, brandFontFamily, brandType } from "../../theme/brandTokens";
+import { brandColors, brandFontFamily, brandShadow, brandType } from "../../theme/brandTokens";
 
 export const DASHBOARD_MAIN_CONSTANTS = {
   PAGE: {
@@ -36,4 +36,12 @@ export const DASHBOARD_MAIN_CONSTANTS = {
 export const DASHBOARD_MAIN_BRAND = {
   HEADING: { fontFamily: brandFontFamily, ...brandType.h1, color: brandColors.ink },
   SECTION_TITLE: { fontFamily: brandFontFamily, ...brandType.h3, color: brandColors.ink },
+  // New Sale and Receive Stock: colour only, the button keeps its size.
+  MAIN_ACTION: {
+    backgroundColor: brandColors.iris300,
+    color: brandColors.ink,
+    boxShadow: brandShadow.mainAction,
+    '& .MuiButton-startIcon': { color: brandColors.iris700 },
+    '&:hover, &:active': { backgroundColor: brandColors.iris400, boxShadow: brandShadow.mainAction },
+  },
 };

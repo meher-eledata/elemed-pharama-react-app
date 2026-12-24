@@ -9,7 +9,7 @@ import {
   useGetExpiredStockQuery,
   useGetNearExpiryStockQuery,
 } from "../../../redux/slices/inventoryApi";
-import { INVENTORY_METRICS_CONSTANTS } from "../../../config/constants/InventoryMetric.constants";
+import { INVENTORY_METRICS_CONSTANTS, INVENTORY_METRICS_TONES } from "../../../config/constants/InventoryMetric.constants";
 import { INVENTORY_METRICS_LABELS } from "../../../config/label/InventoryMetric.label";
 
 interface InventoryMetricsCardProps {
@@ -110,24 +110,28 @@ const InventoryMetrics: React.FC<InventoryMetricsCardProps> = ({
     {
       title: INVENTORY_METRICS_LABELS.CARDS.LOW_STOCK.TITLE,
       value: lowStockItems.length,
+      valueColor: INVENTORY_METRICS_TONES.LOW_STOCK,
       actionText: INVENTORY_METRICS_LABELS.CARDS.LOW_STOCK.ACTION_TEXT,
       onActionClick: () => navigate('/inventory', { state: { tab: 'low' } }),
     },
     {
       title: INVENTORY_METRICS_LABELS.CARDS.EXCESS_STOCK.TITLE,
       value: excessStockItems.length,
+      valueColor: INVENTORY_METRICS_TONES.EXCESS_STOCK,
       actionText: INVENTORY_METRICS_LABELS.CARDS.EXCESS_STOCK.ACTION_TEXT,
       onActionClick: () => navigate('/inventory', { state: { tab: 'excess' } }),
     },
     {
       title: "Near Expiry Stock",
       value: nearExpiryItems.length,
+      valueColor: INVENTORY_METRICS_TONES.NEAR_EXPIRY,
       actionText: INVENTORY_METRICS_LABELS.CARDS.LOW_STOCK.ACTION_TEXT,
       onActionClick: () => navigate('/inventory', { state: { tab: 'nearExpiry' } }),
     },
     {
       title: INVENTORY_METRICS_LABELS.CARDS.EXPIRED_STOCK.TITLE,
       value: expiredStockItems.length,
+      valueColor: INVENTORY_METRICS_TONES.EXPIRED,
       actionText: INVENTORY_METRICS_LABELS.CARDS.EXPIRED_STOCK.ACTION_TEXT,
       onActionClick: () => navigate('/inventory', { state: { tab: 'expired' } }),
     },

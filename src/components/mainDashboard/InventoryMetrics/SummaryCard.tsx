@@ -17,6 +17,8 @@ interface SummaryCardProps {
   icon?: React.ReactNode;
   onActionClick?: () => void;
   disabled?: boolean;
+  /** Brand only: status colour for the value (defaults to ink). */
+  valueColor?: string;
 }
 
 const SummaryCard: React.FC<SummaryCardProps> = ({
@@ -28,6 +30,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
   icon,
   onActionClick,
   disabled = false,
+  valueColor,
 }) => {
   const brand = useBrandUi();
   return (
@@ -71,7 +74,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
                 component={brand ? "p" : "h4"}
                 sx={
                   brand
-                    ? SUMMARY_CARD_BRAND.VALUE
+                    ? { ...SUMMARY_CARD_BRAND.VALUE, ...(valueColor && { color: valueColor }) }
                     : {
                         fontFamily: SUMMARY_CARD_CONSTANTS.VALUE.FONT_FAMILY,
                         fontWeight: SUMMARY_CARD_CONSTANTS.VALUE.FONT_WEIGHT,

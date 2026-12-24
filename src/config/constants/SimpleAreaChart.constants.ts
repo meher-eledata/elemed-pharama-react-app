@@ -1,4 +1,3 @@
-import { alpha } from "@mui/material/styles";
 import { brandColors } from "../../theme/brandTokens";
 
 export const DASHBOARD_CONSTANTS = {
@@ -14,13 +13,13 @@ export const DASHBOARD_CONSTANTS = {
 
 const brandPercent = { percentBg: brandColors.success50, percentText: brandColors.success700 };
 
-// Elemed brand series colours, used only inside BrandAppScope. The area is a
-// light wash of the line colour (the 50/100 tints are too faint on white).
-const brandSeries = (main: string) => ({ main, area: alpha(main, 0.14), ...brandPercent });
+// Elemed brand series colours, used only inside BrandAppScope: every chart is
+// an iris-700 line over a solid lavender area.
+const brandSeries = { main: brandColors.iris700, area: brandColors.iris200, ...brandPercent };
 
 export const BRAND_SERIES_COLORS: typeof DASHBOARD_CONSTANTS.SERIES_COLORS = {
-  PATIENTS: brandSeries(brandColors.iris700),
-  REVENUE: brandSeries(brandColors.apricot400),
-  SALES: brandSeries(brandColors.success700),
+  PATIENTS: brandSeries,
+  REVENUE: brandSeries,
+  SALES: brandSeries,
 };
   

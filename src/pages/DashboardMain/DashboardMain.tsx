@@ -111,6 +111,7 @@ const DashboardMain: React.FC<DashboardMainProps> = ({ hideButtons = false }) =>
                 size="large"
                 startIcon={<AddIcon />}
                 onClick={() => navigate('/sales')}
+                sx={brand ? DASHBOARD_MAIN_BRAND.MAIN_ACTION : undefined}
               >
                 {DASHBOARD_MAIN_LABELS.CREATE_INVOICE}
               </StandardButton>
@@ -120,6 +121,7 @@ const DashboardMain: React.FC<DashboardMainProps> = ({ hideButtons = false }) =>
                 size="large"
                 startIcon={<AddIcon />}
                 onClick={() => navigate('/receive/order-details')}
+                sx={brand ? DASHBOARD_MAIN_BRAND.MAIN_ACTION : undefined}
               >
                 {DASHBOARD_MAIN_LABELS.ADD_RECEIVE}
               </StandardButton>

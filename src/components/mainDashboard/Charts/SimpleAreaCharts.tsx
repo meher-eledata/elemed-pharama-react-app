@@ -7,6 +7,7 @@ import { DASHBOARD_LABELS } from '../../../config/label/SimpleAreaChart.label';
 import { BRAND_SERIES_COLORS, DASHBOARD_CONSTANTS } from '../../../config/constants/SimpleAreaChart.constants';
 import { DASHBOARD_MAIN_BRAND } from '../../../config/constants/DashboardMain.constants';
 import { useBrandUi } from '../../../theme/brandAppTheme';
+import { niceIntegerAxis } from '../../../utils/chartAxis';
 
 interface DailyData {
   date: string;
@@ -110,8 +111,8 @@ const ThreeChartsComponent: React.FC<ThreeChartsComponentProps> = ({ dateRange }
         },
         yAxisConfig: {
           min: 0,
-          max: 1,
-          tickInterval: [0, 1],
+          max: 4,
+          tickInterval: niceIntegerAxis(0).ticks,
         },
       };
     }
@@ -136,11 +137,8 @@ const ThreeChartsComponent: React.FC<ThreeChartsComponentProps> = ({ dateRange }
       ? apiTotal
       : seriesData.reduce((acc, val) => acc + val, 0);
 
-    const maxVal = Math.max(0, ...seriesData);
-    const safeMax = maxVal <= 0 ? 1 : maxVal;
-    const ticks = DASHBOARD_CONSTANTS.Y_AXIS_TICKS;
-    const inc = safeMax / (ticks - 1);
-    const tickInterval = Array.from({ length: ticks }, (_, i) => +(i * inc).toFixed(2));
+    // Whole-number ticks from 0 (never 0.3 / 0.5 / 0.8 on a small count).
+    const yAxis = niceIntegerAxis(Math.max(0, ...seriesData), DASHBOARD_CONSTANTS.Y_AXIS_TICKS);
 
     const isRevenue = totalPrefix === '₹';
     const formattedValue = isRevenue
@@ -157,8 +155,8 @@ const ThreeChartsComponent: React.FC<ThreeChartsComponentProps> = ({ dateRange }
       },
       yAxisConfig: {
         min: 0,
-        max: safeMax,
-        tickInterval,
+        max: yAxis.max,
+        tickInterval: yAxis.ticks,
       },
     };
   };
