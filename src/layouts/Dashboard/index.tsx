@@ -7,9 +7,7 @@ import { TopBar } from '../../components/TopBar/TopBar';
 import { Box } from "@mui/material";
 import { useSelector } from 'react-redux';
 import { brandColors } from '../../theme/brandTokens';
-
-// Pages on the Elemed colours: the area behind their cards is the brand surface.
-const SURFACE_PATHS = ['/dashboard', '/admin', '/sales/new'];
+import { SURFACE_PATHS } from '../../config/constants/Layout.constants';
 
 export const DashboardLayout = () => {
   const user = useSelector((state: any) => state.auth.user);
