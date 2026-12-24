@@ -229,7 +229,8 @@ describe('ProductSelectionForm', () => {
     // via reduced opacity. It is disabled only while actively validating.
     const addButton = screen.getByRole('button', { name: /add to cart/i });
     expect(addButton).not.toBeDisabled();
-    expect(addButton).toHaveStyle({ opacity: '0.6' });
+    expect(addButton).not.toHaveStyle({ opacity: '0.6' });
+    expect(addButton).toHaveStyle({ backgroundColor: '#EAE8FD', color: '#5E5B70' });
   });
 
   it('disables Add to Cart button when validating', () => {
@@ -252,7 +253,8 @@ describe('ProductSelectionForm', () => {
     // disable it (only active validation disables it).
     const addButton = screen.getByRole('button', { name: /add to cart/i });
     expect(addButton).not.toBeDisabled();
-    expect(addButton).toHaveStyle({ opacity: '0.6' });
+    expect(addButton).not.toHaveStyle({ opacity: '0.6' });
+    expect(addButton).toHaveStyle({ backgroundColor: '#EAE8FD', color: '#5E5B70' });
   });
 
   it('calls onClearProduct when clear button is clicked', () => {

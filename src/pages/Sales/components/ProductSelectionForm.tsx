@@ -132,6 +132,9 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
     }
   }, [isProductsLoading]);
 
+  // Add to Cart stays clickable before validation succeeds (so the warning can show); it only looks muted.
+  const addToCartMuted = !!validationError || !validatedData;
+
   const handleOpen = () => {
     // Only open if not loading - show no options text if empty
     if (!isProductsLoading) {
@@ -838,15 +841,15 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
 
       {/* Add to Cart Button */}
       <StandardButton
-        startIcon={<img src={AddCartIcon} alt="Add to Cart" style={{ width: '16px', height: '16px', flexShrink: 0, filter: SALES_PAGE_BRAND.CART_ICON_FILTER }} />}
+        startIcon={<img src={AddCartIcon} alt="Add to Cart" style={{ width: '16px', height: '16px', flexShrink: 0, filter: addToCartMuted ? SALES_PAGE_BRAND.CART_ICON_FILTER_MUTED : SALES_PAGE_BRAND.CART_ICON_FILTER }} />}
         onClick={onAddToCart}
         disabled={isValidating} // Only disable when actively validating, allow clicks to show warnings
         variant="primary"
         size="medium"
         sx={{
           ...brandPrimaryColours,
+          ...(addToCartMuted && SALES_PAGE_BRAND.ADD_TO_CART_MUTED), // Not ready yet, but still clickable
           borderRadius: '12px',
-          opacity: (!!validationError || !validatedData) ? 0.6 : 1, // Visual indicator when disabled
           minWidth: '140px', // Fixed width to prevent layout shift across systems
           flexShrink: 0, // Prevent button from shrinking
         }}

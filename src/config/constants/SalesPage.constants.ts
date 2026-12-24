@@ -75,4 +75,15 @@ export const SALES_PAGE_BRAND = {
   STEPPER_DIVIDER: `1px solid ${c.line}`,
   // The cart icon asset is white; drawn dark so it reads on the iris-300 button.
   CART_ICON_FILTER: 'brightness(0)',
+  // Add to Cart before a product is validated (or on a validation error): still
+  // clickable, so it looks muted with opaque colours (slate on iris-100, 5.45:1)
+  // instead of a faded iris-300, and does not darken on hover or press.
+  ADD_TO_CART_MUTED: {
+    backgroundColor: c.iris100,
+    color: c.slate,
+    '&:hover': { backgroundColor: c.iris100, color: c.slate, boxShadow: 'none' },
+    '&:active': { backgroundColor: c.iris100, color: c.slate, boxShadow: 'none' },
+  },
+  // The white cart icon drawn in slate (#5E5B70) for the muted state.
+  CART_ICON_FILTER_MUTED: 'brightness(0) invert(36%) sepia(7%) saturate(932%) hue-rotate(209deg)',
 };
