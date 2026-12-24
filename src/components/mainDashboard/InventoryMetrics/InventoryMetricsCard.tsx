@@ -106,32 +106,35 @@ const InventoryMetrics: React.FC<InventoryMetricsCardProps> = ({
   }
 
 
+  // Brand: a stock count is in its status colour only when there is something to act on.
+  const toneFor = (count: number, tone: string) => (count > 0 ? tone : undefined);
+
   const cards = [
     {
       title: INVENTORY_METRICS_LABELS.CARDS.LOW_STOCK.TITLE,
       value: lowStockItems.length,
-      valueColor: INVENTORY_METRICS_TONES.LOW_STOCK,
+      valueColor: toneFor(lowStockItems.length, INVENTORY_METRICS_TONES.LOW_STOCK),
       actionText: INVENTORY_METRICS_LABELS.CARDS.LOW_STOCK.ACTION_TEXT,
       onActionClick: () => navigate('/inventory', { state: { tab: 'low' } }),
     },
     {
       title: INVENTORY_METRICS_LABELS.CARDS.EXCESS_STOCK.TITLE,
       value: excessStockItems.length,
-      valueColor: INVENTORY_METRICS_TONES.EXCESS_STOCK,
+      valueColor: toneFor(excessStockItems.length, INVENTORY_METRICS_TONES.EXCESS_STOCK),
       actionText: INVENTORY_METRICS_LABELS.CARDS.EXCESS_STOCK.ACTION_TEXT,
       onActionClick: () => navigate('/inventory', { state: { tab: 'excess' } }),
     },
     {
       title: "Near Expiry Stock",
       value: nearExpiryItems.length,
-      valueColor: INVENTORY_METRICS_TONES.NEAR_EXPIRY,
+      valueColor: toneFor(nearExpiryItems.length, INVENTORY_METRICS_TONES.NEAR_EXPIRY),
       actionText: INVENTORY_METRICS_LABELS.CARDS.LOW_STOCK.ACTION_TEXT,
       onActionClick: () => navigate('/inventory', { state: { tab: 'nearExpiry' } }),
     },
     {
       title: INVENTORY_METRICS_LABELS.CARDS.EXPIRED_STOCK.TITLE,
       value: expiredStockItems.length,
-      valueColor: INVENTORY_METRICS_TONES.EXPIRED,
+      valueColor: toneFor(expiredStockItems.length, INVENTORY_METRICS_TONES.EXPIRED),
       actionText: INVENTORY_METRICS_LABELS.CARDS.EXPIRED_STOCK.ACTION_TEXT,
       onActionClick: () => navigate('/inventory', { state: { tab: 'expired' } }),
     },

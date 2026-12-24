@@ -10,6 +10,9 @@ import {
   useGetNearExpiryStockQuery,
 } from '../../../redux/slices/inventoryApi';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
+import BrandAppScope from '../../../theme/BrandAppScope';
+import { brandColors } from '../../../theme/brandTokens';
+import { INVENTORY_METRICS_TONES } from '../../../config/constants/InventoryMetric.constants';
 
 const theme = createTheme();
 
@@ -285,6 +288,23 @@ describe('InventoryMetricsCards', () => {
     expect(expiredStockCard).not.toBeNull();
     // Zero value is rendered by the component
     expect(within(expiredStockCard as HTMLElement).getByText('0')).toBeInTheDocument();
+  });
+
+  it('draws stock counts in their status colour inside the brand scope, and a zero count in ink', () => {
+    (useGetExpiredStockQuery as jest.Mock).mockReturnValue({ data: [], isLoading: false, error: null });
+
+    render(
+      <BrandAppScope>
+        <InventoryMetricsCards dateRange={{ startDate: null, endDate: null }} />
+      </BrandAppScope>
+    );
+
+    const valueIn = (title: string) =>
+      within(screen.getByText(title).closest('.MuiPaper-root') as HTMLElement).getByText(/^\d+$/);
+    expect(valueIn('Excess Stock')).toHaveStyle({ color: INVENTORY_METRICS_TONES.EXCESS_STOCK });
+    expect(valueIn('Near Expiry Stock')).toHaveStyle({ color: INVENTORY_METRICS_TONES.NEAR_EXPIRY });
+    expect(valueIn('Expired Stock')).toHaveTextContent('0');
+    expect(valueIn('Expired Stock')).toHaveStyle({ color: brandColors.ink });
   });
 
   // -- NEW TEST CASES FOR THE REMAINING CARDS --

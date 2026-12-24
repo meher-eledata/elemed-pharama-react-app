@@ -612,13 +612,22 @@ describe('SummaryCard Component', () => {
       expect(screen.getByText('13')).toHaveStyle({ color: brandColors.ink });
     });
 
+    it('draws a zero count in ink inside the brand scope (no status colour is passed for 0)', () => {
+      render(
+        <BrandAppScope>
+          <SummaryCard title="Expired" value={0} />
+        </BrandAppScope>
+      );
+      expect(screen.getByText('0')).toHaveStyle({ color: brandColors.ink });
+    });
+
     it('ignores the value colour outside the brand scope', () => {
       render(
         <TestWrapper>
           <SummaryCard title="Expired" value={13} valueColor={brandColors.danger700} />
         </TestWrapper>
       );
-      expect(screen.getByText('13')).not.toHaveStyle({ color: brandColors.danger700 });
+      expect(screen.getByText('13')).toHaveStyle({ color: theme.palette.text.primary });
     });
   });
 });
