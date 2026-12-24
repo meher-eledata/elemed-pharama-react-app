@@ -65,6 +65,7 @@ export const brandShadow = {
   focus: `0 0 0 3px ${brandColors.iris200}`,
   // Selected segment of a segmented control (login-workflow handoff).
   segment: '0 1px 3px rgba(30,27,46,.12)',
-  // Main page actions (New Sale, Receive Stock): a soft iris lift.
+  // Main page actions (New Sale, Receive Stock): a soft iris lift. From the
+  // 2026-12-22 colour mockup (its rest state); not in the brand kit json.
   mainAction: '0 1px 2px rgba(30,27,46,.16),0 6px 16px rgba(74,63,192,.22)',
 } as const;
