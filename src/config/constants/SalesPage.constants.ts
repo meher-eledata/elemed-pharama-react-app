@@ -71,6 +71,8 @@ export const SALES_PAGE_BRAND = {
     '&:hover': { bgcolor: c.iris200 },
     '&.Mui-disabled': { bgcolor: c.iris50, color: c.iris300 },
   },
+  // Line between a stepper button and the qty field.
+  STEPPER_DIVIDER: `1px solid ${c.line}`,
   // The cart icon asset is white; drawn dark so it reads on the iris-300 button.
   CART_ICON_FILTER: 'brightness(0)',
 };

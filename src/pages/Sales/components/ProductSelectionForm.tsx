@@ -354,7 +354,7 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
               sx={{
                 ...SALES_PAGE_BRAND.STEPPER_BUTTON,
                 borderRadius: 0,
-                borderRight: '1px solid #D1D5DB',
+                borderRight: SALES_PAGE_BRAND.STEPPER_DIVIDER,
                 height: '40px',
                 width: '40px',
               }}
@@ -398,7 +398,7 @@ const ProductSelectionForm: React.FC<ProductSelectionFormProps> = ({
               sx={{
                 ...SALES_PAGE_BRAND.STEPPER_BUTTON,
                 borderRadius: 0,
-                borderLeft: '1px solid #D1D5DB',
+                borderLeft: SALES_PAGE_BRAND.STEPPER_DIVIDER,
                 height: '40px',
                 width: '40px',
               }}
