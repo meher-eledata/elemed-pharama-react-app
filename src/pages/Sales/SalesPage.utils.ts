@@ -1,5 +1,4 @@
 import { Product, ApiProduct } from './SalesPage.types';
-import { SALES_PAGE_CONSTANTS } from '../../config/constants/SalesPage.constants';
 
 /**
  * Process product options from API response
@@ -225,37 +224,3 @@ export const getInitialFormState = (defaultQty: number, defaultDiscount: number)
   validatedData: null,
 });
 
-/**
- * An expiry's calendar day as a local Date, from the value's leading
- * YYYY-MM-DD; null when there is none. Expiry is stored at UTC midnight of the
- * entered day, so this never goes through `new Date('YYYY-MM-DD')` (UTC), which
- * shows the previous day west of UTC.
- */
-export const expiryCalendarDay = (expiry: string | undefined): Date | null => {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(expiry ?? '');
-  return match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : null;
-};
-
-/**
- * Calendar days from `today` to an expiry's calendar day (negative once
- * expired); null when the value has no leading YYYY-MM-DD.
- */
-export const daysUntilExpiry = (expiry: string | undefined, today: Date = new Date()): number | null => {
-  const expiryDay = expiryCalendarDay(expiry);
-  if (!expiryDay) return null;
-  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  // Round, so a daylight-saving change between the two days doesn't shift the count.
-  return Math.round((expiryDay.getTime() - startOfToday.getTime()) / 86_400_000);
-};
-
-/**
- * A cart line's expiry status, split as the backend's EXPIRED / NEAR_EXPIRY:
- * 'expired' before today, 'near' from today up to the near-expiry horizon,
- * otherwise null (also for a missing or unparseable expiry).
- */
-export const expiryStatus = (expiry: string | undefined, today?: Date): 'expired' | 'near' | null => {
-  const days = daysUntilExpiry(expiry, today);
-  if (days === null) return null;
-  if (days < 0) return 'expired';
-  return days <= SALES_PAGE_CONSTANTS.NEAR_EXPIRY_DAYS ? 'near' : null;
-};

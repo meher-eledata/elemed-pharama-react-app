@@ -1,5 +1,6 @@
 // Elemed brand tokens (src/theme/brandTokens.ts).
 $ink: #1E1B2E;
+$slate: #5E5B70;
 $line: #E7E5EF;
 $iris-50: #F5F4FE;
 $iris-700: #4A3FC0;
@@ -11,17 +12,21 @@ $brand-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-ser
 }
 
 .topbar-container {
-    min-height: 68px;
+    height: 60px;
     background-color: #fff;
     font-family: $brand-font;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 32px;
+    padding: 0 20px;
+    margin-bottom: 20px;
     border-bottom: 1px solid $line;
+    // Reach back over the layout's 0.5rem gutter so the bottom border meets the sidebar's.
+    margin-left: -0.5rem;
+    width: calc(100% + 0.5rem);
     box-sizing: border-box;
     flex-wrap: wrap;
-    gap: 20px;
+    gap: 16px;
 
     @media (max-width: 320px) {
       height: auto;
@@ -40,9 +45,35 @@ $brand-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-ser
 .right-controls {
     display: flex;
     align-items: center;
-    // 16px + the profile trigger's 4px inset = the 20px gap of the design.
     gap: 16px;
     flex-wrap: wrap;
+}
+
+.notification-icon-button {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid $line;
+    background-color: #FFFFFF;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px 16px;
+    box-sizing: border-box;
+    min-width: 40px;
+
+    &:hover {
+        background-color: $iris-50;
+    }
+
+    &.Mui-focusVisible {
+        @include focus-ring;
+    }
+
+    .notification-icon {
+        color: $slate;
+        font-size: 24px;
+    }
 }
 
 // The profile trigger is a native button (MUI ButtonBase): `button.` outranks
@@ -52,8 +83,8 @@ button.user-profile {
     align-items: center;
     justify-content: flex-start;
     cursor: pointer;
-    gap: 12px;
-    padding: 3px 4px;
+    gap: 8px;
+    padding: 4px;
     border: 0;
     border-radius: 12px;
     background: none;
@@ -75,6 +106,8 @@ button.user-profile {
 
 .user-profile {
     .user-avatar {
+        width: 40px;
+        height: 40px;
         object-fit: cover;
         border-radius: 50%;
         flex-shrink: 0;
@@ -83,21 +116,27 @@ button.user-profile {
     .user-name {
         font-family: $brand-font;
         font-weight: 500;
-        font-size: 16px;
+        font-size: 15px;
         line-height: 1.5;
         color: $ink;
         display: flex;
         align-items: center;
+        padding: 0 10px;
         white-space: nowrap;
+    }
+
+    .dropdown-arrow-icon {
+        box-sizing: content-box;
+        padding: 2px;
+        color: $slate;
     }
 }
 
 @media (max-width: 768px) {
-    // Mobile keeps the old 50px bar (desktop-only restyle for now).
     .topbar-container {
-        min-height: 0;
-        height: 50px;
         padding: 0 15px;
+        height: 50px;
+        margin-bottom: 15px;
     }
 
     .topbar-title {
@@ -108,6 +147,17 @@ button.user-profile {
         .user-name {
             display: none; 
         }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+        }
+    }
+
+    .notification-icon-button {
+        width: 35px;
+        height: 35px;
+        padding: 8px;
     }
 }
 
@@ -120,5 +170,16 @@ button.user-profile {
 
     .right-controls {
         gap: 8px;
+    }
+
+    .notification-icon-button {
+        width: 32px;
+        height: 32px;
+        padding: 6px;
+    }
+
+    .user-profile .user-avatar {
+        width: 32px;
+        height: 32px;
     }
 }

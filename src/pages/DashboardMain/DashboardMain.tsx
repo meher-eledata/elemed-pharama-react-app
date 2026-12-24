@@ -4,14 +4,12 @@ import AddIcon from "@mui/icons-material/Add";
 import { Dayjs } from "dayjs";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { BrandPage, MainActionButton, StandardButton } from "../../components/Common";
-import { ReceiptIcon, TruckIcon } from "../../components/icons/brand";
+import { StandardButton } from "../../components/Common";
 import InventoryMetrics from "../../components/mainDashboard/InventoryMetrics/InventoryMetricsCard";
 import DateRangeFilter from "../../components/mainDashboard/DateRangeFilter/DateRangeFilter";
 import ThreeChartsComponent from "../../components/mainDashboard/Charts/SimpleAreaCharts";
 import { DASHBOARD_MAIN_BRAND, DASHBOARD_MAIN_CONSTANTS } from "../../config/constants/DashboardMain.constants";
 import { DASHBOARD_MAIN_LABELS } from "../../config/label/DashboardMain.labels";
-import { DASHBOARD_LABELS } from "../../config/label/SimpleAreaChart.label";
 import { defaultDateRange } from "../../utils/reportFormat";
 import { useBrandUi } from "../../theme/brandAppTheme";
 
@@ -54,34 +52,6 @@ const DashboardMain: React.FC<DashboardMainProps> = ({ hideButtons = false }) =>
     endDate: dateRange[1] ? dateRange[1].format("YYYY-MM-DD") : null,
   };
 
-  if (brand) {
-    return (
-      <BrandPage title={`${DASHBOARD_MAIN_LABELS.WELCOME_PREFIX} ${displayName}`}>
-        {!hideButtons && (
-          <Box sx={DASHBOARD_MAIN_BRAND.ACTIONS}>
-            <MainActionButton icon={<ReceiptIcon tone="onMain" />} onClick={() => navigate('/sales')}>
-              {DASHBOARD_MAIN_LABELS.CREATE_INVOICE}
-            </MainActionButton>
-            <MainActionButton icon={<TruckIcon tone="onMain" />} onClick={() => navigate('/receive/order-details')}>
-              {DASHBOARD_MAIN_LABELS.ADD_RECEIVE}
-            </MainActionButton>
-          </Box>
-        )}
-        <Box sx={DASHBOARD_MAIN_BRAND.FILTER_ROW}>
-          <Typography component="h2" sx={DASHBOARD_MAIN_BRAND.SECTION_TITLE}>
-            {DASHBOARD_LABELS.SALES_CONTRACTS_TITLE}
-          </Typography>
-          <DateRangeFilter dateRange={dateRange} onDateRangeChange={setDateRange} labelPlacement="start" />
-        </Box>
-        <ThreeChartsComponent dateRange={apiDateRange} />
-        <Typography component="h2" sx={{ ...DASHBOARD_MAIN_BRAND.SECTION_TITLE, mt: '12px' }}>
-          {DASHBOARD_MAIN_LABELS.INVENTORY_HEADER}
-        </Typography>
-        <InventoryMetrics dateRange={apiDateRange} />
-      </BrandPage>
-    );
-  }
-
   return (
     <Box sx={{ minHeight: DASHBOARD_MAIN_CONSTANTS.PAGE.MIN_HEIGHT, paddingBottom: DASHBOARD_MAIN_CONSTANTS.PAGE.PADDING_BOTTOM }}>
 
@@ -100,17 +70,21 @@ const DashboardMain: React.FC<DashboardMainProps> = ({ hideButtons = false }) =>
       >
         {!hideButtons && (
           <Typography
-            component="p"
+            component={brand ? 'h1' : 'p'}
             sx={{
-              fontFamily: DASHBOARD_MAIN_CONSTANTS.HEADER.FONT_FAMILY,
-              fontWeight: DASHBOARD_MAIN_CONSTANTS.HEADER.FONT_WEIGHT,
-              fontSize: {
-                xs: DASHBOARD_MAIN_CONSTANTS.HEADER.FONT_SIZE_XS,
-                sm: DASHBOARD_MAIN_CONSTANTS.HEADER.FONT_SIZE_SM,
-                md: DASHBOARD_MAIN_CONSTANTS.HEADER.FONT_SIZE_MD,
-                lg: DASHBOARD_MAIN_CONSTANTS.HEADER.FONT_SIZE_LG,
-              },
-              lineHeight: DASHBOARD_MAIN_CONSTANTS.HEADER.LINE_HEIGHT,
+              ...(brand
+                ? DASHBOARD_MAIN_BRAND.HEADING
+                : {
+                    fontFamily: DASHBOARD_MAIN_CONSTANTS.HEADER.FONT_FAMILY,
+                    fontWeight: DASHBOARD_MAIN_CONSTANTS.HEADER.FONT_WEIGHT,
+                    fontSize: {
+                      xs: DASHBOARD_MAIN_CONSTANTS.HEADER.FONT_SIZE_XS,
+                      sm: DASHBOARD_MAIN_CONSTANTS.HEADER.FONT_SIZE_SM,
+                      md: DASHBOARD_MAIN_CONSTANTS.HEADER.FONT_SIZE_MD,
+                      lg: DASHBOARD_MAIN_CONSTANTS.HEADER.FONT_SIZE_LG,
+                    },
+                    lineHeight: DASHBOARD_MAIN_CONSTANTS.HEADER.LINE_HEIGHT,
+                  }),
               m: 0,
               whiteSpace: 'nowrap',
               overflow: 'hidden',
@@ -161,10 +135,11 @@ const DashboardMain: React.FC<DashboardMainProps> = ({ hideButtons = false }) =>
         <ThreeChartsComponent dateRange={apiDateRange} />
       </Box>
       <Typography
-        component="p"
+        component={brand ? 'h2' : 'p'}
         sx={{
-          fontFamily: DASHBOARD_MAIN_CONSTANTS.HEADER.FONT_FAMILY,
-          fontWeight: DASHBOARD_MAIN_CONSTANTS.HEADER.FONT_WEIGHT,
+          ...(brand
+            ? DASHBOARD_MAIN_BRAND.SECTION_TITLE
+            : { fontFamily: DASHBOARD_MAIN_CONSTANTS.HEADER.FONT_FAMILY, fontWeight: DASHBOARD_MAIN_CONSTANTS.HEADER.FONT_WEIGHT }),
           m: 0,
           paddingTop: '28px',
           paddingBottom: '12px',

@@ -342,9 +342,6 @@ export const getTableColumns = ({
       key: isReturnDetailsMode ? 'returnStatus' : 'actions',
       header: isReturnDetailsMode ? 'Return Status' : SALES_RECEIPT_LABELS.TABLE_HEADER_ACTIONS,
       sortable: false,
-      // The two 28px icon buttons + gaps need ~72px; without a width the cell
-      // (overflow hidden) can end up narrower and clip the delete icon.
-      ...(!isReturnDetailsMode && { columnWidth: '80px' }),
       render: (item) => {
         if (isReturnDetailsMode) {
           // Return Status column for return details mode

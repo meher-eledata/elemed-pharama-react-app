@@ -23,8 +23,6 @@ interface DateRangeFilterProps {
   disableFuture?: boolean;
   /** Longest allowed end − start, in days (the sales and scheduled-drugs reports reject more than 366). */
   maxRangeDays?: number;
-  /** "Filter by Dates" above the field (default) or beside it. */
-  labelPlacement?: "top" | "start";
 }
 
 const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
@@ -32,9 +30,7 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
   onDateRangeChange,
   disableFuture,
   maxRangeDays,
-  labelPlacement = "top",
 }) => {
-  const labelStart = labelPlacement === "start";
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<"start" | "end">("start");
   // Calendar value while drilling down through the year/month shortcuts (null
@@ -42,8 +38,7 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
   // shows the range end being edited.
   const [draft, setDraft] = useState<Dayjs | null>();
   const anchorRef = useRef<HTMLDivElement | null>(null);
-  const brand = useBrandUi();
-  const K = brand ? DATE_RANGE_BRAND_CONSTANTS : DATE_RANGE_CONSTANTS;
+  const K = useBrandUi() ? DATE_RANGE_BRAND_CONSTANTS : DATE_RANGE_CONSTANTS;
   const current = editing === "start" ? dateRange[0] : dateRange[1] || dateRange[0];
   const tooLong = (start: Dayjs, end: Dayjs) =>
     maxRangeDays !== undefined && end.startOf("day").diff(start.startOf("day"), "day") > maxRangeDays;
@@ -100,9 +95,8 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
         borderRadius: K.CONTAINER_RADIUS,
         padding: 0,
         display: "flex",
-        flexDirection: labelStart ? "row" : "column",
-        ...(labelStart && { flexWrap: "wrap", alignItems: "center" }),
-        gap: labelStart ? "8px 12px" : 1,
+        flexDirection: "column",
+        gap: 1,
         fontFamily: K.FONT_FAMILY,
       }}
     >
@@ -111,7 +105,7 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
           fontFamily: K.FONT_FAMILY,
           fontWeight: "500",
           color: K.LABEL_COLOR,
-          fontSize: labelStart ? "15px" : "12px",
+          fontSize: "12px",
         }}
       >
         {DATE_RANGE_LABELS.FILTER_TITLE}
@@ -129,13 +123,10 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          gap: K.BOX_GAP,
-          ...(brand && { whiteSpace: "nowrap" }),
           backgroundColor: K.BOX_BG,
           color: K.BOX_TEXT_COLOR,
           fontFamily: K.FONT_FAMILY,
           fontSize: K.FONT_SIZE,
-          fontWeight: K.FONT_WEIGHT,
           boxSizing: "border-box",
           transition: "border-color 0.2s ease",
           "&:hover": {
@@ -150,13 +141,13 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
             setOpen(true);
             e.stopPropagation();
           }}
-          sx={{ flex: K.START_FLEX }}
+          sx={{ flex: 2 }}
         >
           {dateRange[0]
             ? dateRange[0].format("DD/MM/YYYY")
             : DATE_RANGE_LABELS.START_PLACEHOLDER}
         </Box>
-        <Typography sx={{ mx: K.SEPARATOR_MX, color: K.SEPARATOR_COLOR, flex: K.SEPARATOR_FLEX, textAlign: "center", ...(brand && { font: "inherit" }) }}>
+        <Typography sx={{ mx: 2, color: K.SEPARATOR_COLOR, flex: 3, textAlign: "center" }}>
           –
         </Typography>
         <Box
@@ -166,7 +157,7 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
             setOpen(true);
             e.stopPropagation();
           }}
-          sx={{ flex: K.END_FLEX }}
+          sx={{ flex: 1 }}
         >
           {dateRange[1]
             ? dateRange[1].format("DD/MM/YYYY")

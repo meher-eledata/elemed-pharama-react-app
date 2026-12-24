@@ -32,8 +32,6 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
 import { PharmaDatePicker } from '../Common';
 import dayjs, { Dayjs } from 'dayjs';
-import { useBrandUi } from '../../theme/brandAppTheme';
-import { brandColors as c, brandFontFamily } from '../../theme/brandTokens';
 
 export type FilterOption = {
     key: string;
@@ -61,9 +59,6 @@ export interface TableColumn<T> {
     // Optional override for header text alignment.
     // When omitted, default behavior is preserved (actions: center, everything else: left).
     headerAlign?: 'left' | 'center' | 'right';
-    // Optional alignment of the header and body cells (e.g. right for figures).
-    // When omitted, default behavior is preserved (actions: center, everything else: left).
-    align?: 'left' | 'center' | 'right';
 }
 
 interface ReusableTableProps<T> {
@@ -90,102 +85,7 @@ interface ReusableTableProps<T> {
     hideDefaultSearch?: boolean; // If true, the default search bar is hidden
     footerContent?: React.ReactNode; // Custom footer content
     disableFooterWrapper?: boolean; // If true, footerContent is rendered directly inside TableFooter without wrapping in TableRow/TableCell
-    summaryContent?: React.ReactNode; // Rendered under the rows and above the pagination (inside the brand card)
-    emptyIcon?: React.ReactNode; // Brand look only: drawn above emptyMessage
 }
-
-// Elemed brand look, used only inside BrandAppScope (useBrandUi): one white
-// card with an iris-200 border holding an iris-100 header, line-separated rows,
-// the optional summary and an iris-50 pagination bar.
-const BRAND_TABLE = {
-    card: {
-        backgroundColor: c.white,
-        border: `1px solid ${c.iris200}`,
-        borderRadius: '16px',
-        overflow: 'hidden',
-        width: '100%',
-        boxSizing: 'border-box',
-        fontFamily: brandFontFamily,
-    },
-    headCell: {
-        fontFamily: brandFontFamily,
-        fontWeight: 600,
-        fontSize: '14px',
-        lineHeight: 1.5,
-        color: c.ink,
-        padding: '13px 12px',
-        bgcolor: c.iris100,
-        whiteSpace: 'nowrap',
-        cursor: 'default',
-        borderBottom: 'none',
-        overflow: 'visible',
-        textOverflow: 'clip',
-    },
-    row: {
-        backgroundColor: c.white,
-        '&:hover': { backgroundColor: c.iris50 },
-        '&:last-of-type > td': { borderBottom: 'none' },
-    },
-    bodyCell: {
-        fontFamily: brandFontFamily,
-        fontWeight: 400,
-        fontSize: '15px',
-        lineHeight: 1.5,
-        color: c.ink,
-        padding: '10px 12px',
-        fontVariantNumeric: 'tabular-nums',
-        borderBottom: `1px solid ${c.line}`,
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-        position: 'relative',
-    },
-    empty: {
-        padding: '44px 20px 48px',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: '12px',
-        fontFamily: brandFontFamily,
-        fontSize: '17px',
-        fontWeight: 500,
-        lineHeight: 1.5,
-        color: c.ink,
-    },
-    pageBar: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: '12px',
-        padding: '10px 16px',
-        backgroundColor: c.iris50,
-        borderTop: `1px solid ${c.iris200}`,
-        fontFamily: brandFontFamily,
-    },
-    pageSelect: {
-        display: 'flex',
-        alignItems: 'center',
-        border: `1px solid ${c.iris200}`,
-        borderRadius: '8px',
-        height: 36,
-        px: 1.25,
-        gap: 1,
-        bgcolor: c.white,
-        // Focus on the page select: the iris-700 ring (as on the page buttons)
-        // on the whole control instead of MUI's grey fill on the select text.
-        '& .MuiSelect-select:focus': { backgroundColor: 'transparent' },
-        '&:focus-within': { outline: `3px solid ${c.iris700}`, outlineOffset: '2px' },
-    },
-    pageButton: {
-        border: `1px solid ${c.iris200}`,
-        borderRadius: '8px',
-        height: 36,
-        width: 36,
-        bgcolor: c.white,
-        color: c.iris700,
-        '&:hover:not(:disabled)': { bgcolor: c.iris100, borderColor: c.iris400 },
-        '&.Mui-focusVisible': { outline: `3px solid ${c.iris700}`, outlineOffset: '2px' },
-        '&:disabled': { opacity: 0.4, color: c.iris700 },
-    },
-} as const;
 
 export const ReusableTable = <T,>({
     columns,
@@ -211,11 +111,8 @@ export const ReusableTable = <T,>({
     hideDefaultSearch = false, // Default to false
     footerContent, // Footer content
     disableFooterWrapper = false,
-    summaryContent,
-    emptyIcon,
 }: ReusableTableProps<T>) => {
     const theme = useTheme();
-    const brand = useBrandUi();
     const isTabletOrMobile = useMediaQuery(theme.breakpoints.down('md'));
 
     const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -505,440 +402,398 @@ export const ReusableTable = <T,>({
                 )
             }
 
-            <TableCard brand={brand}>
-                <Box sx={brand ? undefined : {
-                    borderRadius: totalRows > 0 ? '12px 12px 0 0' : '12px',
-                    border: '1px solid #E5E7EB',
-                    borderBottom: totalRows > 0 ? 'none' : '1px solid #E5E7EB',
-                    overflow: 'hidden',
-                    width: '100%',
-                    boxSizing: 'border-box',
-                }}>
-                    <TableContainer
-                        component={Paper}
-                        ref={tableContainerRef}
-                        sx={{
-                            ...(brand && { boxShadow: 'none', bgcolor: c.white }),
-                            borderRadius: 0,
-                            border: 'none',
-                            p: 0,
-                            m: 0,
-                            overflowY: 'visible',
-                            overflowX: 'auto',
-                            width: '100%',
-                            position: 'relative',
-                            boxSizing: 'border-box',
-                            '&::-webkit-scrollbar': {
-                                width: '6px',
-                                height: '6px',
-                                display: 'block',
+            <Box sx={{
+                borderRadius: totalRows > 0 ? '12px 12px 0 0' : '12px',
+                border: '1px solid #E5E7EB',
+                borderBottom: totalRows > 0 ? 'none' : '1px solid #E5E7EB',
+                overflow: 'hidden',
+                width: '100%',
+                boxSizing: 'border-box',
+            }}>
+                <TableContainer
+                    component={Paper}
+                    ref={tableContainerRef}
+                    sx={{
+                        borderRadius: 0,
+                        border: 'none',
+                        p: 0,
+                        m: 0,
+                        overflowY: 'visible',
+                        overflowX: 'auto',
+                        width: '100%',
+                        position: 'relative',
+                        boxSizing: 'border-box',
+                        '&::-webkit-scrollbar': {
+                            width: '6px',
+                            height: '6px',
+                            display: 'block',
+                        },
+                        '&::-webkit-scrollbar:horizontal': {
+                            display: 'block !important',
+                            height: '6px !important',
+                            width: 'auto !important',
+                        },
+                        '&::-webkit-scrollbar-track': {
+                            backgroundColor: '#F3F4F6',
+                            borderRadius: '3px',
+                        },
+                        '&::-webkit-scrollbar-thumb': {
+                            backgroundColor: '#D1D5DB',
+                            borderRadius: '3px',
+                            '&:hover': {
+                                backgroundColor: '#9CA3AF',
                             },
-                            '&::-webkit-scrollbar:horizontal': {
-                                display: 'block !important',
-                                height: '6px !important',
-                                width: 'auto !important',
-                            },
-                            '&::-webkit-scrollbar-track': {
-                                backgroundColor: '#F3F4F6',
-                                borderRadius: '3px',
-                            },
-                            '&::-webkit-scrollbar-thumb': {
-                                backgroundColor: '#D1D5DB',
-                                borderRadius: '3px',
-                                '&:hover': {
-                                    backgroundColor: '#9CA3AF',
-                                },
-                            },
-                            '&::-webkit-scrollbar-corner': {
-                                backgroundColor: '#F3F4F6',
-                                display: 'block !important',
-                            },
-                            scrollbarWidth: 'thin',
-                            scrollbarColor: '#D1D5DB #F3F4F6',
-                            '& table': {
-                                width: '100%',
-                                tableLayout: 'auto',
-                            },
-                            '& *': {
-                                maxWidth: '100%',
-                                boxSizing: 'border-box',
-                            },
-                            // Allow date picker icon button to be visible (popup uses portal, so doesn't need overflow visible)
-                            '& .MuiPickersTextField-root': {
-                                width: '100%',
-                                maxWidth: '100%',
-                                '& .MuiInputAdornment-root': {
-                                    overflowX: 'visible !important',
-                                    '& .MuiIconButton-root': {
-                                        overflowX: 'visible !important',
-                                        '& svg': {
-                                            width: '28px !important',
-                                            height: '28px !important',
-                                            fontSize: '28px !important',
-                                        },
-                                    },
-                                },
-                                '& .MuiPickersInputAdornment-root': {
-                                    '& .MuiIconButton-root': {
-                                        '& svg': {
-                                            width: '28px !important',
-                                            height: '28px !important',
-                                            fontSize: '28px !important',
-                                        },
-                                    },
-                                },
-                            },
-                        }}
-                    >
-                        <Table stickyHeader sx={{
+                        },
+                        '&::-webkit-scrollbar-corner': {
+                            backgroundColor: '#F3F4F6',
+                            display: 'block !important',
+                        },
+                        scrollbarWidth: 'thin',
+                        scrollbarColor: '#D1D5DB #F3F4F6',
+                        '& table': {
                             width: '100%',
                             tableLayout: 'auto',
-                            margin: 0,
-                            padding: 0,
-                        }}>
-                            <TableHead>
-                                <TableRow>
-                                    {visibleColumns.map((column, index) => {
-                                        // The whole header cell toggles asc/desc — the arrows are
-                                        // indicators (their own clicks stopPropagation, same action).
-                                        const isHeaderSortable =
-                                            column.sortable !== false && column.key !== 'checkbox' && totalRows > 0;
-                                        const headerAlign = column.headerAlign || column.align;
-                                        // Brand: centred Actions header, and the sort arrows sit before a
-                                        // right-aligned label so it lines up with the figures below.
-                                        const justifyAlign = headerAlign || (brand && column.key === 'actions' ? 'center' : undefined);
-                                        const arrowsFirst = brand && justifyAlign === 'right';
-                                        return (
-                                        <TableCell
-                                            key={index}
-                                            sx={brand ? {
-                                                ...BRAND_TABLE.headCell,
-                                                width: column?.columnWidth || 'auto',
-                                                minWidth: column?.columnWidth || 'auto',
-                                                maxWidth: column?.columnWidth ? column.columnWidth : 'none',
-                                                textAlign: justifyAlign || 'left',
-                                            } : {
-                                                fontFamily: "'Lexend', sans-serif",
-                                                fontWeight: 600,
-                                                fontSize: '14px',
-                                                lineHeight: '18px',
-                                                color: '#374151',
-                                                padding: column.key === 'actions' ? '3px' : '4px 12px',
-                                                bgcolor: '#F9FAFB',
-                                                whiteSpace: 'nowrap',
-                                                width: column?.columnWidth || 'auto',
-                                                minWidth: column?.columnWidth || 'auto',
-                                                maxWidth: column?.columnWidth ? column.columnWidth : 'none',
-                                                cursor: 'default',
-                                                textAlign: headerAlign || (column.key === 'actions' ? 'center' : 'left'),
-                                                borderBottom: '1px solid #E5E7EB',
-                                                overflow: 'visible',
-                                                textOverflow: 'clip',
-                                            }}
+                        },
+                        '& *': {
+                            maxWidth: '100%',
+                            boxSizing: 'border-box',
+                        },
+                        // Allow date picker icon button to be visible (popup uses portal, so doesn't need overflow visible)
+                        '& .MuiPickersTextField-root': {
+                            width: '100%',
+                            maxWidth: '100%',
+                            '& .MuiInputAdornment-root': {
+                                overflowX: 'visible !important',
+                                '& .MuiIconButton-root': {
+                                    overflowX: 'visible !important',
+                                    '& svg': {
+                                        width: '28px !important',
+                                        height: '28px !important',
+                                        fontSize: '28px !important',
+                                    },
+                                },
+                            },
+                            '& .MuiPickersInputAdornment-root': {
+                                '& .MuiIconButton-root': {
+                                    '& svg': {
+                                        width: '28px !important',
+                                        height: '28px !important',
+                                        fontSize: '28px !important',
+                                    },
+                                },
+                            },
+                        },
+                    }}
+                >
+                    <Table stickyHeader sx={{
+                        width: '100%',
+                        tableLayout: 'auto',
+                        margin: 0,
+                        padding: 0,
+                    }}>
+                        <TableHead>
+                            <TableRow>
+                                {visibleColumns.map((column, index) => {
+                                    // The whole header cell toggles asc/desc — the arrows are
+                                    // indicators (their own clicks stopPropagation, same action).
+                                    const isHeaderSortable =
+                                        column.sortable !== false && column.key !== 'checkbox' && totalRows > 0;
+                                    return (
+                                    <TableCell
+                                        key={index}
+                                        sx={{
+                                            fontFamily: "'Lexend', sans-serif",
+                                            fontWeight: 600,
+                                            fontSize: '14px',
+                                            lineHeight: '18px',
+                                            color: '#374151',
+                                            padding: column.key === 'actions' ? '3px' : '4px 12px',
+                                            bgcolor: '#F9FAFB',
+                                            whiteSpace: 'nowrap',
+                                            width: column?.columnWidth || 'auto',
+                                            minWidth: column?.columnWidth || 'auto',
+                                            maxWidth: column?.columnWidth ? column.columnWidth : 'none',
+                                            cursor: 'default',
+                                            textAlign: column.headerAlign || (column.key === 'actions' ? 'center' : 'left'),
+                                            borderBottom: '1px solid #E5E7EB',
+                                            overflow: 'visible',
+                                            textOverflow: 'clip',
+                                        }}
+                                    >
+                                        <Box
+                                          display="flex"
+                                          alignItems="center"
+                                          gap={0.5}
+                                          onClick={isHeaderSortable ? () => onSortRequest(column.key as string) : undefined}
+                                          sx={{
+                                            justifyContent: column.headerAlign === 'center'
+                                              ? 'center'
+                                              : column.headerAlign === 'right'
+                                              ? 'flex-end'
+                                              : 'flex-start',
+                                            cursor: isHeaderSortable ? 'pointer' : 'default',
+                                            userSelect: isHeaderSortable ? 'none' : 'auto',
+                                          }}
                                         >
-                                            <Box
-                                              display="flex"
-                                              alignItems="center"
-                                              gap={0.5}
-                                              onClick={isHeaderSortable ? () => onSortRequest(column.key as string) : undefined}
-                                              sx={{
-                                                flexDirection: arrowsFirst ? 'row-reverse' : undefined,
-                                                justifyContent: justifyAlign === 'center'
-                                                  ? 'center'
-                                                  : justifyAlign === 'right' && !arrowsFirst
-                                                  ? 'flex-end'
-                                                  : 'flex-start',
-                                                cursor: isHeaderSortable ? 'pointer' : 'default',
-                                                userSelect: isHeaderSortable ? 'none' : 'auto',
-                                              }}
-                                            >
-                                                {column.key === 'checkbox' && totalRows > 0 ? (
-                                                    <Checkbox
-                                                        indeterminate={selectedRows.length > 0 && selectedRows.length < data.length}
-                                                        onChange={handleSelectAll}
-                                                        sx={{ p: 0 }}
-                                                    />
-                                                ) : column.key !== 'checkbox' ? (
-                                                    <Box>
-                                                        {column.headerRender ? column.headerRender() : column.header}
-                                                    </Box>
-                                                ) : null}
+                                            {column.key === 'checkbox' && totalRows > 0 ? (
+                                                <Checkbox
+                                                    indeterminate={selectedRows.length > 0 && selectedRows.length < data.length}
+                                                    onChange={handleSelectAll}
+                                                    sx={{ p: 0 }}
+                                                />
+                                            ) : column.key !== 'checkbox' ? (
+                                                <Box>
+                                                    {column.headerRender ? column.headerRender() : column.header}
+                                                </Box>
+                                            ) : null}
 
-                                                {column.sortable !== false && totalRows > 0 && (
-                                                    <Box
-                                                        sx={{
-                                                            display: 'flex',
-                                                            flexDirection: 'column',
-                                                            alignItems: 'center',
-                                                            justifyContent: 'center',
-                                                            gap: 0,
-                                                            marginLeft: arrowsFirst ? 0 : '4px',
-                                                            marginRight: arrowsFirst ? '4px' : undefined,
-                                                            cursor: 'pointer',
-                                                            userSelect: 'none',
-                                                            width: '16px',
-                                                            height: '20px',
-                                                        }}
+                                            {column.sortable !== false && totalRows > 0 && (
+                                                <Box
+                                                    sx={{
+                                                        display: 'flex',
+                                                        flexDirection: 'column',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        gap: 0,
+                                                        marginLeft: '4px',
+                                                        cursor: 'pointer',
+                                                        userSelect: 'none',
+                                                        width: '16px',
+                                                        height: '20px',
+                                                    }}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        e.preventDefault();
+                                                        onSortRequest(column.key as string);
+                                                    }}
+                                                >
+                                                    <KeyboardArrowUpIcon
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             e.preventDefault();
                                                             onSortRequest(column.key as string);
                                                         }}
-                                                    >
-                                                        <KeyboardArrowUpIcon
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                e.preventDefault();
-                                                                onSortRequest(column.key as string);
-                                                            }}
-                                                            sx={{
-                                                                fontSize: 12,
-                                                                color: sortConfig.key === column.key && sortConfig.direction === 'asc' ? (brand ? c.iris700 : '#5C17E5') : (brand ? c.iris300 : '#B0BEC5'),
-                                                                marginBottom: '-2px',
-                                                                cursor: 'pointer',
-                                                                pointerEvents: 'auto'
-                                                            }}
-                                                        />
-                                                        <KeyboardArrowDownIcon
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                e.preventDefault();
-                                                                onSortRequest(column.key as string);
-                                                            }}
-                                                            sx={{
-                                                                fontSize: 12,
-                                                                color: sortConfig.key === column.key && sortConfig.direction === 'desc' ? (brand ? c.iris700 : '#5C17E5') : (brand ? c.iris300 : '#B0BEC5'),
-                                                                marginTop: '-2px',
-                                                                cursor: 'pointer',
-                                                                pointerEvents: 'auto'
-                                                            }}
-                                                        />
-                                                    </Box>
-                                                )}
-                                            </Box>
-                                        </TableCell>
-                                        );
-                                    })}
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {paginatedData.length > 0 ? (
-                                    paginatedData.map((row, rowIndex) => {
-                                        const actualRowIndex = getActualRowIndex(rowIndex);
-                                        return (
-                                            <TableRow
-                                                key={actualRowIndex}
-                                                sx={brand ? BRAND_TABLE.row : {
-                                                    backgroundColor: '#FFFFFF !important',
-                                                    borderBottom: 'none',
-                                                    '&:hover': {
-                                                        backgroundColor: '#F9FAFB !important',
-                                                    },
-                                                    '&:focus': {
-                                                        backgroundColor: '#F9FAFB !important',
-                                                    },
-                                                    '&:active': {
-                                                        backgroundColor: '#F9FAFB !important',
-                                                    },
-                                                }}
-                                            >
-                                                {visibleColumns.map((column, colIndex) => (
-                                                    <TableCell
-                                                        key={colIndex}
-                                                        sx={brand ? {
-                                                            ...BRAND_TABLE.bodyCell,
-                                                            whiteSpace: column.nowrap ? 'nowrap' : 'normal',
-                                                            wordBreak: column.nowrap ? 'normal' : 'break-word',
-                                                            width: column?.columnWidth || 'auto',
-                                                            minWidth: column?.columnWidth ? undefined : 'auto',
-                                                            maxWidth: column?.columnWidth || 'none',
-                                                            textAlign: column.align || (column.key === 'actions' ? 'center' : 'left'),
-                                                        } : {
-                                                            fontFamily: "'Lexend', sans-serif",
-                                                            fontWeight: 400,
-                                                            fontSize: '14px',
-                                                            lineHeight: '20px',
-                                                            color: '#374151',
-                                                            padding: column.key === 'actions' ? '3px' : '12px 16px',
-                                                            whiteSpace: column.nowrap ? 'nowrap' : 'normal',
-                                                            wordBreak: column.nowrap ? 'normal' : 'break-word',
-                                                            width: column?.columnWidth || 'auto',
-                                                            minWidth: column?.columnWidth ? undefined : 'auto',
-                                                            maxWidth: column?.columnWidth || 'none',
-                                                            textAlign: column.align || (column.key === 'actions' ? 'center' : 'left'),
-                                                            borderBottom: '1px solid #F3F4F6',
-                                                            overflow: 'hidden',
-                                                            textOverflow: 'ellipsis',
-                                                            position: 'relative',
+                                                        sx={{
+                                                            fontSize: 12,
+                                                            color: sortConfig.key === column.key && sortConfig.direction === 'asc' ? '#5C17E5' : '#B0BEC5',
+                                                            marginBottom: '-2px',
+                                                            cursor: 'pointer',
+                                                            pointerEvents: 'auto'
                                                         }}
-                                                    >
-                                                        {column.key === 'checkbox' && totalRows > 0 ? (
-                                                            <Checkbox
-                                                                checked={selectedRows.includes(actualRowIndex)}
-                                                                onChange={() => handleSelectRow(rowIndex)}
-                                                                sx={{ p: 0 }}
-                                                            />
-                                                        ) : column.key !== 'checkbox' ? (
-                                                            column.render ? column.render(row) : (row as any)[column.key]
-                                                        ) : null}
-                                                    </TableCell>
-                                                ))}
-                                            </TableRow>
-                                        );
-                                    })
+                                                    />
+                                                    <KeyboardArrowDownIcon
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            e.preventDefault();
+                                                            onSortRequest(column.key as string);
+                                                        }}
+                                                        sx={{
+                                                            fontSize: 12,
+                                                            color: sortConfig.key === column.key && sortConfig.direction === 'desc' ? '#5C17E5' : '#B0BEC5',
+                                                            marginTop: '-2px',
+                                                            cursor: 'pointer',
+                                                            pointerEvents: 'auto'
+                                                        }}
+                                                    />
+                                                </Box>
+                                            )}
+                                        </Box>
+                                    </TableCell>
+                                    );
+                                })}
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {paginatedData.length > 0 ? (
+                                paginatedData.map((row, rowIndex) => {
+                                    const actualRowIndex = getActualRowIndex(rowIndex);
+                                    return (
+                                        <TableRow
+                                            key={actualRowIndex}
+                                            sx={{
+                                                backgroundColor: '#FFFFFF !important',
+                                                borderBottom: 'none',
+                                                '&:hover': {
+                                                    backgroundColor: '#F9FAFB !important',
+                                                },
+                                                '&:focus': {
+                                                    backgroundColor: '#F9FAFB !important',
+                                                },
+                                                '&:active': {
+                                                    backgroundColor: '#F9FAFB !important',
+                                                },
+                                            }}
+                                        >
+                                            {visibleColumns.map((column, colIndex) => (
+                                                <TableCell
+                                                    key={colIndex}
+                                                    sx={{
+                                                        fontFamily: "'Lexend', sans-serif",
+                                                        fontWeight: 400,
+                                                        fontSize: '14px',
+                                                        lineHeight: '20px',
+                                                        color: '#374151',
+                                                        padding: column.key === 'actions' ? '3px' : '12px 16px',
+                                                        whiteSpace: column.nowrap ? 'nowrap' : 'normal',
+                                                        wordBreak: column.nowrap ? 'normal' : 'break-word',
+                                                        width: column?.columnWidth || 'auto',
+                                                        minWidth: column?.columnWidth ? undefined : 'auto',
+                                                        maxWidth: column?.columnWidth || 'none',
+                                                        textAlign: column.key === 'actions' ? 'center' : 'left',
+                                                        borderBottom: '1px solid #F3F4F6',
+                                                        overflow: 'hidden',
+                                                        textOverflow: 'ellipsis',
+                                                        position: 'relative',
+                                                    }}
+                                                >
+                                                    {column.key === 'checkbox' && totalRows > 0 ? (
+                                                        <Checkbox
+                                                            checked={selectedRows.includes(actualRowIndex)}
+                                                            onChange={() => handleSelectRow(rowIndex)}
+                                                            sx={{ p: 0 }}
+                                                        />
+                                                    ) : column.key !== 'checkbox' ? (
+                                                        column.render ? column.render(row) : (row as any)[column.key]
+                                                    ) : null}
+                                                </TableCell>
+                                            ))}
+                                        </TableRow>
+                                    );
+                                })
+                            ) : (
+                                <TableRow>
+                                    <TableCell colSpan={visibleColumns.length}>
+                                        <Typography align="center" sx={{ padding: 2 }}>
+                                            {emptyMessage}
+                                        </Typography>
+                                    </TableCell>
+                                </TableRow>
+                            )}
+                        </TableBody>
+                        {footerContent && (
+                            <TableFooter>
+                                {disableFooterWrapper ? (
+                                    footerContent
                                 ) : (
                                     <TableRow>
-                                        {brand ? (
-                                            <TableCell colSpan={visibleColumns.length} sx={{ p: 0, border: 'none' }}>
-                                                <Box sx={BRAND_TABLE.empty}>
-                                                    {emptyIcon}
-                                                    {emptyMessage}
-                                                </Box>
-                                            </TableCell>
-                                        ) : (
-                                        <TableCell colSpan={visibleColumns.length}>
-                                            <Typography align="center" sx={{ padding: 2 }}>
-                                                {emptyMessage}
-                                            </Typography>
+                                        <TableCell
+                                            colSpan={visibleColumns.length}
+                                            sx={{
+                                                padding: 0,
+                                                border: 'none',
+                                            }}
+                                        >
+                                            {footerContent}
                                         </TableCell>
-                                        )}
                                     </TableRow>
                                 )}
-                            </TableBody>
-                            {footerContent && (
-                                <TableFooter>
-                                    {disableFooterWrapper ? (
-                                        footerContent
-                                    ) : (
-                                        <TableRow>
-                                            <TableCell
-                                                colSpan={visibleColumns.length}
-                                                sx={{
-                                                    padding: 0,
-                                                    border: 'none',
-                                                }}
-                                            >
-                                                {footerContent}
-                                            </TableCell>
-                                        </TableRow>
-                                    )}
-                                </TableFooter>
-                            )}
-                        </Table>
-                    </TableContainer>
-                </Box>
-                {summaryContent}
-                {
-                    totalRows > 0 && (
+                            </TableFooter>
+                        )}
+                    </Table>
+                </TableContainer>
+            </Box>
+            {
+                totalRows > 0 && (
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            justifyContent: 'flex-start',
+                            alignItems: 'center',
+                            px: 2,
+                            py: 1.5,
+                            border: '1px solid #E5E7EB',
+                            borderTop: '1px solid #E5E7EB',
+                            gap: 2,
+                            bgcolor: '#F9FAFB',
+                            borderRadius: '0 0 12px 12px',
+                            marginTop: '-1px',
+                        }}
+                    >
                         <Box
-                            sx={brand ? BRAND_TABLE.pageBar : {
+                            sx={{
                                 display: 'flex',
-                                justifyContent: 'flex-start',
                                 alignItems: 'center',
-                                px: 2,
-                                py: 1.5,
-                                border: '1px solid #E5E7EB',
-                                borderTop: '1px solid #E5E7EB',
-                                gap: 2,
-                                bgcolor: '#F9FAFB',
-                                borderRadius: '0 0 12px 12px',
-                                marginTop: '-1px',
+                                border: '1px solid #E0E0E0',
+                                borderRadius: '4px',
+                                height: 32,
+                                px: 1,
+                                gap: 1,
+                                bgcolor: '#ffffff',
                             }}
                         >
-                            <Box
-                                sx={brand ? BRAND_TABLE.pageSelect : {
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    border: '1px solid #E0E0E0',
-                                    borderRadius: '4px',
-                                    height: 32,
-                                    px: 1,
-                                    gap: 1,
-                                    bgcolor: '#ffffff',
+                            <Select
+                                value={currentPage}
+                                onChange={handlePageSelectChange}
+                                variant="standard"
+                                disableUnderline
+                                IconComponent={KeyboardArrowDownIcon}
+                                sx={{
+                                    height: '100%',
+                                    '& .MuiSelect-select': { py: 0, pr: 2, display: 'flex', alignItems: 'center', minWidth: 20 },
+                                    '& .MuiSelect-icon': { top: '50%', transform: 'translateY(-50%)', color: '#5C17E5', fontSize: '24px' },
+                                    fontSize: '14px',
+                                    fontWeight: 'bold',
+                                    fontFamily: "'Lexend', sans-serif",
                                 }}
                             >
-                                <Select
-                                    value={currentPage}
-                                    onChange={handlePageSelectChange}
-                                    variant="standard"
-                                    disableUnderline
-                                    IconComponent={KeyboardArrowDownIcon}
-                                    sx={{
-                                        height: '100%',
-                                        '& .MuiSelect-select': { py: 0, pr: 2, display: 'flex', alignItems: 'center', minWidth: 20 },
-                                        '& .MuiSelect-icon': { top: '50%', transform: 'translateY(-50%)', color: brand ? c.iris700 : '#5C17E5', fontSize: '24px' },
-                                        fontSize: '14px',
-                                        fontWeight: brand ? 600 : 'bold',
-                                        fontFamily: brand ? brandFontFamily : "'Lexend', sans-serif",
-                                        ...(brand && { color: c.ink }),
-                                    }}
-                                >
-                                    {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNumber => (
-                                        <MenuItem key={pageNumber} value={pageNumber}>
-                                            {pageNumber}
-                                        </MenuItem>
-                                    ))}
-                                </Select>
-                                <Typography variant="body2" sx={{ whiteSpace: 'nowrap', color: brand ? c.slate : '#728197', fontSize: '14px', ...(brand && { fontFamily: brandFontFamily }) }}>
-                                    {`of ${totalPages} pages`}
-                                </Typography>
-                            </Box>
-
-                            <Box sx={{ display: 'flex', gap: 1 }}>
-                                <IconButton
-                                    onClick={() => handlePageChange(currentPage - 1)}
-                                    disabled={currentPage === 1}
-                                    disableFocusRipple={brand}
-                                    sx={brand ? BRAND_TABLE.pageButton : {
-                                        border: '1px solid #E0E0E0',
-                                        borderRadius: '4px',
-                                        p: 0.5,
-                                        height: 32,
-                                        width: 32,
-                                        bgcolor: '#ffffff',
-                                        '&:hover:not(:disabled)': {
-                                            bgcolor: '#F3E8FF',
-                                            borderColor: '#5C17E5',
-                                        },
-                                        '&:disabled': {
-                                            opacity: 0.4,
-                                        }
-                                    }}
-                                >
-                                    <KeyboardArrowLeftIcon fontSize="small" />
-                                </IconButton>
-                                <IconButton
-                                    onClick={() => handlePageChange(currentPage + 1)}
-                                    disabled={currentPage === totalPages}
-                                    disableFocusRipple={brand}
-                                    sx={brand ? BRAND_TABLE.pageButton : {
-                                        border: '1px solid #E0E0E0',
-                                        borderRadius: '4px',
-                                        p: 0.5,
-                                        height: 32,
-                                        width: 32,
-                                        bgcolor: '#ffffff',
-                                        '&:hover:not(:disabled)': {
-                                            bgcolor: '#F3E8FF',
-                                            borderColor: '#5C17E5',
-                                        },
-                                        '&:disabled': {
-                                            opacity: 0.4,
-                                        }
-                                    }}
-                                >
-                                    <KeyboardArrowRightIcon fontSize="small" />
-                                </IconButton>
-                            </Box>
+                                {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNumber => (
+                                    <MenuItem key={pageNumber} value={pageNumber}>
+                                        {pageNumber}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                            <Typography variant="body2" sx={{ whiteSpace: 'nowrap', color: '#728197', fontSize: '14px' }}>
+                                {`of ${totalPages} pages`}
+                            </Typography>
                         </Box>
-                    )
-                }
-            </TableCard>
+
+                        <Box sx={{ display: 'flex', gap: 1 }}>
+                            <IconButton
+                                onClick={() => handlePageChange(currentPage - 1)}
+                                disabled={currentPage === 1}
+                                sx={{
+                                    border: '1px solid #E0E0E0',
+                                    borderRadius: '4px',
+                                    p: 0.5,
+                                    height: 32,
+                                    width: 32,
+                                    bgcolor: '#ffffff',
+                                    '&:hover:not(:disabled)': {
+                                        bgcolor: '#F3E8FF',
+                                        borderColor: '#5C17E5',
+                                    },
+                                    '&:disabled': {
+                                        opacity: 0.4,
+                                    }
+                                }}
+                            >
+                                <KeyboardArrowLeftIcon fontSize="small" />
+                            </IconButton>
+                            <IconButton
+                                onClick={() => handlePageChange(currentPage + 1)}
+                                disabled={currentPage === totalPages}
+                                sx={{
+                                    border: '1px solid #E0E0E0',
+                                    borderRadius: '4px',
+                                    p: 0.5,
+                                    height: 32,
+                                    width: 32,
+                                    bgcolor: '#ffffff',
+                                    '&:hover:not(:disabled)': {
+                                        bgcolor: '#F3E8FF',
+                                        borderColor: '#5C17E5',
+                                    },
+                                    '&:disabled': {
+                                        opacity: 0.4,
+                                    }
+                                }}
+                            >
+                                <KeyboardArrowRightIcon fontSize="small" />
+                            </IconButton>
+                        </Box>
+                    </Box>
+                )
+            }
         </>
     );
 };
-
-// The brand look draws the rows, summary and pagination as one card; the old
-// look keeps them as separate siblings (no wrapper element).
-const TableCard: React.FC<{ brand: boolean; children: React.ReactNode }> = ({ brand, children }) =>
-    brand ? <Box sx={BRAND_TABLE.card}>{children}</Box> : <>{children}</>;

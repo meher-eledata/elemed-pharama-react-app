@@ -13,8 +13,6 @@ import CloseIcon from '@mui/icons-material/Close';
 import { StandardButton } from '../../Common';
 import { PRODUCT_SCHEDULE_OPTIONS } from '../../../config/constants/product.constants';
 import { SCHEDULE_ATTRIBUTION_MODAL_LABELS } from '../../../config/label/ScheduleAttributionModal.labels';
-import { useBrandUi } from '../../../theme/brandAppTheme';
-import { brandColors as c, brandFontFamily, brandShadow, brandType } from '../../../theme/brandTokens';
 
 interface ScheduleAttributionModalProps {
   open: boolean;
@@ -40,17 +38,6 @@ const modalStyle = {
   fontFamily: "'Lexend', sans-serif",
 };
 
-// Elemed brand look, used only inside BrandAppScope (useBrandUi).
-const brandModalStyle = {
-  ...modalStyle,
-  bgcolor: c.white,
-  borderRadius: '16px',
-  borderColor: c.line,
-  boxShadow: brandShadow.card,
-  fontFamily: brandFontFamily,
-  color: c.ink,
-};
-
 const L = SCHEDULE_ATTRIBUTION_MODAL_LABELS;
 
 // One-time attribution popup: shown when a product with schedule NULL (never
@@ -65,8 +52,6 @@ const ScheduleAttributionModal: React.FC<ScheduleAttributionModalProps> = ({
   onCancel,
 }) => {
   const [choice, setChoice] = useState('');
-  const brand = useBrandUi();
-  const buttonSize = brand ? 'large' : 'medium';
 
   useEffect(() => {
     if (open) setChoice('');
@@ -74,38 +59,22 @@ const ScheduleAttributionModal: React.FC<ScheduleAttributionModalProps> = ({
 
   return (
     <Modal open={open} onClose={onCancel}>
-      <Box sx={brand ? brandModalStyle : modalStyle}>
+      <Box sx={modalStyle}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-          <Typography sx={brand ? { ...brandType.h3, fontFamily: brandFontFamily, color: c.ink } : { fontWeight: 700, fontSize: '18px', color: '#1A212B' }}>
+          <Typography sx={{ fontWeight: 700, fontSize: '18px', color: '#1A212B' }}>
             {L.TITLE}
           </Typography>
-          <IconButton
-            onClick={onCancel}
-            size="small"
-            disableFocusRipple={brand}
-            aria-label="close"
-            sx={brand ? {
-              color: c.slate,
-              '&:hover': { backgroundColor: c.iris50, color: c.ink },
-              '&.Mui-focusVisible': { outline: `3px solid ${c.iris700}`, outlineOffset: '2px' },
-            } : undefined}
-          >
+          <IconButton onClick={onCancel} size="small" aria-label="close">
             <CloseIcon />
           </IconButton>
         </Box>
 
-        <Typography sx={brand ? { fontSize: '15px', fontFamily: brandFontFamily, color: c.slate, mb: 2 } : { fontSize: '14px', color: '#6B7280', mb: 2 }}>
+        <Typography sx={{ fontSize: '14px', color: '#6B7280', mb: 2 }}>
           {L.DESCRIPTION.replace('{product}', productName)}
         </Typography>
 
-        <FormControl fullWidth size={brand ? 'medium' : 'small'} sx={{ mb: 3 }}>
-          <InputLabel
-            id="schedule-attribution-label"
-            // Brand fields are 48px, not MUI's 56px: centre the resting label.
-            sx={brand ? { '&:not(.MuiInputLabel-shrink)': { transform: 'translate(14px, 12px) scale(1)' } } : undefined}
-          >
-            {L.FIELD_LABEL}
-          </InputLabel>
+        <FormControl fullWidth size="small" sx={{ mb: 3 }}>
+          <InputLabel id="schedule-attribution-label">{L.FIELD_LABEL}</InputLabel>
           <Select
             labelId="schedule-attribution-label"
             label={L.FIELD_LABEL}
@@ -121,12 +90,12 @@ const ScheduleAttributionModal: React.FC<ScheduleAttributionModalProps> = ({
         </FormControl>
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1.5 }}>
-          <StandardButton variant="secondary" size={buttonSize} onClick={onCancel} disabled={saving}>
+          <StandardButton variant="secondary" size="medium" onClick={onCancel} disabled={saving}>
             {L.CANCEL_BUTTON}
           </StandardButton>
           <StandardButton
             variant="primary"
-            size={buttonSize}
+            size="medium"
             onClick={() => choice && onSelect(choice)}
             disabled={!choice || saving}
           >

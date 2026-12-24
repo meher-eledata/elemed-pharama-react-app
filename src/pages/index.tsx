@@ -65,9 +65,8 @@ export const Pages = () => {
       {/* App Routes - Protected by Authentication */}
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardLayout />}>
-          {/* On the Elemed brand: the pharmacist dashboard (here), New Sale
-              (/sales/new) and the admin home (/admin). Every other page keeps the
-              old look; so does the same DashboardMain under the /admin/reports KPIs tab. */}
+          {/* The pharmacist dashboard is on the Elemed brand; the same DashboardMain
+              under /admin/reports (KPIs tab) is outside the scope and keeps its old look. */}
           <Route index element={<BrandAppScope><DashboardMain /></BrandAppScope>} />
         </Route>
 
@@ -93,7 +92,7 @@ export const Pages = () => {
 
           <Route path="/sales" element={<DashboardLayout />}>
             <Route index element={<SaleHistory />} />
-            <Route path="new" element={<BrandAppScope><Sale /></BrandAppScope>} />
+            <Route path="new" element={<Sale />} />
             <Route path="drafts" element={<SaleDrafts />} />
             <Route path="receipt" element={<SalesReceipt />} />
             <Route path="sale-return" element={<SaleReturn />} />
@@ -118,7 +117,7 @@ export const Pages = () => {
         {/* Admin Routes - Restricted to 'Admin' roles */}
         <Route element={<RoleGuard allowedRoles={['admin', 'Admin']} />}>
           <Route path={ADMIN_CONSTANTS.ROUTE_BASE} element={<DashboardLayout />}>
-            <Route index element={<BrandAppScope><AdminDashboard /></BrandAppScope>} />
+            <Route index element={<AdminDashboard />} />
             <Route path="master" element={<Masterpage enableDownload />} />
             <Route path="users" element={<Users />} />
             <Route path="reports" element={<Reports />} />

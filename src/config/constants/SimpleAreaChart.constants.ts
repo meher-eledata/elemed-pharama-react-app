@@ -1,3 +1,4 @@
+import { alpha } from "@mui/material/styles";
 import { brandColors } from "../../theme/brandTokens";
 
 export const DASHBOARD_CONSTANTS = {
@@ -11,26 +12,15 @@ export const DASHBOARD_CONSTANTS = {
     },
   };
 
-// Elemed brand series, used only inside BrandAppScope: every chart is an
-// iris-700 line over an iris-200 area (the card applies the area opacity).
-const brandSeries = {
-  main: brandColors.iris700,
-  area: brandColors.iris200,
-  percentBg: brandColors.success50,
-  percentText: brandColors.success700,
-};
+const brandPercent = { percentBg: brandColors.success50, percentText: brandColors.success700 };
+
+// Elemed brand series colours, used only inside BrandAppScope. The area is a
+// light wash of the line colour (the 50/100 tints are too faint on white).
+const brandSeries = (main: string) => ({ main, area: alpha(main, 0.14), ...brandPercent });
 
 export const BRAND_SERIES_COLORS: typeof DASHBOARD_CONSTANTS.SERIES_COLORS = {
-  PATIENTS: brandSeries,
-  REVENUE: brandSeries,
-  SALES: brandSeries,
+  PATIENTS: brandSeries(brandColors.iris700),
+  REVENUE: brandSeries(brandColors.apricot400),
+  SALES: brandSeries(brandColors.success700),
 };
-
-// Brand chart grid: cards at least 340px wide, 16px apart.
-export const BRAND_CHART_GRID = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
-  gap: '16px',
-};
-export const BRAND_CHART_SKELETON_HEIGHT = 276;
   

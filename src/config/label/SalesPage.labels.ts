@@ -29,20 +29,6 @@ export const SALES_PAGE_LABELS = {
   DELETE_ITEMS_TITLE: "Delete Items",
   DELETE_CONFIRMATION_MESSAGE: "Are you sure you want to delete {count} item(s)? This action cannot be undone.",
 
-  // Cart row actions and expiry status (screen-reader text)
-  SAVE_EDIT_LABEL: "Save",
-  CANCEL_EDIT_LABEL: "Cancel edit",
-  EDIT_ITEM_LABEL: "Edit",
-  NEAR_EXPIRY_STATUS: "Near expiry",
-  EXPIRED_STATUS: "Expired",
-
-  // Find product clear button
-  CLEAR_PRODUCT_LABEL: "Clear product",
-
-  // Quantity stepper
-  DECREASE_QTY_LABEL: "Decrease quantity",
-  INCREASE_QTY_LABEL: "Increase quantity",
-
   // Summary
   TOTAL_CART_VALUE: "Total Cart value : Rs {amount}",
 

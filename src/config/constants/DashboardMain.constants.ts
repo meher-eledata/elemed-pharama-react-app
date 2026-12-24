@@ -1,4 +1,4 @@
-import { brandColors, brandFontFamily } from "../../theme/brandTokens";
+import { brandColors, brandFontFamily, brandType } from "../../theme/brandTokens";
 
 export const DASHBOARD_MAIN_CONSTANTS = {
   PAGE: {
@@ -34,7 +34,6 @@ export const DASHBOARD_MAIN_CONSTANTS = {
 
 // Elemed brand styles for the dashboard page, used only inside BrandAppScope.
 export const DASHBOARD_MAIN_BRAND = {
-  ACTIONS: { display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '12px' },
-  FILTER_ROW: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 24px' },
-  SECTION_TITLE: { fontFamily: brandFontFamily, fontSize: '20px', lineHeight: 1.35, fontWeight: 600, color: brandColors.ink, m: 0 },
+  HEADING: { fontFamily: brandFontFamily, ...brandType.h1, color: brandColors.ink },
+  SECTION_TITLE: { fontFamily: brandFontFamily, ...brandType.h3, color: brandColors.ink },
 };

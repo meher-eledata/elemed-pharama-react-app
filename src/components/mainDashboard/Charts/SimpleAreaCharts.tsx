@@ -4,13 +4,8 @@ import dayjs from 'dayjs';
 import ChartCard from './ChartsCard';
 import { useGetInvoiceKpisQuery } from '../../../redux/slices/dashboardApi';
 import { DASHBOARD_LABELS } from '../../../config/label/SimpleAreaChart.label';
-import {
-  BRAND_CHART_GRID,
-  BRAND_CHART_SKELETON_HEIGHT,
-  BRAND_SERIES_COLORS,
-  DASHBOARD_CONSTANTS,
-} from '../../../config/constants/SimpleAreaChart.constants';
-import { niceIntegerAxis } from '../../../utils/chartAxis';
+import { BRAND_SERIES_COLORS, DASHBOARD_CONSTANTS } from '../../../config/constants/SimpleAreaChart.constants';
+import { DASHBOARD_MAIN_BRAND } from '../../../config/constants/DashboardMain.constants';
 import { useBrandUi } from '../../../theme/brandAppTheme';
 
 interface DailyData {
@@ -52,15 +47,6 @@ const ThreeChartsComponent: React.FC<ThreeChartsComponentProps> = ({ dateRange }
   });
 
   if (isLoading) {
-    if (brand) {
-      return (
-        <Box sx={BRAND_CHART_GRID}>
-          {[1, 2, 3].map((i) => (
-            <Skeleton key={i} variant="rectangular" height={BRAND_CHART_SKELETON_HEIGHT} sx={{ borderRadius: '16px' }} />
-          ))}
-        </Box>
-      );
-    }
     return (
       <Grid container spacing={4} mt={1}>
         {[1, 2, 3].map((i) => (
@@ -124,8 +110,8 @@ const ThreeChartsComponent: React.FC<ThreeChartsComponentProps> = ({ dateRange }
         },
         yAxisConfig: {
           min: 0,
-          max: 4,
-          tickInterval: niceIntegerAxis(0).ticks,
+          max: 1,
+          tickInterval: [0, 1],
         },
       };
     }
@@ -142,9 +128,7 @@ const ThreeChartsComponent: React.FC<ThreeChartsComponentProps> = ({ dateRange }
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
     const seriesData = filteredData.map((d) => Number(d.amount ?? d.count ?? 0));
-    // Local midnight of each calendar day, so the axis labels never show the
-    // previous day west of UTC.
-    const xAxisDates = filteredData.map((d) => (toLocalCalendarDate(d.date) ?? dayjs(d.date)).toISOString());
+    const xAxisDates = filteredData.map((d) => new Date(d.date).toISOString());
 
     // Prioritize total value from API if available for the specific key
     const apiTotal = kpis[totalKey];
@@ -152,8 +136,11 @@ const ThreeChartsComponent: React.FC<ThreeChartsComponentProps> = ({ dateRange }
       ? apiTotal
       : seriesData.reduce((acc, val) => acc + val, 0);
 
-    // Whole-number ticks from 0 (never 0.3 / 0.5 / 0.8 on a small count).
-    const yAxis = niceIntegerAxis(Math.max(0, ...seriesData), DASHBOARD_CONSTANTS.Y_AXIS_TICKS);
+    const maxVal = Math.max(0, ...seriesData);
+    const safeMax = maxVal <= 0 ? 1 : maxVal;
+    const ticks = DASHBOARD_CONSTANTS.Y_AXIS_TICKS;
+    const inc = safeMax / (ticks - 1);
+    const tickInterval = Array.from({ length: ticks }, (_, i) => +(i * inc).toFixed(2));
 
     const isRevenue = totalPrefix === '₹';
     const formattedValue = isRevenue
@@ -170,8 +157,8 @@ const ThreeChartsComponent: React.FC<ThreeChartsComponentProps> = ({ dateRange }
       },
       yAxisConfig: {
         min: 0,
-        max: yAxis.max,
-        tickInterval: yAxis.ticks,
+        max: safeMax,
+        tickInterval,
       },
     };
   };
@@ -204,8 +191,26 @@ const ThreeChartsComponent: React.FC<ThreeChartsComponentProps> = ({ dateRange }
   const salesProps = prepareChartProps(DASHBOARD_LABELS.CHART_SALES, 'salesByDay', 'totalSales');
   const patientsProps = prepareChartProps(DASHBOARD_LABELS.CHART_PATIENTS, 'uniquePatientsByDay', 'uniquePatients');
 
-  const cards = (
-    <>
+  return (
+    <Box sx={{ p: 0, width: '100%' }}>
+      <Typography
+        component={brand ? 'h2' : 'p'}
+        sx={{
+          ...(brand ? DASHBOARD_MAIN_BRAND.SECTION_TITLE : { fontFamily: "'Lexend', sans-serif", fontWeight: 600 }),
+          mb: '12px',
+          mt: '28px',
+        }}
+      >
+        {DASHBOARD_LABELS.SALES_CONTRACTS_TITLE}
+      </Typography>
+      {/* Brand: the 16px gap matches the summary-card grid below, so the columns line up. */}
+      <Stack
+        direction={{ xs: 'column', md: 'row' }}
+        spacing={brand ? 2 : 4}
+        flexWrap="wrap"
+        justifyContent={{ xs: 'stretch', md: 'flex-start' }}
+        alignItems={{ xs: 'stretch', md: 'stretch' }}
+      >
         <ChartCard
           {...patientsProps}
           colors={seriesColors.PATIENTS}
@@ -224,33 +229,6 @@ const ThreeChartsComponent: React.FC<ThreeChartsComponentProps> = ({ dateRange }
           csvData={getCsvData(kpis?.salesByDay || [], 'count', DASHBOARD_LABELS.CSV_TOTAL_SALES)}
           filename={`total_sales_report_${fileDuration}.csv`}
         />
-    </>
-  );
-
-  // Brand: DashboardMain renders the "Sales Contracts" heading beside the date filter.
-  if (brand) return <Box sx={BRAND_CHART_GRID}>{cards}</Box>;
-
-  return (
-    <Box sx={{ p: 0, width: '100%' }}>
-      <Typography
-        component="p"
-        sx={{
-          fontFamily: "'Lexend', sans-serif",
-          fontWeight: 600,
-          mb: '12px',
-          mt: '28px',
-        }}
-      >
-        {DASHBOARD_LABELS.SALES_CONTRACTS_TITLE}
-      </Typography>
-      <Stack
-        direction={{ xs: 'column', md: 'row' }}
-        spacing={4}
-        flexWrap="wrap"
-        justifyContent={{ xs: 'stretch', md: 'flex-start' }}
-        alignItems={{ xs: 'stretch', md: 'stretch' }}
-      >
-        {cards}
       </Stack>
     </Box>
   );

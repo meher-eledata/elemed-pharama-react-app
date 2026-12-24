@@ -4,7 +4,6 @@ import { Card, CardContent, Typography, Box, Link } from "@mui/material";
 import { SUMMARY_CARD_BRAND, SUMMARY_CARD_CONSTANTS } from "../../../config/constants/SummaryCard.constants";
 import { SUMMARY_CARD_LABELS } from "../../../config/label/SummaryCard.labels";
 import { useBrandUi } from "../../../theme/brandAppTheme";
-import { brandColors } from "../../../theme/brandTokens";
 
 interface SummaryCardProps {
   title: string;
@@ -18,10 +17,6 @@ interface SummaryCardProps {
   icon?: React.ReactNode;
   onActionClick?: () => void;
   disabled?: boolean;
-  /** Brand only: a decorative icon before the title. */
-  leadingIcon?: React.ReactNode;
-  /** Brand only: the value's accent colour (default ink). */
-  valueColor?: string;
 }
 
 const SummaryCard: React.FC<SummaryCardProps> = ({
@@ -33,29 +28,8 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
   icon,
   onActionClick,
   disabled = false,
-  leadingIcon,
-  valueColor = brandColors.ink,
 }) => {
   const brand = useBrandUi();
-  const titleText = (
-    <Typography
-      variant="h6"
-      component={brand ? "h3" : "h6"}
-      gutterBottom={!brand}
-      sx={
-        brand
-          ? SUMMARY_CARD_BRAND.TITLE
-          : {
-              fontFamily: SUMMARY_CARD_CONSTANTS.TITLE.FONT_FAMILY,
-              fontWeight: SUMMARY_CARD_CONSTANTS.TITLE.FONT_WEIGHT,
-              color: SUMMARY_CARD_CONSTANTS.TITLE.COLOR,
-              size: SUMMARY_CARD_CONSTANTS.TITLE.SIZE,
-            }
-      }
-    >
-      {title}
-    </Typography>
-  );
   return (
     <Card
       sx={{
@@ -69,18 +43,27 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
             }),
       }}
     >
-      <CardContent sx={brand ? SUMMARY_CARD_BRAND.CONTENT : undefined}>
+      <CardContent>
         {/* Title */}
-        {brand ? (
-          <Box sx={SUMMARY_CARD_BRAND.TITLE_ROW}>
-            {leadingIcon}
-            {titleText}
-          </Box>
-        ) : (
-          titleText
-        )}
+        <Typography
+          variant="h6"
+          component={brand ? "h3" : "h6"}
+          gutterBottom
+          sx={
+            brand
+              ? SUMMARY_CARD_BRAND.TITLE
+              : {
+                  fontFamily: SUMMARY_CARD_CONSTANTS.TITLE.FONT_FAMILY,
+                  fontWeight: SUMMARY_CARD_CONSTANTS.TITLE.FONT_WEIGHT,
+                  color: SUMMARY_CARD_CONSTANTS.TITLE.COLOR,
+                  size: SUMMARY_CARD_CONSTANTS.TITLE.SIZE,
+                }
+          }
+        >
+          {title}
+        </Typography>
 
-        <Box display="flex" alignItems="center" justifyContent="space-between" sx={brand ? SUMMARY_CARD_BRAND.VALUE_ROW : undefined}>
+        <Box display="flex" alignItems="center" justifyContent="space-between">
           <Box display="flex" alignItems="center">
             {(value !== undefined || content) && (
               <Typography
@@ -88,7 +71,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
                 component={brand ? "p" : "h4"}
                 sx={
                   brand
-                    ? { ...SUMMARY_CARD_BRAND.VALUE, color: valueColor }
+                    ? SUMMARY_CARD_BRAND.VALUE
                     : {
                         fontFamily: SUMMARY_CARD_CONSTANTS.VALUE.FONT_FAMILY,
                         fontWeight: SUMMARY_CARD_CONSTANTS.VALUE.FONT_WEIGHT,
@@ -137,17 +120,15 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
             {actionText && (
               <Link
                 component="button"
-                underline={brand ? "none" : "hover"}
+                underline="hover"
                 onClick={!disabled ? onActionClick : undefined}
                 sx={{
-                  display: brand ? SUMMARY_CARD_BRAND.ACTION.display : "inline-block",
+                  display: "inline-block",
                   ...(brand
                     ? {
                         fontFamily: SUMMARY_CARD_BRAND.ACTION.fontFamily,
                         fontSize: SUMMARY_CARD_BRAND.ACTION.fontSize,
                         fontWeight: SUMMARY_CARD_BRAND.ACTION.fontWeight,
-                        minHeight: SUMMARY_CARD_BRAND.ACTION.minHeight,
-                        alignItems: SUMMARY_CARD_BRAND.ACTION.alignItems,
                         color: disabled ? SUMMARY_CARD_BRAND.ACTION.disabledColor : SUMMARY_CARD_BRAND.ACTION.color,
                       }
                     : {

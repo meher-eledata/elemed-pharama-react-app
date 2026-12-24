@@ -1,23 +1,17 @@
 
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import '../../theme/fonts';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from '../../components/SideBar/SideBar';
 import { TopBar } from '../../components/TopBar/TopBar';
 import { Box } from "@mui/material";
 import { useSelector } from 'react-redux';
-import { ShellPageContext } from './ShellPageContext';
-import { brandColors, brandRail } from '../../theme/brandTokens';
 
 export const DashboardLayout = () => {
   const user = useSelector((state: any) => state.auth.user);
   const displayName = user ? (user.first_name && user.last_name ? `${user.first_name} ${user.last_name}` : user.username) : "Guest";
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [actualSidebarOpen, setActualSidebarOpen] = useState(false);
-  // A BrandPage asks for bleed: no gutters, so its band meets the top bar and
-  // the rail, on the brand page surface.
-  const [bleed, setBleed] = useState(false);
-  const shellPage = useMemo(() => ({ setBleed }), []);
 
   // Generate initials from user data
   const getInitials = () => {
@@ -53,9 +47,13 @@ export const DashboardLayout = () => {
           maxWidth: '100%',
           marginLeft: { 
             xs: 0, // Mobile: no margin (sidebar overlays)
-            sm: actualSidebarOpen ? brandRail.expanded : brandRail.collapsed,
+            sm: actualSidebarOpen ? '12.5rem' : '3.75rem' // Desktop: 200px = 12.5rem, 60px = 3.75rem
           },
-          transition: 'margin-left 0.08s cubic-bezier(0.4, 0, 0.2, 1)', 
+          paddingLeft: { 
+            xs: '0.5rem',
+            sm: '0.5rem'
+          },
+          transition: 'margin-left 0.08s cubic-bezier(0.4, 0, 0.2, 1), padding-left 0.08s cubic-bezier(0.4, 0, 0.2, 1)', 
           willChange: 'margin-left', 
           boxSizing: 'border-box', 
           minWidth: 0,
@@ -69,18 +67,10 @@ export const DashboardLayout = () => {
           component="main" 
           flexGrow={1} 
           sx={{
-            // All page gutters live here (left includes the old 0.5rem column
-            // inset). The top gutter is a margin, as the old top-bar bottom
-            // margin was, so it stays put while main scrolls.
-            ...(bleed
-              ? { padding: 0, backgroundColor: brandColors.surface }
-              : {
-                  marginTop: '20px',
-                  paddingLeft: { xs: '1rem', sm: '1.5rem', md: '2rem' },
-                  paddingRight: { xs: '0.5rem', sm: '1rem', md: '1.5rem' },
-                  '@media (max-width: 768px)': { marginTop: '15px' },
-                }),
+            paddingLeft: { xs: '0.5rem', sm: '1rem', md: '1.5rem' },
+            paddingRight: { xs: '0.5rem', sm: '1rem', md: '1.5rem' },
             overflow: 'auto',
+            marginTop: 0,
             width: '100%',
             maxWidth: '100%',
             contain: 'layout style',
@@ -91,9 +81,7 @@ export const DashboardLayout = () => {
             msOverflowStyle: 'none',
           }}
         >
-          <ShellPageContext.Provider value={shellPage}>
-            <Outlet />
-          </ShellPageContext.Provider>
+          <Outlet />
         </Box>
       </Box>
     </Box>

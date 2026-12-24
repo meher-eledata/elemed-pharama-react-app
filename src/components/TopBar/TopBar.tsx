@@ -13,6 +13,7 @@ import {
   Skeleton,
   Tooltip,
 } from "@mui/material";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNoneOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import ErrorOutlineOutlinedIcon from "@mui/icons-material/ErrorOutlineOutlined";
@@ -52,7 +53,6 @@ import { TOPBAR_LABELS } from "../../config/label/TopBar.labels";
 import { extractErrorMessage } from "../../utils/errorUtils";
 import { focusOutline } from "../../theme/brandTheme";
 import { brandColors as c, brandFontFamily, brandShadow } from "../../theme/brandTokens";
-import { BellIcon, ChevronDownIcon } from "../icons/brand";
 
 import "./TopBar.scss";
 
@@ -270,45 +270,24 @@ export const TopBar: React.FC<TopBarProps> = ({ name: propName, initials, onTogg
       </Box>
       <Box className="right-controls" sx={{ marginLeft: "auto" }}>
         <IconButton
+          className="notification-icon-button"
           aria-label={NOTIFICATION_LABELS.ARIA_LABEL}
           aria-controls={alertsOpen ? "notifications-menu" : undefined}
           aria-haspopup="menu"
           aria-expanded={alertsOpen}
           disableFocusRipple
           onClick={handleAlertsOpen}
-          sx={{
-            width: 44,
-            height: 44,
-            p: 0,
-            borderRadius: '12px',
-            '&:hover': { backgroundColor: c.iris50 },
-            '&.Mui-focusVisible': focusOutline,
-          }}
         >
           {/* Capped at 9 (so never wider than "9+") and anchored to the icon's
               rectangular corner rather than a circular overlap — a "99+" badge
               overlapping circularly covered all but a sliver of the bell. */}
           <Badge
             badgeContent={unreadCount}
+            color="error"
             max={9}
-            sx={{
-              "& .MuiBadge-badge": {
-                top: 2,
-                right: -1,
-                height: 20,
-                minWidth: 20,
-                padding: '0 6px',
-                borderRadius: '99px',
-                bgcolor: c.apricot400,
-                color: c.ink,
-                fontFamily: brandFontFamily,
-                fontSize: '12px',
-                fontWeight: 700,
-                lineHeight: '20px',
-              },
-            }}
+            sx={{ "& .MuiBadge-badge": { bgcolor: c.danger700, fontFamily: brandFontFamily, fontWeight: 600 } }}
           >
-            <BellIcon size={26} tone="iris" />
+            <NotificationsNoneOutlinedIcon className="notification-icon" />
           </Badge>
         </IconButton>
         <Menu
@@ -624,13 +603,13 @@ export const TopBar: React.FC<TopBarProps> = ({ name: propName, initials, onTogg
             className="user-avatar"
             sx={{
               backgroundColor: c.iris100,
-              color: c.ink,
+              color: c.iris700,
               fontFamily: brandFontFamily,
-              fontWeight: 700,
-              fontSize: '15px',
+              fontWeight: 600,
+              fontSize: '14px',
               borderRadius: '50%', // Ensures perfect circle
-              width: 42,
-              height: 42
+              width: 40,
+              height: 40
             }}
           >
             {initials || getInitials(displayName)}
@@ -638,7 +617,7 @@ export const TopBar: React.FC<TopBarProps> = ({ name: propName, initials, onTogg
           <Typography variant="body1" component="span" className="user-name">
             {displayName}
           </Typography>
-          <ChevronDownIcon size={20} tone="slate" />
+          <KeyboardArrowDownIcon className="dropdown-arrow-icon" aria-hidden />
         </ButtonBase>
         {/* Menu rendered as a sibling (not inside the user-profile trigger) so
             its portal click/backdrop events don't bubble back into handleClick and

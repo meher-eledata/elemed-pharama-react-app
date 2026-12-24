@@ -1,10 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Box, Snackbar, Alert } from "@mui/material";
-import { BrandPage, MainActionButton } from "../../components/Common";
-import { ArrowRightIcon, CartIcon } from "../../components/icons/brand";
-import { useBrandUi } from "../../theme/brandAppTheme";
-import { brandColors } from "../../theme/brandTokens";
+import { Box, Typography, Snackbar, Alert } from "@mui/material";
+import { StandardButton } from "../../components/Common";
 import { useDispatch, useSelector } from "react-redux";
 import { ReusableTable } from "../../components/PharmaTable";
 import ConfirmationDialog from "../../components/DeleteDialogue/ConfirmationDialog";
@@ -57,7 +54,6 @@ import {
   canAddToCart,
   createCartItem,
   getInitialFormState,
-  expiryCalendarDay,
 } from "./SalesPage.utils";
 
 // Import Table Columns
@@ -67,23 +63,6 @@ import { getTableColumns } from "./SalesPage.columns";
 import ProductSelectionForm from "./components/ProductSelectionForm";
 import ValidationErrorAlert from "./components/ValidationErrorAlert";
 import BulkActionsBar from "./components/BulkActionsBar";
-
-// "Total Cart value : Rs {amount}" drawn as the label and a larger amount.
-const TOTAL_LABEL_END = SALES_PAGE_LABELS.TOTAL_CART_VALUE.indexOf(':') + 1;
-const TOTAL_CART_LABEL = SALES_PAGE_LABELS.TOTAL_CART_VALUE.slice(0, TOTAL_LABEL_END);
-const TOTAL_CART_AMOUNT = SALES_PAGE_LABELS.TOTAL_CART_VALUE.slice(TOTAL_LABEL_END).trim();
-
-// Total band under the cart rows, inside the table card.
-const totalBandSx = {
-  backgroundColor: brandColors.iris100,
-  borderTop: `1px solid ${brandColors.iris200}`,
-  padding: '14px 24px',
-  textAlign: 'right',
-  fontSize: '18px',
-  fontWeight: 600,
-  lineHeight: 1.5,
-  color: brandColors.ink,
-} as const;
 
 // Helper function to format stock error messages in a user-friendly way
 const formatStockErrorMessage = (errorMessage: string): string => {
@@ -97,7 +76,7 @@ const formatStockErrorMessage = (errorMessage: string): string => {
   if (maxQtyMatch) {
     const batchName = maxQtyMatch[1] || 'selected batch';
     const maxQty = maxQtyMatch[2] || '0';
-    return `Insufficient stock: The maximum available quantity for batch "${batchName}" is ${maxQty}. Please reduce the quantity or select a different batch.`;
+    return `⚠️ Insufficient stock: The maximum available quantity for batch "${batchName}" is ${maxQty}. Please reduce the quantity or select a different batch.`;
   }
 
   // Check for "No stock found" patterns
@@ -110,11 +89,11 @@ const formatStockErrorMessage = (errorMessage: string): string => {
     const batchMatch = errorMessage.match(batchPattern);
 
     if (productIdMatch && batchMatch) {
-      return `Insufficient stock: The selected batch "${batchMatch[1]}" for this product is not available. Please select a different batch or reduce the quantity.`;
+      return `⚠️ Insufficient stock: The selected batch "${batchMatch[1]}" for this product is not available. Please select a different batch or reduce the quantity.`;
     } else if (productIdMatch) {
-      return `Insufficient stock: This product is not available in the selected quantity. Please reduce the quantity or select a different batch.`;
+      return `⚠️ Insufficient stock: This product is not available in the selected quantity. Please reduce the quantity or select a different batch.`;
     } else {
-      return `Insufficient stock: The selected product/batch is not available. Please select a different batch or reduce the quantity.`;
+      return `⚠️ Insufficient stock: The selected product/batch is not available. Please select a different batch or reduce the quantity.`;
     }
   }
 
@@ -127,7 +106,7 @@ const formatStockErrorMessage = (errorMessage: string): string => {
     const batchName = insufficientMatch1[1].trim();
     const available = insufficientMatch1[2];
     const requested = insufficientMatch1[3];
-    return `Insufficient stock: Batch "${batchName}" has only ${available} unit${available !== '1' ? 's' : ''} available, but ${requested} unit${requested !== '1' ? 's' : ''} ${requested === '1' ? 'is' : 'are'} requested. Please reduce the quantity or select a different batch.`;
+    return `⚠️ Insufficient stock: Batch "${batchName}" has only ${available} unit${available !== '1' ? 's' : ''} available, but ${requested} unit${requested !== '1' ? 's' : ''} ${requested === '1' ? 'is' : 'are'} requested. Please reduce the quantity or select a different batch.`;
   }
 
   // Check for alternative pattern: "insufficient stock in batch X for product_id Y. have Z, need W"
@@ -138,7 +117,12 @@ const formatStockErrorMessage = (errorMessage: string): string => {
     const batchName = insufficientMatch2[1];
     const available = insufficientMatch2[3];
     const requested = insufficientMatch2[4];
-    return `Insufficient stock: Batch "${batchName}" has only ${available} unit${available !== '1' ? 's' : ''} available, but ${requested} unit${requested !== '1' ? 's' : ''} ${requested === '1' ? 'is' : 'are'} requested. Please reduce the quantity or select a different batch.`;
+    return `⚠️ Insufficient stock: Batch "${batchName}" has only ${available} unit${available !== '1' ? 's' : ''} available, but ${requested} unit${requested !== '1' ? 's' : ''} ${requested === '1' ? 'is' : 'are'} requested. Please reduce the quantity or select a different batch.`;
+  }
+
+  // Check for other stock-related errors
+  if (/insufficient|not available|out of stock|stock.*not found|maximum available/i.test(errorMessage)) {
+    return `⚠️ ${errorMessage}`;
   }
 
   return errorMessage;
@@ -179,7 +163,6 @@ export default function SalePage() {
   const location = useLocation();
   // Typed so cross-slice thunks (receiveApi.util.invalidateTags) dispatch cleanly.
   const dispatch = useDispatch<AppDispatch>();
-  const brandUi = useBrandUi();
 
   // Tracks whether we are leaving this page via the "Next" button toward the
   // receipt (a sanctioned flow that must keep the cart). Any other unmount
@@ -1044,13 +1027,16 @@ export default function SalePage() {
     handleCancelClick,
     handleDeleteClick,
     apiProducts,
-    brand: brandUi,
   });
 
   const totalAmount = cartTotal; // Use Redux selector instead of calculation
 
   return (
-    <BrandPage title={SALES_PAGE_LABELS.PAGE_TITLE}>
+    <Box sx={{ p: 0 }}>
+      <Typography variant="h4" fontWeight={700} mb={3}>
+        {SALES_PAGE_LABELS.PAGE_TITLE}
+      </Typography>
+
       {/* Product Selection Form */}
       <Box sx={{ position: 'relative' }}>
         <ProductSelectionForm
@@ -1138,22 +1124,28 @@ export default function SalePage() {
         onShowFiltersToggle={() => { }}
         currentFilterKey=""
         onFilterSelect={() => { }}
-        emptyIcon={<CartIcon size={64} strokeWidth={1.1} tone="iris" />}
-        summaryContent={
-          <Box sx={totalBandSx}>
-            {TOTAL_CART_LABEL}{' '}
-            <Box component="span" sx={{ fontSize: '24px', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
-              {TOTAL_CART_AMOUNT.replace('{amount}', totalAmount.toFixed(0))}
-            </Box>
-          </Box>
-        }
       />
 
-      {/* Next Button */}
-      <MainActionButton onClick={handleNext} sx={{ alignSelf: 'flex-end', mt: '8px' }}>
-        {SALES_PAGE_LABELS.NEXT_BUTTON}
-        <ArrowRightIcon size={22} strokeWidth={2} />
-      </MainActionButton>
+      {/* Total and Next Button */}
+      <Box sx={{ mt: 4, display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+        <Typography
+          sx={{
+            fontWeight: 700,
+            fontStyle: 'italic',
+            color: 'black',
+            mb: 2
+          }}
+        >
+          {SALES_PAGE_LABELS.TOTAL_CART_VALUE.replace('{amount}', totalAmount.toFixed(0))}
+        </Typography>
+        <StandardButton
+          onClick={handleNext}
+          variant="primary"
+          size="large"
+        >
+          {SALES_PAGE_LABELS.NEXT_BUTTON}
+        </StandardButton>
+      </Box>
 
       {/* Delete Confirmation Dialog */}
       <ConfirmationDialog
@@ -1199,7 +1191,7 @@ export default function SalePage() {
         message={
           pendingExpiredItem
             ? `Batch ${pendingExpiredItem.batchNumber} expired on ` +
-              `${dayjs(expiryCalendarDay(pendingExpiredItem.expiryDate) ?? pendingExpiredItem.expiryDate).format('DD MMM YYYY')}. ` +
+              `${dayjs(pendingExpiredItem.expiryDate).format('DD MMM YYYY')}. ` +
               `Add it to the invoice anyway?`
             : ''
         }
@@ -1234,6 +1226,6 @@ export default function SalePage() {
           {snackbarMessage}
         </Alert>
       </Snackbar>
-    </BrandPage>
+    </Box>
   );
 }

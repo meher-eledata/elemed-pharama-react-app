@@ -33,26 +33,6 @@ export const ADMIN_LABELS = {
       DESC: 'Review supplier credit transactions and post manual adjustments.',
       ACTION: 'Manage Supplier Credit',
     },
-    MASTER: {
-      TITLE: 'Master',
-      DESC: 'Access and Manage master data of products, suppliers, customers and doctors',
-      ACTION: 'Go to Master',
-    },
-    INVENTORY_ADJUSTMENT: {
-      TITLE: 'Inventory Adjustment',
-      DESC: 'Adjust inventory quantities for products and batches',
-      ACTION: 'Adjust Inventory',
-    },
-    HISTORICAL_DATA: {
-      TITLE: 'Historical Data',
-      DESC: 'Upload, browse, and download historical data files for the pharmacy.',
-      ACTION: 'Manage Files',
-    },
-    COMPLIANCE: {
-      TITLE: 'Compliance',
-      DESC: 'Licences and statutory papers, their renewal dates and expiry reminders.',
-      ACTION: 'Go to Compliance',
-    },
   },
 } as const;
 

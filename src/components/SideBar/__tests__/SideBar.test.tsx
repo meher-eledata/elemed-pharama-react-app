@@ -109,27 +109,16 @@ describe('Sidebar', () => {
   });
 
   describe('active item', () => {
-    it('marks only the current route as the page: a white tile with the iris two-tone icon', () => {
+    it('marks only the current route as the page, in iris-700 on iris-100', () => {
       renderSidebar('/inventory');
 
       const active = screen.getByRole('button', { name: 'Inventory' });
       expect(active).toHaveAttribute('aria-current', 'page');
-      expect(active).toHaveStyle({ backgroundColor: brandColors.white, color: brandColors.ink, height: '48px' });
-      expect(active.querySelector('svg')).toHaveAttribute('stroke', brandColors.iris700);
+      expect(active).toHaveStyle({ backgroundColor: brandColors.iris100, color: brandColors.iris700 });
 
       const rest = screen.getByRole('button', { name: 'Home' });
       expect(rest).not.toHaveAttribute('aria-current');
-      expect(rest).toHaveStyle({ color: brandColors.ink });
-      expect(rest).not.toHaveStyle({ backgroundColor: brandColors.white });
-      expect(rest.querySelector('svg')).toHaveAttribute('stroke', brandColors.ink);
-    });
-
-    it('is an iris-300 rail, 72px wide when collapsed', () => {
-      renderSidebar('/dashboard', false);
-      expect(screen.getByRole('navigation', { name: SIDEBAR_LABELS.NAV_ARIA_LABEL })).toHaveStyle({
-        backgroundColor: brandColors.iris300,
-        width: '72px',
-      });
+      expect(rest).toHaveStyle({ color: brandColors.slate });
     });
 
     it('marks the admin item for a nested admin route', () => {
