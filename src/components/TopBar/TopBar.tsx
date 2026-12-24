@@ -285,7 +285,7 @@ export const TopBar: React.FC<TopBarProps> = ({ name: propName, initials, onTogg
             badgeContent={unreadCount}
             color="error"
             max={9}
-            sx={{ "& .MuiBadge-badge": { bgcolor: c.danger700, fontFamily: brandFontFamily, fontWeight: 600 } }}
+            sx={{ "& .MuiBadge-badge": { bgcolor: c.apricot400, color: c.ink, fontFamily: brandFontFamily, fontWeight: 600 } }}
           >
             <NotificationsNoneOutlinedIcon className="notification-icon" />
           </Badge>

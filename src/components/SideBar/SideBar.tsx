@@ -177,8 +177,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
           overflow: 'hidden',
           overflowX: 'hidden',
           flexShrink: 0,
-          backgroundColor: c.white,
-          borderRight: `1px solid ${c.line}`,
+          backgroundColor: c.iris300,
+          borderRight: `1px solid ${c.iris300}`,
           boxSizing: 'border-box',
           fontFamily: brandFontFamily,
           paddingTop: '0.625rem', // 10px = 0.625rem
@@ -191,7 +191,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
           flexDirection: 'column',
           alignItems: 'flex-start',
           gap: 0,
-          color: c.slate,
+          color: c.ink,
           transition: "width 0.08s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.08s cubic-bezier(0.4, 0, 0.2, 1), max-width 0.08s cubic-bezier(0.4, 0, 0.2, 1)",
           willChange: 'width',
           contain: 'layout style paint',
@@ -278,16 +278,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
                 display: 'flex',
                 alignItems: 'center',
                 position: 'relative',
-                color: activeItemId === item.id ? c.iris700 : c.slate,
-                backgroundColor: activeItemId === item.id ? c.iris100 : 'transparent',
+                // Current page: a white tile with an iris-700 icon on the iris-300 rail.
+                color: activeItemId === item.id ? c.iris700 : c.ink,
+                backgroundColor: activeItemId === item.id ? c.white : 'transparent',
                 '&:hover': {
-                  backgroundColor: activeItemId === item.id ? c.iris100 : c.iris50,
+                  backgroundColor: activeItemId === item.id ? c.white : c.iris200,
                   color: activeItemId === item.id ? c.iris700 : c.ink,
                 },
                 '&.Mui-focusVisible': {
                   ...focusOutline,
+                  outlineColor: c.ink,
                   outlineOffset: '-2px',
-                  backgroundColor: activeItemId === item.id ? c.iris100 : c.iris50,
+                  backgroundColor: activeItemId === item.id ? c.white : c.iris200,
                 },
               }}
             >
@@ -321,7 +323,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
               <Divider
                 sx={{
                   width: "100%",
-                  borderColor: c.line,
+                  borderColor: c.iris400,
                   margin: "6px 0",
                 }}
               />
@@ -350,7 +352,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenChange, isOpen }) => {
                   fontSize: '0.75rem',
                   fontWeight: 400,
                   fontFamily: brandFontFamily,
-                  color: c.slate,
+                  color: c.ink,
                   textAlign: 'center',
                   whiteSpace: 'nowrap',
                 }}

@@ -1,14 +1,19 @@
 
 import React, { useState } from "react";
 import '../../theme/fonts';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from '../../components/SideBar/SideBar';
 import { TopBar } from '../../components/TopBar/TopBar';
 import { Box } from "@mui/material";
 import { useSelector } from 'react-redux';
+import { brandColors } from '../../theme/brandTokens';
+
+// Pages on the Elemed colours: the area behind their cards is the brand surface.
+const SURFACE_PATHS = ['/dashboard', '/admin', '/sales/new'];
 
 export const DashboardLayout = () => {
   const user = useSelector((state: any) => state.auth.user);
+  const { pathname } = useLocation();
   const displayName = user ? (user.first_name && user.last_name ? `${user.first_name} ${user.last_name}` : user.username) : "Guest";
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [actualSidebarOpen, setActualSidebarOpen] = useState(false);
@@ -59,7 +64,7 @@ export const DashboardLayout = () => {
           minWidth: 0,
           position: 'relative',
           zIndex: 200,
-          backgroundColor: 'transparent',
+          backgroundColor: SURFACE_PATHS.includes(pathname.replace(/\/$/, '')) ? brandColors.surface : 'transparent',
         }}
       >
         <TopBar name={displayName} initials={getInitials()} onToggleSidebar={() => setSidebarOpen(prev => !prev)} />
