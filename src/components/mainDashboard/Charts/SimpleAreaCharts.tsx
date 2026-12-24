@@ -101,6 +101,7 @@ const ThreeChartsComponent: React.FC<ThreeChartsComponentProps> = ({ dateRange }
     const dailyData = (kpis[dataKey] as DailyData[]) ?? [];
 
     if (!Array.isArray(dailyData)) {
+      const emptyAxis = brand ? niceIntegerAxis(0, DASHBOARD_CONSTANTS.Y_AXIS_TICKS) : { max: 1, ticks: [0, 1] };
       return {
         title,
         metric: `${totalPrefix}0`,
@@ -109,11 +110,7 @@ const ThreeChartsComponent: React.FC<ThreeChartsComponentProps> = ({ dateRange }
           series1: [],
           series2: [],
         },
-        yAxisConfig: {
-          min: 0,
-          max: 4,
-          tickInterval: niceIntegerAxis(0).ticks,
-        },
+        yAxisConfig: { min: 0, max: emptyAxis.max, tickInterval: emptyAxis.ticks },
       };
     }
 
@@ -137,8 +134,16 @@ const ThreeChartsComponent: React.FC<ThreeChartsComponentProps> = ({ dateRange }
       ? apiTotal
       : seriesData.reduce((acc, val) => acc + val, 0);
 
-    // Whole-number ticks from 0 (never 0.3 / 0.5 / 0.8 on a small count).
-    const yAxis = niceIntegerAxis(Math.max(0, ...seriesData), DASHBOARD_CONSTANTS.Y_AXIS_TICKS);
+    // Brand: whole-number ticks from 0 (never 0.3 / 0.5 / 0.8 on a small count).
+    // Outside the brand (the /admin/reports KPIs tab) the old axis stays.
+    const maxVal = Math.max(0, ...seriesData);
+    const legacyAxis = () => {
+      const safeMax = maxVal <= 0 ? 1 : maxVal;
+      const ticks = DASHBOARD_CONSTANTS.Y_AXIS_TICKS;
+      const inc = safeMax / (ticks - 1);
+      return { max: safeMax, ticks: Array.from({ length: ticks }, (_, i) => +(i * inc).toFixed(2)) };
+    };
+    const yAxis = brand ? niceIntegerAxis(maxVal, DASHBOARD_CONSTANTS.Y_AXIS_TICKS) : legacyAxis();
 
     const isRevenue = totalPrefix === '₹';
     const formattedValue = isRevenue

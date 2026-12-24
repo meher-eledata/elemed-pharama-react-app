@@ -316,6 +316,37 @@ describe('SimpleAreaCharts Component', () => {
     });
   });
 
+  describe('y-axis ticks', () => {
+    const renderWith = (data: object, brand: boolean) => {
+      (useGetInvoiceKpisQuery as jest.Mock).mockReturnValue({ data, isLoading: false, error: null });
+      const chart = <SimpleAreaCharts dateRange={{ startDate: '2025-09-01', endDate: '2025-09-30' }} />;
+      render(brand ? <BrandAppScope>{chart}</BrandAppScope> : <TestWrapper>{chart}</TestWrapper>);
+      return (title: string) =>
+        (ChartsCard as jest.Mock).mock.calls.find(call => call[0].title === title)[0].yAxisConfig;
+    };
+    const unknownShape = { ...mockKpisData, uniquePatientsByDay: { 0: 'not a list' } };
+
+    it('keeps the old fractional axis outside the brand scope (the /admin/reports KPIs tab)', () => {
+      const axisFor = renderWith(mockKpisData, false);
+      expect(axisFor('Customers')).toEqual({ min: 0, max: 7, tickInterval: [0, 1.75, 3.5, 5.25, 7] });
+    });
+
+    it('uses whole-number ticks inside the brand scope', () => {
+      const axisFor = renderWith(mockKpisData, true);
+      expect(axisFor('Customers')).toEqual({ min: 0, max: 8, tickInterval: [0, 2, 4, 6, 8] });
+    });
+
+    it('keeps the old 0..1 axis for unknown data outside the brand scope', () => {
+      const axisFor = renderWith(unknownShape, false);
+      expect(axisFor('Customers')).toEqual({ min: 0, max: 1, tickInterval: [0, 1] });
+    });
+
+    it('gives a 0..4 whole-number axis for unknown data inside the brand scope', () => {
+      const axisFor = renderWith(unknownShape, true);
+      expect(axisFor('Customers')).toEqual({ min: 0, max: 4, tickInterval: [0, 1, 2, 3, 4] });
+    });
+  });
+
   // Test Case 10: Null date range handling
   it('handles null date range gracefully', async () => {
     (useGetInvoiceKpisQuery as jest.Mock).mockReturnValue({

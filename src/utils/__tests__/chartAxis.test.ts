@@ -32,4 +32,9 @@ describe('niceIntegerAxis', () => {
   it('honours a custom tick count', () => {
     expect(niceIntegerAxis(10, 3)).toEqual({ max: 10, ticks: [0, 5, 10] });
   });
+
+  it.each([1, 0, -3])('uses at least two ticks (tick count %p)', (ticks) => {
+    expect(niceIntegerAxis(10, ticks)).toEqual({ max: 10, ticks: [0, 10] });
+    expect(niceIntegerAxis(0, ticks)).toEqual({ max: 1, ticks: [0, 1] });
+  });
 });
