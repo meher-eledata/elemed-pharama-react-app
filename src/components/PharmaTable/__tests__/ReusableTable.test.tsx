@@ -161,6 +161,23 @@ describe('ReusableTable', () => {
       }
     });
 
+    it.each([
+      ['the legacy purple by default', undefined, '#5C17E5'],
+      ['the colour the page passes', '#4A3FC0', '#4A3FC0'],
+    ])('draws the active sort arrow in %s', (_label, activeSortColor, expected) => {
+      renderWithTheme(
+        <ReusableTable
+          {...defaultProps}
+          sortConfig={{ key: 'name', direction: 'desc' }}
+          activeSortColor={activeSortColor}
+        />
+      );
+
+      const nameHeader = screen.getByText('Name').closest('th') as HTMLElement;
+      expect(within(nameHeader).getByTestId('KeyboardArrowDownIcon')).toHaveStyle({ color: expected });
+      expect(within(nameHeader).getByTestId('KeyboardArrowUpIcon')).toHaveStyle({ color: '#B0BEC5' });
+    });
+
     it('calls onSortRequest when the header text is clicked (whole cell is the affordance)', () => {
       const onSortRequest = jest.fn();
       renderWithTheme(

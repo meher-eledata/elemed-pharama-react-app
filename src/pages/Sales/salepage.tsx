@@ -1118,6 +1118,7 @@ export default function SalePage() {
         onPageChange={setCurrentPage}
         onSortRequest={handleSortRequest}
         sortConfig={sortConfig}
+        activeSortColor={SALES_PAGE_BRAND.ACCENT}
         searchAndFilterConfig={{ filterOptions: [] }}
         currentSearchTerm=""
         onSearchChange={() => { }}

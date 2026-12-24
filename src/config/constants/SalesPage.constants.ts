@@ -63,6 +63,8 @@ export const SALES_PAGE_BRAND = {
   FORM_PANEL: { background: c.white, boxShadow: brandShadow.card },
   TABLE_HEAD: { '& .MuiTableHead-root .MuiTableCell-root': { backgroundColor: c.iris100, color: c.ink } },
   TOTAL_TEXT: c.ink,
+  // Cart inline-edit field hover / focus border and the active sort arrow.
+  ACCENT: c.iris700,
   STEPPER_BUTTON: {
     bgcolor: c.iris100,
     color: c.iris700,

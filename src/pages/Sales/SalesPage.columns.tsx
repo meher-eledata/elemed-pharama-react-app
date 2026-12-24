@@ -5,7 +5,7 @@ import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
 import { TableColumn } from '../../components/PharmaTable';
 import { Product } from './SalesPage.types';
-import { SALES_PAGE_CONSTANTS } from '../../config/constants/SalesPage.constants';
+import { SALES_PAGE_BRAND, SALES_PAGE_CONSTANTS } from '../../config/constants/SalesPage.constants';
 import DeleteNewIcon from '../../assets/DeleteNew.svg';
 import { AppDispatch } from '../../redux/store';
 import { updateItemDetails } from '../../redux/slices/cartSlice';
@@ -61,10 +61,10 @@ const DiscountField: React.FC<{
           borderRadius: '8px',
           height: '32px',
           '&:hover fieldset': {
-            borderColor: SALES_PAGE_CONSTANTS.PRIMARY_COLOR,
+            borderColor: SALES_PAGE_BRAND.ACCENT,
           },
           '&.Mui-focused fieldset': {
-            borderColor: SALES_PAGE_CONSTANTS.PRIMARY_COLOR,
+            borderColor: SALES_PAGE_BRAND.ACCENT,
           },
         },
       }}
@@ -112,10 +112,10 @@ export const getTableColumns = ({
                 borderRadius: '8px',
                 height: '32px',
                 '&:hover fieldset': {
-                  borderColor: SALES_PAGE_CONSTANTS.PRIMARY_COLOR,
+                  borderColor: SALES_PAGE_BRAND.ACCENT,
                 },
                 '&.Mui-focused fieldset': {
-                  borderColor: SALES_PAGE_CONSTANTS.PRIMARY_COLOR,
+                  borderColor: SALES_PAGE_BRAND.ACCENT,
                 },
               },
             }}
@@ -184,10 +184,10 @@ export const getTableColumns = ({
                 borderRadius: '8px',
                 height: '32px',
                 '&:hover fieldset': {
-                  borderColor: SALES_PAGE_CONSTANTS.PRIMARY_COLOR,
+                  borderColor: SALES_PAGE_BRAND.ACCENT,
                 },
                 '&.Mui-focused fieldset': {
-                  borderColor: SALES_PAGE_CONSTANTS.PRIMARY_COLOR,
+                  borderColor: SALES_PAGE_BRAND.ACCENT,
                 },
               },
             }}

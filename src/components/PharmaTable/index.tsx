@@ -85,6 +85,7 @@ interface ReusableTableProps<T> {
     hideDefaultSearch?: boolean; // If true, the default search bar is hidden
     footerContent?: React.ReactNode; // Custom footer content
     disableFooterWrapper?: boolean; // If true, footerContent is rendered directly inside TableFooter without wrapping in TableRow/TableCell
+    activeSortColor?: string; // Colour of the active sort arrow (pages on the Elemed colours pass iris-700)
 }
 
 export const ReusableTable = <T,>({
@@ -111,6 +112,7 @@ export const ReusableTable = <T,>({
     hideDefaultSearch = false, // Default to false
     footerContent, // Footer content
     disableFooterWrapper = false,
+    activeSortColor = '#5C17E5',
 }: ReusableTableProps<T>) => {
     const theme = useTheme();
     const isTabletOrMobile = useMediaQuery(theme.breakpoints.down('md'));
@@ -575,7 +577,7 @@ export const ReusableTable = <T,>({
                                                         }}
                                                         sx={{
                                                             fontSize: 12,
-                                                            color: sortConfig.key === column.key && sortConfig.direction === 'asc' ? '#5C17E5' : '#B0BEC5',
+                                                            color: sortConfig.key === column.key && sortConfig.direction === 'asc' ? activeSortColor : '#B0BEC5',
                                                             marginBottom: '-2px',
                                                             cursor: 'pointer',
                                                             pointerEvents: 'auto'
@@ -589,7 +591,7 @@ export const ReusableTable = <T,>({
                                                         }}
                                                         sx={{
                                                             fontSize: 12,
-                                                            color: sortConfig.key === column.key && sortConfig.direction === 'desc' ? '#5C17E5' : '#B0BEC5',
+                                                            color: sortConfig.key === column.key && sortConfig.direction === 'desc' ? activeSortColor : '#B0BEC5',
                                                             marginTop: '-2px',
                                                             cursor: 'pointer',
                                                             pointerEvents: 'auto'
