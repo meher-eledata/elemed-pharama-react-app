@@ -1,4 +1,5 @@
 import { brandColors, brandFontFamily, brandShadow, brandType } from "../../theme/brandTokens";
+import { focusOutline } from "../../theme/brandTheme";
 
 export const DASHBOARD_MAIN_CONSTANTS = {
   PAGE: {
@@ -43,5 +44,7 @@ export const DASHBOARD_MAIN_BRAND = {
     boxShadow: brandShadow.mainAction,
     '& .MuiButton-startIcon': { color: brandColors.iris700 },
     '&:hover, &:active': { backgroundColor: brandColors.iris400, boxShadow: brandShadow.mainAction },
+    // Keyboard focus keeps the lift; the ring is the brand outline.
+    '&.Mui-focusVisible': { ...focusOutline, boxShadow: brandShadow.mainAction },
   },
 };
